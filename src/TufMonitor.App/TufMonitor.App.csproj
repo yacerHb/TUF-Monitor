@@ -10,12 +10,12 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <ApplicationIcon>Assets\tuf-monitor.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>1.0.0</Version>
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <FileVersion>1.0.0.0</FileVersion>
+    <Version>1.1.0</Version>
+    <AssemblyVersion>1.1.0.0</AssemblyVersion>
+    <FileVersion>1.1.0.0</FileVersion>
     <Product>TUF Monitor</Product>
     <AssemblyTitle>TUF Monitor</AssemblyTitle>
-    <Description>Surveillance légère du CPU, de la RAM, du GPU et du stockage pour ASUS TUF Gaming F15.</Description>
+    <Description>Surveillance légère et commandes Windows pour ASUS TUF Gaming F15.</Description>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
     <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
     <DebugSymbols Condition="'$(Configuration)' == 'Release'">false</DebugSymbols>

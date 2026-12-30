@@ -24,7 +24,7 @@ namespace TufMonitor.ViewModels
         public const int HistoryDisplayRows = 300;
         private const int DefaultMaxProcesses = ProcessListFilter.DefaultMaxCount;
 
-        private enum Page { Dashboard, Processes, Hardware, History }
+        private enum Page { Dashboard, Processes, Hardware, History, Controls }
 
         private static readonly Brush StatusNeutralBrush = Freeze(0x94, 0xA3, 0xB8);
         private static readonly Brush StatusSuccessBrush = Freeze(0x34, 0xD3, 0x99);
@@ -142,6 +142,7 @@ namespace TufMonitor.ViewModels
                     case Page.Processes: return "Processus";
                     case Page.Hardware: return "Matériel & système";
                     case Page.History: return "Historique";
+                    case Page.Controls: return "Contrôle du PC";
                     default: return "Tableau de bord";
                 }
             }
@@ -156,6 +157,7 @@ namespace TufMonitor.ViewModels
                     case Page.Processes: return "Consommation CPU et mémoire par processus";
                     case Page.Hardware: return "Informations matérielles et sources de capteurs";
                     case Page.History: return "Mesures de la session et export CSV";
+                    case Page.Controls: return "Audio, écran, multimédia et alimentation";
                     default: return "Vue d’ensemble en temps réel de votre poste";
                 }
             }
@@ -165,6 +167,7 @@ namespace TufMonitor.ViewModels
         public bool IsProcessesVisible { get { return _currentPage == Page.Processes; } }
         public bool IsHardwareVisible { get { return _currentPage == Page.Hardware; } }
         public bool IsHistoryVisible { get { return _currentPage == Page.History; } }
+        public bool IsControlsVisible { get { return _currentPage == Page.Controls; } }
 
         public void Navigate(string pageKey)
         {
@@ -174,6 +177,7 @@ namespace TufMonitor.ViewModels
                 case "processes": next = Page.Processes; break;
                 case "hardware": next = Page.Hardware; break;
                 case "history": next = Page.History; break;
+                case "controls": next = Page.Controls; break;
                 default: next = Page.Dashboard; break;
             }
             if (next == _currentPage) return;
@@ -185,6 +189,7 @@ namespace TufMonitor.ViewModels
             OnPropertyChanged("IsProcessesVisible");
             OnPropertyChanged("IsHardwareVisible");
             OnPropertyChanged("IsHistoryVisible");
+            OnPropertyChanged("IsControlsVisible");
             if (next == Page.Processes && _started) RestartMonitoring();
         }
 

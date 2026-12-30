@@ -119,6 +119,7 @@ namespace TufMonitor.Tests
 
     internal static class Program
     {
+        [STAThread]
         private static int Main(string[] args)
         {
             try { Console.OutputEncoding = new UTF8Encoding(false); } catch { }

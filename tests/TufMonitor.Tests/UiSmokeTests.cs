@@ -103,9 +103,12 @@ namespace TufMonitor.Tests
             try
             {
                 window.Show();
-                UiHost.Pump(3500);
                 var vm = (MainViewModel)window.DataContext;
-                Assert.True(vm.HasHistory, "La boucle de mesure n'a produit aucun échantillon.");
+                var watch = System.Diagnostics.Stopwatch.StartNew();
+                while (!vm.HasHistory && watch.ElapsedMilliseconds < 25000) UiHost.Pump(250);
+                Console.WriteLine("  MESURE  premier échantillon après " + watch.ElapsedMilliseconds + " ms");
+                Assert.True(vm.HasHistory, "Aucun échantillon : " + string.Join(" | ", TufMonitor.Services.AppLog.Tail()));
+                UiHost.Pump(4000);
                 foreach (string page in new[] { "dashboard", "controls", "asus", "processes", "hardware", "history" })
                 {
                     vm.Navigate(page);

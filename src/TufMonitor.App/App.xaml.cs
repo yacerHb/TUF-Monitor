@@ -14,6 +14,7 @@ namespace TufMonitor
 
         private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
         {
+            Services.AppLog.Error("Interface", e.Exception);
             MessageBox.Show(
                 "TUF Monitor a rencontré une erreur inattendue :" + Environment.NewLine + Environment.NewLine + e.Exception.Message,
                 "TUF Monitor",

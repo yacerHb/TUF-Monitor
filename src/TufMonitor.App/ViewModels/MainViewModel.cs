@@ -226,7 +226,7 @@ namespace TufMonitor.ViewModels
             }
             catch (Exception ex)
             {
-                Debug.WriteLine("TUF Monitor — réglage non enregistré : " + ex.Message);
+                AppLog.Error("réglage non enregistré", ex);
             }
             OnPropertyChanged("RefreshIntervalMs");
             if (_started) RestartMonitoring();
@@ -276,7 +276,7 @@ namespace TufMonitor.ViewModels
                 }
                 catch (Exception ex)
                 {
-                    Debug.WriteLine("TUF Monitor — cycle de mesure : " + ex);
+                    AppLog.Error("cycle de mesure", ex);
                 }
 
                 int remaining = _intervalMs - (int)watch.ElapsedMilliseconds;
@@ -654,7 +654,7 @@ namespace TufMonitor.ViewModels
             }
             catch (Exception ex)
             {
-                Debug.WriteLine("TUF Monitor — chargement matériel : " + ex);
+                AppLog.Error("chargement matériel", ex);
                 if (_disposed) return;
                 if (_hardware == null)
                 {

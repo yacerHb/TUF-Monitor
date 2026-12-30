@@ -35,6 +35,7 @@ namespace TufMonitor.Remote
         public bool power { get; set; }
         public List<RemoteItem> apps { get; set; }
         public List<RemoteItem> games { get; set; }
+        public List<RemoteItem> scenes { get; set; }
     }
 
     public sealed class RemoteItem { public string id { get; set; } public string name { get; set; } }

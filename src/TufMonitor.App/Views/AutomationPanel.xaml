@@ -1,0 +1,92 @@
+<UserControl x:Class="TufMonitor.Views.AutomationPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             IsVisibleChanged="Panel_IsVisibleChanged">
+    <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="0,0,8,8">
+            <Border Style="{StaticResource PanelCard}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,10">
+                        <CheckBox x:Name="PauseSwitch" DockPanel.Dock="Right" Content="Suspendre toutes les automatisations" Style="{StaticResource Switch}" Click="Pause_Click"/>
+                        <TextBlock Text="Profils d'usage" Style="{StaticResource PanelTitle}" Margin="0" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <UniformGrid x:Name="SceneGrid" Columns="4" Margin="-5,0"/>
+                    <TextBlock x:Name="StatusText" Style="{StaticResource PanelText}" Margin="0,10,0,0" Text="Un profil d'usage applique plusieurs réglages en une fois. Une fonction non prise en charge est ignorée et signalée dans le journal."/>
+                </StackPanel>
+            </Border>
+
+            <Border x:Name="EditorCard" Style="{StaticResource PanelCard}" BorderBrush="{DynamicResource AccentCyanBrush}" Visibility="Collapsed">
+                <StackPanel>
+                    <TextBlock x:Name="EditorTitle" Style="{StaticResource PanelTitle}"/>
+                    <DockPanel Margin="0,0,0,8">
+                        <TextBlock Text="Nom" Style="{StaticResource PanelLabel}" Width="110"/>
+                        <TextBox x:Name="NameBox" Style="{StaticResource SearchTextBoxStyle}" MaxLength="60"/>
+                    </DockPanel>
+                    <StackPanel x:Name="TriggerPart">
+                        <DockPanel Margin="0,0,0,8">
+                            <TextBlock Text="Quand" Style="{StaticResource PanelLabel}" Width="110"/>
+                            <ComboBox x:Name="TriggerBox" Style="{StaticResource Combo}" SelectionChanged="Trigger_Changed"/>
+                        </DockPanel>
+                        <DockPanel x:Name="ParameterRow" Margin="0,0,0,8">
+                            <TextBlock x:Name="ParameterLabel" Style="{StaticResource PanelLabel}" Width="110"/>
+                            <TextBox x:Name="ParameterBox" Style="{StaticResource SearchTextBoxStyle}"/>
+                        </DockPanel>
+                        <DockPanel Margin="0,0,0,8">
+                            <TextBlock Text="Entre (facultatif)" Style="{StaticResource PanelLabel}" Width="110"/>
+                            <TextBox x:Name="FromBox" Style="{StaticResource SearchTextBoxStyle}" Width="80" ToolTip="Heure au format 22:00"/>
+                            <TextBlock Text="et" Style="{StaticResource PanelLabel}" Margin="10,0"/>
+                            <TextBox x:Name="ToBox" Style="{StaticResource SearchTextBoxStyle}" Width="80" ToolTip="Heure au format 06:00" HorizontalAlignment="Left"/>
+                        </DockPanel>
+                    </StackPanel>
+                    <TextBlock Text="Actions" Style="{StaticResource PanelLabel}" Margin="0,4,0,6"/>
+                    <StackPanel x:Name="ActionList"/>
+                    <WrapPanel Margin="0,6,0,0">
+                        <Button Content="Ajouter une action" Style="{StaticResource GhostButton}" Click="AddAction_Click"/>
+                        <Button Content="Enregistrer" Style="{StaticResource AccentButtonStyle}" Margin="0,0,8,8" Click="SaveEditor_Click"/>
+                        <Button Content="Annuler" Style="{StaticResource GhostButton}" Click="CancelEditor_Click"/>
+                    </WrapPanel>
+                    <TextBlock x:Name="EditorError" Style="{StaticResource PanelText}" Foreground="{DynamicResource AccentDangerBrush}" Margin="0"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource PanelCard}">
+                <StackPanel>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Nouvelle règle" Style="{StaticResource GhostButton}" Margin="0,0,0,8" Click="NewRule_Click"/>
+                        <TextBlock Text="Règles" Style="{StaticResource PanelTitle}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <StackPanel x:Name="RuleList"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource PanelCard}">
+                <StackPanel>
+                    <TextBlock Text="Raccourcis clavier" Style="{StaticResource PanelTitle}"/>
+                    <TextBlock x:Name="HotkeyStatus" Style="{StaticResource PanelText}"/>
+                    <StackPanel x:Name="HotkeyList"/>
+                    <DockPanel Margin="0,8,0,0">
+                        <TextBox x:Name="HotkeyBox" Style="{StaticResource SearchTextBoxStyle}" Width="190" IsReadOnly="True" Text="Cliquez, puis tapez" PreviewKeyDown="Hotkey_PreviewKeyDown" AutomationProperties.Name="Combinaison de touches"/>
+                        <Button DockPanel.Dock="Right" Content="Ajouter" Style="{StaticResource GhostButton}" Margin="8,0,0,0" Click="AddHotkey_Click"/>
+                        <ComboBox x:Name="HotkeyActionBox" Style="{StaticResource Combo}" Margin="8,0,0,0"/>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource PanelCard}" Margin="0">
+                <StackPanel>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Effacer" Style="{StaticResource GhostButton}" Margin="0,0,0,8" Click="ClearJournal_Click"/>
+                        <TextBlock Text="Journal" Style="{StaticResource PanelTitle}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <DataGrid x:Name="JournalGrid" Style="{StaticResource DarkDataGridStyle}" MaxHeight="280">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="DATE" Binding="{Binding Time, StringFormat=dd/MM HH:mm:ss}" Width="120" ElementStyle="{StaticResource LeftMonoCellTextStyle}"/>
+                            <DataGridTextColumn Header="ORIGINE" Binding="{Binding Rule}" Width="1*" ElementStyle="{StaticResource LeftCellTextStyle}"/>
+                            <DataGridTextColumn Header="RÉSULTAT" Binding="{Binding Result}" Width="2.4*" ElementStyle="{StaticResource LeftCellTextStyle}"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

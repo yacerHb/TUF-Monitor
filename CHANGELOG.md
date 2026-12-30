@@ -2,6 +2,19 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Une version n'est « validée » qu'après essai sur le FX506LH.
 
+## [1.5.0] — en attente de validation matérielle
+
+### Ajouté
+- Règles « condition → actions » : jeu, application, chargeur, batterie, températures, inactivité, heure ; plage horaire facultative.
+- Neuf règles suggérées par la feuille de route, livrées désactivées.
+- Profils d'usage Études, Gaming, Nuit et Batterie, modifiables, accessibles aussi depuis l'iPhone.
+- Raccourcis clavier globaux, dont volume et luminosité sans la touche Fn.
+- Journal daté et suspension générale.
+
+### Sécurité
+- Une règle ne peut ni éteindre, ni redémarrer, ni mettre en veille. Le démarrage de l'application ne déclenche rien.
+- Hystérésis de 5 °C et délai minimal de 10 s entre deux déclenchements.
+
 ## [1.4.0] — en attente de validation matérielle
 
 ### Ajouté

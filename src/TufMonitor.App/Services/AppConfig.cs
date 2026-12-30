@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using TufMonitor.Automation;
 using TufMonitor.Gaming;
 
 namespace TufMonitor.Services
@@ -10,17 +11,20 @@ namespace TufMonitor.Services
     {
         public GamingConfig Gaming { get; set; }
         public RemoteConfig Remote { get; set; }
+        public AutomationConfig Automation { get; set; }
 
         public AppConfig()
         {
             Gaming = new GamingConfig();
             Remote = new RemoteConfig();
+            Automation = new AutomationConfig();
         }
 
         public AppConfig Normalize()
         {
             Gaming = (Gaming ?? new GamingConfig()).Normalize();
             Remote = (Remote ?? new RemoteConfig()).Normalize();
+            Automation = (Automation ?? new AutomationConfig()).Normalize();
             return this;
         }
     }

@@ -143,6 +143,21 @@ namespace TufMonitor.Tests
                     UiHost.Capture((FrameworkElement)window.Content, page);
                 }
 
+                // Éditeur de règle ouvert, puis un raccourci global enregistré et libéré.
+                vm.Navigate("automation");
+                var automation = (UserControl)((Panel)window.FindName("PageHost")).Children[2];
+                foreach (string part in new[] { "NewRule_Click" })
+                    typeof(AutomationPanel).GetMethod(part, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(automation, new object[] { null, null });
+                UiHost.Pump(400);
+                UiHost.Capture((FrameworkElement)window.Content, "automation-editor");
+                var config = TufMonitor.Services.AppServices.Current.Config.Value.Automation;
+                config.Hotkeys.Add(new TufMonitor.Automation.Hotkey { Keys = "Ctrl+Alt+F9", Action = new TufMonitor.Automation.RuleAction("VolumeStep", "5") });
+                config.Hotkeys.Add(new TufMonitor.Automation.Hotkey { Keys = "Ctrl+Alt+F9", Action = new TufMonitor.Automation.RuleAction("VolumeStep", "-5") });
+                MainWindow.Hotkeys.Refresh();
+                Assert.Equal(1, MainWindow.Hotkeys.Conflicts.Count, "Un doublon doit être signalé comme conflit.");
+                config.Hotkeys.Clear();
+                MainWindow.Hotkeys.Refresh();
+
                 GamingOverlay.Preview = true;
                 UiHost.Pump(1500);
                 foreach (Window other in Application.Current.Windows)

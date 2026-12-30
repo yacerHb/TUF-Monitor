@@ -24,7 +24,7 @@ namespace TufMonitor.ViewModels
         public const int HistoryDisplayRows = 300;
         private const int DefaultMaxProcesses = ProcessListFilter.DefaultMaxCount;
 
-        private enum Page { Dashboard, Processes, Hardware, History, Controls, Asus, Gaming }
+        private enum Page { Dashboard, Processes, Hardware, History, Controls, Asus, Gaming, Remote }
 
         private static readonly Brush StatusNeutralBrush = Freeze(0x94, 0xA3, 0xB8);
         private static readonly Brush StatusSuccessBrush = Freeze(0x34, 0xD3, 0x99);
@@ -148,6 +148,7 @@ namespace TufMonitor.ViewModels
                     case Page.Controls: return "Contrôle du PC";
                     case Page.Asus: return "Contrôle ASUS";
                     case Page.Gaming: return "Gaming";
+                    case Page.Remote: return "iPhone";
                     default: return "Tableau de bord";
                 }
             }
@@ -165,6 +166,7 @@ namespace TufMonitor.ViewModels
                     case Page.Controls: return "Audio, écran, multimédia et alimentation";
                     case Page.Asus: return "Profils, ventilation, batterie et clavier";
                     case Page.Gaming: return "FPS, overlay, bibliothèque et sessions";
+                    case Page.Remote: return "Contrôle à distance sur le réseau local";
                     default: return "Vue d’ensemble en temps réel de votre poste";
                 }
             }
@@ -191,6 +193,7 @@ namespace TufMonitor.ViewModels
                 case "controls": next = Page.Controls; break;
                 case "asus": next = Page.Asus; break;
                 case "gaming": next = Page.Gaming; break;
+                case "remote": next = Page.Remote; break;
                 default: next = Page.Dashboard; break;
             }
             if (next == _currentPage) return;

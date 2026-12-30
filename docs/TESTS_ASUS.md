@@ -21,3 +21,13 @@ Fermer Armoury Crate et G-Helper avant les essais. Noter OK, KO ou « indisponib
 4. Attribuer le profil Turbo à un jeu, sur secteur : le profil change-t-il au lancement, puis revient-il à la fermeture ?
 5. Jouer plus d'une minute, quitter : la session figure-t-elle dans l'historique ?
 6. Noter le jeu et son API graphique si les FPS restent à « — ».
+
+## V1.4 — iPhone
+1. **iPhone** > activer. Accepter la demande du pare-feu Windows pour les réseaux **privés**.
+2. « Associer un appareil », scanner le QR code. La page s'ouvre-t-elle, « Connecté à … » s'affiche-t-il ?
+3. Volume, luminosité, lecture/pause, profil, ouverture du Bloc-notes, verrouillage.
+4. Mettre en veille : une confirmation doit apparaître. « Annuler » ne doit rien faire.
+5. Safari > Partager > « Sur l'écran d'accueil », puis ouvrir depuis l'icône : l'association est-elle conservée ?
+6. Redémarrer le PC, rouvrir TUF Monitor : le téléphone se reconnecte-t-il seul ?
+7. Refaire 2 à 5 sur l'**iPhone 6 Plus**.
+8. « Révoquer » l'appareil sur le PC : le téléphone doit perdre l'accès.

@@ -99,6 +99,28 @@ namespace TufMonitor.Tests
             finally { window.Close(); }
         }
 
+        /// <summary>Démarre le vrai serveur le temps d'une capture, puis restaure la configuration.</summary>
+        private static void ShowPairing(Window window)
+        {
+            var services = TufMonitor.Services.AppServices.Current;
+            services.Config.Value.Remote.Enabled = true;
+            services.Remote.Apply();
+            Assert.True(services.Remote.Running, services.Remote.LastError);
+            UiHost.Pump(300);
+            var panel = ((Panel)window.FindName("PageHost")).Children[1];
+            ((Button)((FrameworkElement)panel).FindName("PairButton")).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            Assert.True(services.Remote.Security.PairingActive);
+            string status;
+            using (var client = new System.Net.WebClient()) status = client.DownloadString("http://127.0.0.1:" + services.Remote.Port + "/api/hello");
+            Assert.Contains("\"pairing\":true", status);
+            UiHost.Pump(400);
+            UiHost.Capture((FrameworkElement)window.Content, "remote-pairing");
+            services.Config.Value.Remote.Enabled = false;
+            services.Remote.Apply();
+            Assert.False(services.Remote.Running);
+            UiHost.Pump(300);
+        }
+
         [Test]
         public void EveryPageRendersWithLiveMonitoring()
         {
@@ -113,10 +135,11 @@ namespace TufMonitor.Tests
                 Console.WriteLine("  MESURE  premier échantillon après " + watch.ElapsedMilliseconds + " ms");
                 Assert.True(vm.HasHistory, "Aucun échantillon (IsLoaded=" + window.IsLoaded + ", IsVisible=" + window.IsVisible + ", ActualWidth=" + window.ActualWidth + ", " + vm.LastUpdateText + ", matériel=" + vm.IsHardwareLoaded + ") : " + string.Join(" | ", TufMonitor.Services.AppLog.Tail()));
                 UiHost.Pump(4000);
-                foreach (string page in new[] { "dashboard", "controls", "asus", "gaming", "processes", "hardware", "history" })
+                foreach (string page in new[] { "dashboard", "controls", "asus", "gaming", "processes", "hardware", "history", "remote" })
                 {
                     vm.Navigate(page);
                     UiHost.Pump(page == "asus" ? 2500 : 1300);
+                    if (page == "remote") ShowPairing(window);
                     UiHost.Capture((FrameworkElement)window.Content, page);
                 }
 

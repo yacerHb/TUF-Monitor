@@ -107,7 +107,7 @@ namespace TufMonitor.Tests
                 var watch = System.Diagnostics.Stopwatch.StartNew();
                 while (!vm.HasHistory && watch.ElapsedMilliseconds < 25000) UiHost.Pump(250);
                 Console.WriteLine("  MESURE  premier échantillon après " + watch.ElapsedMilliseconds + " ms");
-                Assert.True(vm.HasHistory, "Aucun échantillon : " + string.Join(" | ", TufMonitor.Services.AppLog.Tail()));
+                Assert.True(vm.HasHistory, "Aucun échantillon (IsLoaded=" + window.IsLoaded + ", IsVisible=" + window.IsVisible + ", ActualWidth=" + window.ActualWidth + ", " + vm.LastUpdateText + ", matériel=" + vm.IsHardwareLoaded + ") : " + string.Join(" | ", TufMonitor.Services.AppLog.Tail()));
                 UiHost.Pump(4000);
                 foreach (string page in new[] { "dashboard", "controls", "asus", "processes", "hardware", "history" })
                 {

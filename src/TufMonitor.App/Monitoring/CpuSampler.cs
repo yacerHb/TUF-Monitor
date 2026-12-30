@@ -29,8 +29,19 @@ namespace TufMonitor.Monitoring
             return result;
         }
 
-        /// <summary>Fréquence moyenne courante en MHz (CallNtPowerInformation), ou null si indisponible.</summary>
-        public static double? SampleFrequencyMhz()
+        /// <summary>Fréquence effective : nominale × performance mesurée. Null si l'une des deux manque.</summary>
+        public static double? EffectiveFrequencyMhz(double? nominalMhz, double? performancePercent)
+        {
+            if (!nominalMhz.HasValue || !performancePercent.HasValue || nominalMhz <= 0 || performancePercent <= 0) return null;
+            double value = nominalMhz.Value * performancePercent.Value / 100.0;
+            return value < 10000 ? (double?)value : null;
+        }
+
+        /// <summary>
+        /// Fréquence en MHz selon CallNtPowerInformation, ou null si indisponible. nominal = true lit la fréquence de base ;
+        /// la valeur « courante » de cette API reste souvent figée à la base sur Windows 10/11.
+        /// </summary>
+        public static double? SampleFrequencyMhz(bool nominal = false)
         {
             try
             {
@@ -50,9 +61,10 @@ namespace TufMonitor.Monitoring
                     {
                         var info = (NativeMethods.PROCESSOR_POWER_INFORMATION)Marshal.PtrToStructure(
                             new IntPtr(buffer.ToInt64() + i * size), typeof(NativeMethods.PROCESSOR_POWER_INFORMATION));
-                        if (info.CurrentMhz > 0 && info.CurrentMhz < 10000)
+                        uint mhz = nominal ? info.MaxMhz : info.CurrentMhz;
+                        if (mhz > 0 && mhz < 10000)
                         {
-                            sum += info.CurrentMhz;
+                            sum += mhz;
                             valid++;
                         }
                     }

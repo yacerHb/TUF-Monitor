@@ -2,9 +2,8 @@ name: Windows build
 
 on:
   push:
-    branches: [main, v1.1-windows-controls]
+    branches: [main, 'v[0-9]*']
   pull_request:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -38,6 +37,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path $testTemp | Out-Null
           $env:TEMP = $testTemp
           $env:TMP = $testTemp
+          $env:TUF_SCREENSHOTS = Join-Path $env:GITHUB_WORKSPACE 'screenshots'
           Push-Location tests/TufMonitor.Tests/bin/Release/net48
           try {
             & .\TUF-Monitor.Tests.exe
@@ -52,3 +52,22 @@ jobs:
           path: src/TufMonitor.App/bin/Release/net48/
           if-no-files-found: error
           retention-days: 14
+      - name: Upload interface screenshots
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: interface-screenshots
+          path: screenshots/
+          if-no-files-found: warn
+          retention-days: 14
+      # Permet une relecture visuelle depuis le journal, sans télécharger l'artefact.
+      - name: Print screenshots to log
+        if: always() && github.event_name == 'push' && contains(github.event.head_commit.message, '[shots]')
+        shell: pwsh
+        run: |
+          Get-ChildItem screenshots -Filter *.jpg -ErrorAction SilentlyContinue | ForEach-Object {
+            "SHOT-BEGIN $($_.BaseName)"
+            $b64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName))
+            for ($i = 0; $i -lt $b64.Length; $i += 4000) { "SHOT " + $b64.Substring($i, [Math]::Min(4000, $b64.Length - $i)) }
+            "SHOT-END"
+          }

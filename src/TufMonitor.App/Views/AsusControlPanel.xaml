@@ -1,0 +1,114 @@
+<UserControl x:Class="TufMonitor.Views.AsusControlPanel"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Loaded="Panel_Loaded" Unloaded="Panel_Unloaded" IsVisibleChanged="Panel_IsVisibleChanged">
+    <UserControl.Resources>
+        <Style x:Key="HardwareButton" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource SurfaceAltBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+            <Setter Property="Padding" Value="15,8"/>
+            <Setter Property="Margin" Value="0,0,8,7"/>
+            <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Surface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="7" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="{StaticResource SurfaceHoverBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+        <Style x:Key="Detail" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+        </Style>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="0,0,8,8">
+            <DockPanel Margin="0,0,0,8">
+                <Button x:Name="RefreshButton" DockPanel.Dock="Right" Style="{StaticResource HardwareButton}" Content="Actualiser" Click="Refresh_Click"/>
+                <TextBlock x:Name="StatusText" Style="{StaticResource Detail}" VerticalAlignment="Center" Text="Détection des capteurs ASUS…"/>
+            </DockPanel>
+            <Border Style="{StaticResource CardBorderStyle}" Padding="16" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Profil de fonctionnement ASUS" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock x:Name="ProfileText" Text="—" FontSize="26" Foreground="{StaticResource AccentCyanBrush}" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                    <WrapPanel x:Name="ProfileButtons" IsEnabled="False">
+                        <Button Content="Silencieux" Tag="2" Style="{StaticResource HardwareButton}" Click="Profile_Click"/>
+                        <Button Content="Performance" Tag="0" Style="{StaticResource HardwareButton}" Click="Profile_Click"/>
+                        <Button x:Name="TurboButton" Content="Turbo (secteur)" Tag="1" Style="{StaticResource HardwareButton}" Click="Profile_Click"/>
+                    </WrapPanel>
+                    <TextBlock x:Name="ProfileNote" Style="{StaticResource Detail}" Text="Les commandes sont disponibles uniquement si le firmware confirme son état."/>
+                </StackPanel>
+            </Border>
+            <UniformGrid Columns="2" Margin="0,0,0,12">
+                <Border Style="{StaticResource CardBorderStyle}" Padding="16" Margin="0,0,6,0">
+                    <StackPanel>
+                        <TextBlock Text="Ventilateur CPU" Style="{StaticResource SectionTitle}"/>
+                        <TextBlock x:Name="CpuFanText" Text="—" FontSize="27" FontWeight="SemiBold" Foreground="{StaticResource AccentCyanBrush}"/>
+                        <TextBlock Text="Vitesse réelle · tr/min" Style="{StaticResource Detail}" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource CardBorderStyle}" Padding="16" Margin="6,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Ventilateur GPU" Style="{StaticResource SectionTitle}"/>
+                        <TextBlock x:Name="GpuFanText" Text="—" FontSize="27" FontWeight="SemiBold" Foreground="{StaticResource AccentGreenBrush}"/>
+                        <TextBlock Text="Vitesse réelle · tr/min" Style="{StaticResource Detail}" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+            <Border Style="{StaticResource CardBorderStyle}" Padding="16" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Batterie" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock x:Name="BatteryText" Text="—" FontSize="26" FontWeight="SemiBold" Foreground="{StaticResource AccentCyanBrush}"/>
+                    <TextBlock x:Name="BatteryDetails" Text="—" Style="{StaticResource Detail}" Margin="0,6,0,10"/>
+                    <TextBlock x:Name="BatteryHealthText" Text="Santé : —" Style="{StaticResource Detail}"/>
+                    <TextBlock x:Name="ChargeText" Text="Limite de charge : —" Style="{StaticResource SectionTitle}"/>
+                    <WrapPanel x:Name="ChargeButtons" IsEnabled="False">
+                        <Button Content="60 %" Tag="60" Style="{StaticResource HardwareButton}" Click="Charge_Click"/>
+                        <Button Content="80 %" Tag="80" Style="{StaticResource HardwareButton}" Click="Charge_Click"/>
+                        <Button Content="100 %" Tag="100" Style="{StaticResource HardwareButton}" Click="Charge_Click"/>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CardBorderStyle}" Padding="16" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Rétroéclairage du clavier" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock x:Name="KeyboardText" Text="—" Style="{StaticResource Detail}"/>
+                    <WrapPanel x:Name="KeyboardButtons" IsEnabled="False">
+                        <Button Content="Éteint" Tag="0" Style="{StaticResource HardwareButton}" Click="Keyboard_Click"/>
+                        <Button Content="Faible" Tag="1" Style="{StaticResource HardwareButton}" Click="Keyboard_Click"/>
+                        <Button Content="Moyen" Tag="2" Style="{StaticResource HardwareButton}" Click="Keyboard_Click"/>
+                        <Button Content="Fort" Tag="3" Style="{StaticResource HardwareButton}" Click="Keyboard_Click"/>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CardBorderStyle}" Padding="16">
+                <StackPanel>
+                    <TextBlock Text="Compatibilité du firmware" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock Text="Courbes personnalisées : désactivées. Le FX506LH ne prend généralement pas en charge les courbes officielles. La ventilation automatique du firmware est conservée." Style="{StaticResource Detail}"/>
+                    <TextBlock x:Name="RawText" Text="État du firmware : —" Style="{StaticResource Detail}" FontFamily="Consolas"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

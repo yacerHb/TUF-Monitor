@@ -28,7 +28,8 @@ namespace TufMonitor.Services
             "Puissance GPU (W)",
             "Activité stockage (%)",
             "Lecture disque (Mo/s)",
-            "Écriture disque (Mo/s)"
+            "Écriture disque (Mo/s)",
+            "Source charge GPU"
         };
 
         public static string Escape(string value)
@@ -85,7 +86,8 @@ namespace TufMonitor.Services
                     Number(gpu.IsAvailable ? gpu.PowerWatts : null, 1),
                     Number(disk.ActivePercent, 1),
                     Number(disk.ReadBytesPerSec.HasValue ? (double?)disk.ReadBytesPerSec.Value / 1048576.0 : null, 2),
-                    Number(disk.WriteBytesPerSec.HasValue ? (double?)disk.WriteBytesPerSec.Value / 1048576.0 : null, 2)
+                    Number(disk.WriteBytesPerSec.HasValue ? (double?)disk.WriteBytesPerSec.Value / 1048576.0 : null, 2),
+                    gpu.IsAvailable && gpu.UsagePercent.HasValue ? Escape(gpu.UsageSource ?? gpu.Source) : string.Empty
                 };
                 sb.Append(string.Join(Delimiter.ToString(), fields)).Append("\r\n");
             }

@@ -8,6 +8,7 @@ namespace TufMonitor.Monitoring
     internal sealed class PdhQuery : IDisposable
     {
         private const uint PdhFmtDouble = 0x00000200;
+        private const uint PdhFmtNoCap100 = 0x00008000;
         private const uint PdhMoreData = 0x800007D2;
         private const int ItemStrideX64 = 24;      // PDH_FMT_COUNTERVALUE_ITEM_W sur x64
         private const int ValueOffsetX64 = 16;     // CStatus (4) + padding (4) + double (8)
@@ -62,22 +63,23 @@ namespace TufMonitor.Monitoring
         }
 
         /// <summary>Lit toutes les instances valides d’un compteur (sélection vide si erreur ou absence de données).</summary>
-        public bool TryGetValues(string key, out List<KeyValuePair<string, double>> values)
+        public bool TryGetValues(string key, out List<KeyValuePair<string, double>> values, bool allowAbove100 = false)
         {
             values = new List<KeyValuePair<string, double>>();
             if (_disposed) return false;
             IntPtr counter;
             if (!_counters.TryGetValue(key, out counter)) return false;
+            uint format = allowAbove100 ? PdhFmtDouble | PdhFmtNoCap100 : PdhFmtDouble;
             try
             {
                 uint size = 0;
                 uint count = 0;
-                uint status = PdhGetFormattedCounterArrayW(counter, PdhFmtDouble, ref size, ref count, IntPtr.Zero);
+                uint status = PdhGetFormattedCounterArrayW(counter, format, ref size, ref count, IntPtr.Zero);
                 if (status != PdhMoreData || size == 0) return false;
                 IntPtr buffer = Marshal.AllocHGlobal((int)size);
                 try
                 {
-                    status = PdhGetFormattedCounterArrayW(counter, PdhFmtDouble, ref size, ref count, buffer);
+                    status = PdhGetFormattedCounterArrayW(counter, format, ref size, ref count, buffer);
                     if (status != 0) return false;
                     for (uint i = 0; i < count; i++)
                     {

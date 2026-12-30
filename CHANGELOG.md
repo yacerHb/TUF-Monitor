@@ -1,0 +1,25 @@
+# Journal des modifications
+
+Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Une version n'est « validée » qu'après essai sur le FX506LH.
+
+## [1.2.0] — en attente de validation matérielle
+
+### Ajouté
+- Onglet Contrôle ASUS : profils, ventilateurs, batterie, limite de charge, clavier.
+- Accès direct au pilote ASUS `\\.\ATKACPI`, sans droits administrateur ; WMI n'est plus qu'un repli.
+- Température CPU du contrôleur ASUS lorsqu'elle est exposée, sinon zone thermique ACPI.
+- Batterie lue par IOCTL : capacités, cycles, puissance de charge ou de décharge.
+- Mise en évidence du profil, de la limite et du niveau actifs.
+- Ancien mode de ventilation ASUS accepté après confirmation, si le profil moderne est absent.
+- Captures d'écran de toutes les pages produites par la CI.
+
+### Corrigé
+- Fréquence CPU figée à la valeur de base (2,50 GHz) : la fréquence effective, Turbo Boost compris, est désormais calculée.
+- Ventilateurs affichés « — » sur les firmwares qui n'envoient pas le bit de présence.
+- La CI s'exécute sur toutes les branches de version et toutes les Pull Requests.
+
+## [1.1.0] — 2026-12-30 — validée
+- Volume, sourdine, luminosité, multimédia, raccourcis d'applications, alimentation avec confirmations.
+
+## [1.0.0] — 2026-12-30 — validée
+- Tableau de bord temps réel, processus, matériel, historique et export CSV.

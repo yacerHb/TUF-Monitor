@@ -19,6 +19,7 @@ namespace TufMonitor.Views
         {
             InitializeComponent();
             DataContext = _viewModel;
+            VersionText.Text = "v" + typeof(MainWindow).Assembly.GetName().Version.ToString(3);
         }
 
         private void Window_SourceInitialized(object sender, EventArgs e)
@@ -41,6 +42,13 @@ namespace TufMonitor.Views
                 _started = true;
                 _viewModel.Start();
             }
+        }
+
+        public void BringToFront()
+        {
+            if (!IsVisible) Show();
+            if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+            Activate();
         }
 
         private void Window_Closed(object sender, EventArgs e)

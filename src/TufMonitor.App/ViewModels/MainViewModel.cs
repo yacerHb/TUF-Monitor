@@ -24,7 +24,7 @@ namespace TufMonitor.ViewModels
         public const int HistoryDisplayRows = 300;
         private const int DefaultMaxProcesses = ProcessListFilter.DefaultMaxCount;
 
-        private enum Page { Dashboard, Processes, Hardware, History, Controls }
+        private enum Page { Dashboard, Processes, Hardware, History, Controls, Asus }
 
         private static readonly Brush StatusNeutralBrush = Freeze(0x94, 0xA3, 0xB8);
         private static readonly Brush StatusSuccessBrush = Freeze(0x34, 0xD3, 0x99);
@@ -53,6 +53,8 @@ namespace TufMonitor.ViewModels
         private readonly HardwareInfoProvider _hardwareProvider = new HardwareInfoProvider();
         private readonly object _sampleLock = new object();
 
+        private readonly double? _nominalMhz = CpuSampler.SampleFrequencyMhz(true);
+        private int _asusTemperatureMisses;
         private CancellationTokenSource _loopCts;
         private int _loopGeneration;
         private bool _started;
@@ -75,6 +77,7 @@ namespace TufMonitor.ViewModels
         private double?[] _cpuSeries = new double?[0];
         private double?[] _ramSeries = new double?[0];
         private double?[] _gpuSeries = new double?[0];
+        private string _gpuSeriesSource;
         private double?[] _diskSeries = new double?[0];
         private string _lastUpdateText = "En attente de la première mesure…";
 
@@ -143,6 +146,7 @@ namespace TufMonitor.ViewModels
                     case Page.Hardware: return "Matériel & système";
                     case Page.History: return "Historique";
                     case Page.Controls: return "Contrôle du PC";
+                    case Page.Asus: return "Contrôle ASUS";
                     default: return "Tableau de bord";
                 }
             }
@@ -156,8 +160,9 @@ namespace TufMonitor.ViewModels
                 {
                     case Page.Processes: return "Consommation CPU et mémoire par processus";
                     case Page.Hardware: return "Informations matérielles et sources de capteurs";
-                    case Page.History: return "Mesures de la session et export CSV";
+                    case Page.History: return "Historique des mesures · * GPU = charge globale de tous les adaptateurs";
                     case Page.Controls: return "Audio, écran, multimédia et alimentation";
+                    case Page.Asus: return "Profils, ventilation, batterie et clavier";
                     default: return "Vue d’ensemble en temps réel de votre poste";
                 }
             }
@@ -168,6 +173,7 @@ namespace TufMonitor.ViewModels
         public bool IsHardwareVisible { get { return _currentPage == Page.Hardware; } }
         public bool IsHistoryVisible { get { return _currentPage == Page.History; } }
         public bool IsControlsVisible { get { return _currentPage == Page.Controls; } }
+        public bool IsAsusVisible { get { return _currentPage == Page.Asus; } }
 
         public void Navigate(string pageKey)
         {
@@ -178,6 +184,7 @@ namespace TufMonitor.ViewModels
                 case "hardware": next = Page.Hardware; break;
                 case "history": next = Page.History; break;
                 case "controls": next = Page.Controls; break;
+                case "asus": next = Page.Asus; break;
                 default: next = Page.Dashboard; break;
             }
             if (next == _currentPage) return;
@@ -190,6 +197,7 @@ namespace TufMonitor.ViewModels
             OnPropertyChanged("IsHardwareVisible");
             OnPropertyChanged("IsHistoryVisible");
             OnPropertyChanged("IsControlsVisible");
+            OnPropertyChanged("IsAsusVisible");
             if (next == Page.Processes && _started) RestartMonitoring();
         }
 
@@ -218,7 +226,7 @@ namespace TufMonitor.ViewModels
             }
             catch (Exception ex)
             {
-                Debug.WriteLine("TUF Monitor — réglage non enregistré : " + ex.Message);
+                AppLog.Error("réglage non enregistré", ex);
             }
             OnPropertyChanged("RefreshIntervalMs");
             if (_started) RestartMonitoring();
@@ -268,7 +276,7 @@ namespace TufMonitor.ViewModels
                 }
                 catch (Exception ex)
                 {
-                    Debug.WriteLine("TUF Monitor — cycle de mesure : " + ex);
+                    AppLog.Error("cycle de mesure", ex);
                 }
 
                 int remaining = _intervalMs - (int)watch.ElapsedMilliseconds;
@@ -282,17 +290,29 @@ namespace TufMonitor.ViewModels
         {
             var snapshot = new SystemSnapshot { Timestamp = DateTime.Now };
             snapshot.Cpu.UsagePercent = _cpu.Sample();
-            snapshot.Cpu.FrequencyMhz = CpuSampler.SampleFrequencyMhz();
             snapshot.Cpu.LogicalProcessors = Environment.ProcessorCount;
             snapshot.Memory = _memorySampler.Sample();
             snapshot.Gpu = _gpuSampler.Sample();
             PdhSample pdh = _pdh.Sample();
+            snapshot.Cpu.FrequencyMhz = CpuSampler.EffectiveFrequencyMhz(_nominalMhz, pdh.ProcessorPerformancePercent) ?? CpuSampler.SampleFrequencyMhz();
             snapshot.Disk.ActivePercent = pdh.DiskActivePercent;
             snapshot.Disk.ReadBytesPerSec = pdh.DiskReadBytesPerSec;
             snapshot.Disk.WriteBytesPerSec = pdh.DiskWriteBytesPerSec;
             snapshot.Disk.Volumes = VolumeReader.ReadVolumes();
             snapshot.CpuTemperatureC = pdh.Thermal != null ? pdh.Thermal.TemperatureC : null;
-            snapshot.CpuTemperatureSource = pdh.Thermal != null ? pdh.Thermal.Source : null;
+            snapshot.CpuTemperatureSource = pdh.Thermal != null && pdh.Thermal.TemperatureC.HasValue ? pdh.Thermal.Source + " via PDH (zone thermique ACPI)" : null;
+            // Le contrôleur ASUS expose la température CPU utilisée pour la ventilation : prioritaire si elle répond.
+            if (_asusTemperatureMisses < 3 && AppServices.Current.Firmware.IsNative)
+            {
+                int? asus = AppServices.Current.Asus.ReadCpuTemperature();
+                if (asus.HasValue)
+                {
+                    snapshot.CpuTemperatureC = asus;
+                    snapshot.CpuTemperatureSource = "Contrôleur ASUS (ATKACPI)";
+                    _asusTemperatureMisses = 0;
+                }
+                else _asusTemperatureMisses++;
+            }
             return snapshot;
         }
 
@@ -319,6 +339,11 @@ namespace TufMonitor.ViewModels
 
             _cpuSeries = Append(_cpuSeries, _cpuUsage);
             _ramSeries = Append(_ramSeries, _memory.IsAvailable ? (double?)_memory.UsagePercent : null);
+            if (_gpuMetrics.UsagePercent.HasValue && _gpuSeriesSource != _gpuMetrics.UsageSource)
+            {
+                _gpuSeries = new double?[0];
+                _gpuSeriesSource = _gpuMetrics.UsageSource;
+            }
             _gpuSeries = Append(_gpuSeries, _gpuMetrics.IsAvailable ? _gpuMetrics.UsagePercent : null);
             _diskSeries = Append(_diskSeries, _disk.ActivePercent);
 
@@ -379,7 +404,7 @@ namespace TufMonitor.ViewModels
             get
             {
                 string temp = _cpuTemp.HasValue && !string.IsNullOrWhiteSpace(_cpuTempSource)
-                    ? "Température : " + _cpuTempSource + " via PDH (zone thermique ACPI)."
+                    ? "Température : " + _cpuTempSource + "."
                     : "Température CPU indisponible (aucune valeur ACPI exploitable).";
                 return "Charge globale du processeur (GetSystemTimes, " + Environment.ProcessorCount + " threads logiques). " + temp;
             }
@@ -405,6 +430,7 @@ namespace TufMonitor.ViewModels
             {
                 if (!_gpuMetrics.IsAvailable) return "Capteur indisponible";
                 var parts = new List<string>();
+                if (_gpuMetrics.UsageSource == GpuSampler.GlobalUsageSource) parts.Add("Charge GPU globale");
                 if (_gpuMetrics.MemoryUsedBytes.HasValue && _gpuMetrics.MemoryTotalBytes.HasValue)
                 {
                     parts.Add(Formatting.Bytes(_gpuMetrics.MemoryUsedBytes, 1) + " / " + Formatting.Bytes(_gpuMetrics.MemoryTotalBytes, 1));
@@ -421,7 +447,8 @@ namespace TufMonitor.ViewModels
                 if (!_gpuMetrics.IsAvailable) return "Capteur GPU indisponible : " + (_gpuMetrics.UnavailableReason ?? "raison inconnue") + ".";
                 var parts = new List<string>();
                 if (!string.IsNullOrWhiteSpace(_gpuMetrics.Name)) parts.Add(_gpuMetrics.Name);
-                if (!string.IsNullOrWhiteSpace(_gpuMetrics.Source)) parts.Add("source " + _gpuMetrics.Source);
+                if (!string.IsNullOrWhiteSpace(_gpuMetrics.Source)) parts.Add("capteurs " + _gpuMetrics.Source);
+                if (!string.IsNullOrWhiteSpace(_gpuMetrics.UsageSource)) parts.Add("charge " + _gpuMetrics.UsageSource);
                 if (_gpuMetrics.PowerWatts.HasValue) parts.Add("puissance " + Formatting.Number(_gpuMetrics.PowerWatts, 1) + " W");
                 if (!string.IsNullOrWhiteSpace(_gpuMetrics.DriverVersion)) parts.Add("pilote " + _gpuMetrics.DriverVersion);
                 return string.Join(" · ", parts);
@@ -483,7 +510,7 @@ namespace TufMonitor.ViewModels
         {
             get
             {
-                string source = _gpuSampler.IsAvailable ? _gpuSampler.SourceDescription : "capteur indisponible";
+                string source = _gpuSeriesSource ?? "en attente de mesure";
                 return "Utilisation GPU · " + source + " · 120 derniers échantillons";
             }
         }
@@ -627,7 +654,7 @@ namespace TufMonitor.ViewModels
             }
             catch (Exception ex)
             {
-                Debug.WriteLine("TUF Monitor — chargement matériel : " + ex);
+                AppLog.Error("chargement matériel", ex);
                 if (_disposed) return;
                 if (_hardware == null)
                 {
@@ -855,15 +882,15 @@ namespace TufMonitor.ViewModels
         private List<InfoItem> BuildSensorItems(HardwareInfo hw)
         {
             var items = new List<InfoItem>();
-            items.Add(new InfoItem("Processeur", "GetSystemTimes + CallNtPowerInformation (Win32)"));
+            items.Add(new InfoItem("Processeur", "GetSystemTimes · fréquence effective via PDH Processor Information"));
             string cpuTemp;
-            if (_cpuTemp.HasValue && !string.IsNullOrWhiteSpace(_cpuTempSource)) cpuTemp = _cpuTempSource + " via PDH (zone thermique ACPI)";
+            if (_cpuTemp.HasValue && !string.IsNullOrWhiteSpace(_cpuTempSource)) cpuTemp = _cpuTempSource;
             else if (_pdh.ThermalCounterConfigured) cpuTemp = _tickCount < 3 ? "Lecture en cours (PDH / ACPI)" : "Indisponible — aucune valeur ACPI exploitable";
             else cpuTemp = "Indisponible — compteur ACPI non exposé";
             items.Add(new InfoItem("Température CPU", cpuTemp));
             string gpuSensor;
             if (!_gpuSampler.IsAvailable) gpuSensor = "Indisponible — " + _gpuSampler.InitializationNote;
-            else if (_gpuSampler.SourceDescription == "NVML") gpuSensor = _gpuSampler.DeviceName + " via NVML (charge, VRAM, température, puissance)";
+            else if (_gpuSampler.SourceDescription == "NVML") gpuSensor = _gpuSampler.DeviceName + " via NVML (VRAM, température, puissance, charge si exposée) ; repli charge GPU globale via PDH";
             else gpuSensor = _gpuSampler.DeviceName + " via PDH GPU Engine (charge uniquement, pas de température)";
             items.Add(new InfoItem("GPU", gpuSensor));
             items.Add(new InfoItem("Stockage", _pdh.DiskCountersConfigured ? "PDH PhysicalDisk (_Total) + DriveInfo" : "PDH indisponible — capacités via DriveInfo uniquement"));

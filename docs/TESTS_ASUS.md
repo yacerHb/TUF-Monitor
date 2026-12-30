@@ -47,3 +47,12 @@ Fermer Armoury Crate et G-Helper avant les essais. Noter OK, KO ou « indisponib
 5. Réseau : comparer les débits pendant un téléchargement ; lancer « Tester la connexion ».
 6. Exporter un rapport et l'ouvrir.
 7. Processus : ouvrir le Bloc-notes, le fermer depuis TUF Monitor.
+
+## V1.7 — Personnalisation
+1. **Paramètres** : essayer les trois thèmes et une couleur libre.
+2. Masquer puis réordonner des cartes, activer la carte Batterie, redémarrer l'application : la disposition est-elle conservée ?
+3. Ajouter un widget, le déplacer, redémarrer : reprend-il sa place ?
+4. « Lancer avec Windows, en icône » : redémarrer le PC, vérifier que l'icône apparaît sans fenêtre.
+5. « Fermer la fenêtre garde TUF Monitor actif » : fermer, puis rouvrir depuis l'icône.
+6. Exporter, modifier un réglage, importer : l'ancien réglage revient-il ?
+7. Passer en anglais et redémarrer l'application.

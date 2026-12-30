@@ -77,7 +77,7 @@ namespace TufMonitor.Remote
             _security = security;
             _backend = backend;
             _hostAllowed = hostAllowed;
-            _page = Resource("remote.html");
+            _page = Translate(Resource("remote.html"));
             _icon = Resource("remote-icon.png");
         }
 
@@ -92,22 +92,39 @@ namespace TufMonitor.Remote
             }
         }
 
+        /// <summary>Même table que l'interface du PC : textes « >…< » du HTML et chaînes « '…' » du script.</summary>
+        public static byte[] Translate(byte[] page)
+        {
+            if (!L.English) return page;
+            var html = new StringBuilder(Encoding.UTF8.GetString(page)).Replace("lang=\"fr\"", "lang=\"en\"");
+            foreach (var pair in L.LoadTable().OrderByDescending(p => p.Key.Length))
+            {
+                if (pair.Key == pair.Value || pair.Key.IndexOf('<') >= 0) continue;
+                html.Replace(">" + pair.Key + "<", ">" + pair.Value + "<");
+                if (pair.Key.IndexOf('\'') >= 0) continue;
+                string value = pair.Value.Replace("'", "\\'");
+                foreach (string pad in new[] { "", " " })
+                    foreach (string end in new[] { "", " " }) html.Replace("'" + pad + pair.Key + end + "'", "'" + pad + value + end + "'");
+            }
+            return Encoding.UTF8.GetBytes(html.ToString());
+        }
+
         private void Log(string text) { Action<string> handler = Activity; if (handler != null) handler(text); }
         private static HttpResponse Error(int status, string message) { return HttpResponse.Text(status, JsonStore.Serialize(new RemoteReply { message = message })); }
 
         public HttpResponse Handle(HttpRequest r)
         {
             // Un nom d'hôte étranger signale une attaque par réassociation DNS.
-            if (!_hostAllowed(r.Header("Host"))) return Error(403, "Adresse non reconnue.");
+            if (!_hostAllowed(r.Header("Host"))) return Error(403, L.T("Adresse non reconnue."));
             if (r.Method == "GET" && (r.Path == "/" || r.Path == "/index.html")) return new HttpResponse { ContentType = "text/html; charset=utf-8", Body = _page };
             if (r.Method == "GET" && (r.Path == "/icon.png" || r.Path.StartsWith("/apple-touch-icon", StringComparison.Ordinal))) return new HttpResponse { ContentType = "image/png", Body = _icon };
             if (r.Method == "GET" && r.Path == "/api/hello")
                 return HttpResponse.Text(200, JsonStore.Serialize(new HelloReply { app = "TUF Monitor", time = _security.ServerTime, pairing = _security.PairingActive }));
-            if (_security.IsBlocked(r.Peer, false)) return Error(429, "Trop d'essais. Réessayez dans une minute.");
+            if (_security.IsBlocked(r.Peer, false)) return Error(429, L.T("Trop d'essais. Réessayez dans une minute."));
             if (r.Method == "POST" && r.Path == "/api/pair") return Pair(r);
 
             string key = _security.Authenticate(r.Header("X-TUF-Device"), r.Header("X-TUF-Time"), r.Header("X-TUF-Nonce"), r.Header("X-TUF-Sign"), r.Method, r.Path, r.Body);
-            if (key == null) { _security.IsBlocked(r.Peer, true); return Error(401, "Appareil non associé."); }
+            if (key == null) { _security.IsBlocked(r.Peer, true); return Error(401, L.T("Appareil non associé.")); }
 
             HttpResponse response;
             if (r.Method == "GET" && r.Path == "/api/status") response = HttpResponse.Text(200, JsonStore.Serialize(_backend.Status()));
@@ -122,13 +139,13 @@ namespace TufMonitor.Remote
         private HttpResponse Pair(HttpRequest r)
         {
             PairRequest p;
-            try { p = JsonStore.Deserialize<PairRequest>(Encoding.UTF8.GetString(r.Body)); } catch { return Error(400, "Requête invalide."); }
+            try { p = JsonStore.Deserialize<PairRequest>(Encoding.UTF8.GetString(r.Body)); } catch { return Error(400, L.T("Requête invalide.")); }
             string[] result = p == null ? null : _security.Pair(p.nonce, p.name, p.proof);
             if (result == null)
             {
                 _security.IsBlocked(r.Peer, true);
                 Log("Association refusée depuis " + r.Peer);
-                return Error(401, "Code invalide ou expiré. Affichez un nouveau code sur le PC.");
+                return Error(401, L.T("Code invalide ou expiré. Affichez un nouveau code sur le PC."));
             }
             Log("Appareil associé depuis " + r.Peer);
             return HttpResponse.Text(200, JsonStore.Serialize(new PairReply { id = result[0], nonce = result[1], proof = result[2] }));
@@ -138,7 +155,7 @@ namespace TufMonitor.Remote
         {
             RemoteCommand c;
             try { c = JsonStore.Deserialize<RemoteCommand>(Encoding.UTF8.GetString(r.Body)); } catch { c = null; }
-            if (c == null || string.IsNullOrEmpty(c.action)) return Error(400, "Commande invalide.");
+            if (c == null || string.IsNullOrEmpty(c.action)) return Error(400, L.T("Commande invalide."));
             string device = r.Header("X-TUF-Device");
             if (c.action == "power" && NeedConfirmation.Contains(c.value))
             {
@@ -153,7 +170,7 @@ namespace TufMonitor.Remote
                     {
                         string token = RemoteCrypto.RandomCode(16);
                         _pending[device] = Tuple.Create(token, c.value, DateTime.UtcNow.AddSeconds(20));
-                        return HttpResponse.Text(200, JsonStore.Serialize(new RemoteReply { ok = false, message = "Confirmation requise.", confirm = token }));
+                        return HttpResponse.Text(200, JsonStore.Serialize(new RemoteReply { ok = false, message = L.T("Confirmation requise."), confirm = token }));
                     }
                 }
             }

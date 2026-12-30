@@ -75,9 +75,9 @@ namespace TufMonitor.Gaming
         private void CheckTemperatures(SystemSnapshot s)
         {
             if (_cpuAlert.Evaluate(s.CpuTemperatureC, Config.CpuAlertC, s.Timestamp))
-                _services.Notify("Température CPU élevée", Formatting.Temperature(s.CpuTemperatureC) + " (seuil " + Config.CpuAlertC + " °C)", "alert");
+                _services.Notify(L.T("Température CPU élevée"), Formatting.Temperature(s.CpuTemperatureC) + " (seuil " + Config.CpuAlertC + " °C)", "alert");
             if (_gpuAlert.Evaluate(s.Gpu.TemperatureC, Config.GpuAlertC, s.Timestamp))
-                _services.Notify("Température GPU élevée", Formatting.Temperature(s.Gpu.TemperatureC) + " (seuil " + Config.GpuAlertC + " °C)", "alert");
+                _services.Notify(L.T("Température GPU élevée"), Formatting.Temperature(s.Gpu.TemperatureC) + " (seuil " + Config.GpuAlertC + " °C)", "alert");
         }
 
         private void Detect(SystemSnapshot snapshot)
@@ -114,7 +114,7 @@ namespace TufMonitor.Gaming
                 try
                 {
                     string message = work();
-                    if (message != null) _services.Notify("Profil de jeu", message, "info");
+                    if (message != null) _services.Notify(L.T("Profil de jeu"), message, "info");
                 }
                 catch (Exception ex) { AppLog.Error("Profil de jeu", ex); }
             });
@@ -142,14 +142,14 @@ namespace TufMonitor.Gaming
         {
             if (!string.IsNullOrEmpty(game.ExePath))
             {
-                if (!System.IO.File.Exists(game.ExePath)) throw new System.IO.FileNotFoundException("Exécutable introuvable.", game.ExePath);
+                if (!System.IO.File.Exists(game.ExePath)) throw new System.IO.FileNotFoundException(L.T("Exécutable introuvable."), game.ExePath);
                 using (Process.Start(new ProcessStartInfo(game.ExePath) { UseShellExecute = true, WorkingDirectory = System.IO.Path.GetDirectoryName(game.ExePath) })) { }
                 return;
             }
             string uri = game.LaunchUri ?? string.Empty;
             // Seuls les lanceurs connus sont acceptés : config.json ne doit pas permettre d'exécuter une commande arbitraire.
             if (!uri.StartsWith("steam://rungameid/", StringComparison.Ordinal) && !uri.StartsWith("com.epicgames.launcher://apps/", StringComparison.Ordinal))
-                throw new InvalidOperationException("Méthode de lancement inconnue.");
+                throw new InvalidOperationException(L.T("Méthode de lancement inconnue."));
             using (Process.Start(new ProcessStartInfo(uri) { UseShellExecute = true })) { }
         }
 

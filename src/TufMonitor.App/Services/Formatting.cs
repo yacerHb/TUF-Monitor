@@ -7,9 +7,10 @@ namespace TufMonitor.Services
     /// <summary>Formatage français destiné à l’interface. Une valeur absente devient « — », jamais zéro.</summary>
     public static class Formatting
     {
-        private static readonly CultureInfo Fr = CultureInfo.GetCultureInfo("fr-FR");
+        private static CultureInfo Fr { get { return L.Culture; } }
         public const string Missing = "—";
-        private static readonly string[] Units = { "o", "Ko", "Mo", "Go", "To" };
+        private static readonly string[] FrenchUnits = { "o", "Ko", "Mo", "Go", "To" }, EnglishUnits = { "B", "KB", "MB", "GB", "TB" };
+        private static string[] Units { get { return L.English ? EnglishUnits : FrenchUnits; } }
 
         public static bool IsFinite(double? value)
         {
@@ -19,7 +20,7 @@ namespace TufMonitor.Services
         public static string Percent(double? value, int decimals = 0)
         {
             if (!IsFinite(value)) return Missing;
-            return Number(value, decimals) + " %";
+            return Number(value, decimals) + (L.English ? "%" : " %");
         }
 
         public static string Number(double? value, int decimals = 0)
@@ -51,8 +52,8 @@ namespace TufMonitor.Services
         {
             if (!IsFinite(bytes) || bytes.Value < 0) return Missing;
             double mo = bytes.Value / 1048576.0;
-            if (mo >= 1024.0) return (mo / 1024.0).ToString("F1", Fr) + " Go";
-            return Math.Round(mo, 0, MidpointRounding.AwayFromZero).ToString("F0", Fr) + " Mo";
+            if (mo >= 1024.0) return (mo / 1024.0).ToString("F1", Fr) + " " + Units[3];
+            return Math.Round(mo, 0, MidpointRounding.AwayFromZero).ToString("F0", Fr) + " " + Units[2];
         }
 
         public static string Temperature(double? celsius)
@@ -72,17 +73,17 @@ namespace TufMonitor.Services
         {
             if (!IsFinite(bytesPerSec) || bytesPerSec.Value < 0) return Missing;
             double mo = bytesPerSec.Value / 1048576.0;
-            if (mo >= 100.0) return mo.ToString("F0", Fr) + " Mo/s";
-            if (mo >= 1.0) return mo.ToString("F1", Fr) + " Mo/s";
+            if (mo >= 100.0) return mo.ToString("F0", Fr) + " " + Units[2] + "/s";
+            if (mo >= 1.0) return mo.ToString("F1", Fr) + " " + Units[2] + "/s";
             double ko = bytesPerSec.Value / 1024.0;
-            return ko.ToString("F0", Fr) + " Ko/s";
+            return ko.ToString("F0", Fr) + " " + Units[1] + "/s";
         }
 
         public static string Uptime(TimeSpan value)
         {
             if (value < TimeSpan.Zero) value = TimeSpan.Zero;
             var sb = new StringBuilder();
-            if (value.Days > 0) sb.Append(value.Days).Append(" j ");
+            if (value.Days > 0) sb.Append(value.Days).Append(L.English ? " d " : " j ");
             if (value.Hours > 0) sb.Append(value.Hours).Append(" h ");
             if (value.Minutes > 0 || sb.Length == 0) sb.Append(value.Minutes).Append(" min");
             return sb.ToString().Trim();

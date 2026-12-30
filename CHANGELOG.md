@@ -2,6 +2,22 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Une version n'est « validée » qu'après essai sur le FX506LH.
 
+## [1.7.0] — en attente de validation matérielle
+
+### Ajouté
+- Thèmes Sombre, Violet néon et Clair, huit accents et couleur libre ; contraste vérifié automatiquement.
+- Tableau de bord : cartes masquables et réorganisables, carte Batterie, graphiques facultatifs.
+- Widgets flottants, mode compact, icône de notification avec menu, lancement avec Windows.
+- Notifications : seuils et messages personnalisables pour la batterie, la mémoire et le disque ; silence en jeu.
+- Export et import des réglages, sans les téléphones associés.
+- Interface française et anglaise, page mobile comprise.
+
+### Sécurité
+- Un import demande confirmation, annonce les programmes qu'il permettrait de lancer et désactive le contrôle distant.
+
+### Limites
+- Changer de langue demande un redémarrage de l'application. L'export CSV conserve des en-têtes français.
+
 ## [1.6.0] — en attente de validation matérielle
 
 ### Ajouté

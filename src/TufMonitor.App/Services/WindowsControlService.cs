@@ -68,9 +68,9 @@ namespace TufMonitor.Services
         public static byte NearestBrightnessLevel(int requested, byte[] levels)
         {
             BrightnessPercent(requested);
-            if (levels == null) throw new InvalidOperationException("Niveaux de luminosité non exposés.");
+            if (levels == null) throw new InvalidOperationException(L.T("Niveaux de luminosité non exposés."));
             var usable = levels.Where(x => x >= 5 && x <= 100).Distinct().ToArray();
-            if (usable.Length == 0) throw new InvalidOperationException("Aucun niveau de luminosité compatible détecté.");
+            if (usable.Length == 0) throw new InvalidOperationException(L.T("Aucun niveau de luminosité compatible détecté."));
             return usable.OrderBy(x => Math.Abs(requested - x)).ThenByDescending(x => x).First();
         }
 
@@ -120,7 +120,7 @@ namespace TufMonitor.Services
                     Check(device.GetMasterVolumeLevelScalar(out volume));
                     Check(device.GetMute(out mute));
                     if (float.IsNaN(volume) || float.IsInfinity(volume) || volume < 0 || volume > 1)
-                        return new AudioState(null, null, "Valeur audio invalide.");
+                        return new AudioState(null, null, L.T("Valeur audio invalide."));
                     return new AudioState(ControlPolicy.VolumePercent(volume * 100.0), mute);
                 });
             }
@@ -235,7 +235,7 @@ namespace TufMonitor.Services
                     }
                 }
             }
-            throw new InvalidOperationException("Aucun écran intégré compatible WMI détecté.");
+            throw new InvalidOperationException(L.T("Aucun écran intégré compatible WMI détecté."));
         }
 
         public BrightnessState ReadBrightness()
@@ -244,7 +244,7 @@ namespace TufMonitor.Services
             {
                 BrightnessTarget target = GetBrightnessTarget();
                 if (target.Levels == null || !target.Levels.Any(x => x >= 5 && x <= 100))
-                    return new BrightnessState(null, "Réglage de luminosité non exposé.");
+                    return new BrightnessState(null, L.T("Réglage de luminosité non exposé."));
                 return new BrightnessState(target.Percent);
             }
             catch (Exception ex) { return new BrightnessState(null, ex.Message); }
@@ -270,14 +270,14 @@ namespace TufMonitor.Services
                             using (ManagementBaseObject result = item.InvokeMethod("WmiSetBrightness", args, null))
                             {
                                 if (result == null || Convert.ToUInt32(result["ReturnValue"]) != 0)
-                                    throw new InvalidOperationException("Le pilote a refusé la luminosité.");
+                                    throw new InvalidOperationException(L.T("Le pilote a refusé la luminosité."));
                             }
                         }
                         return;
                     }
                 }
             }
-            throw new InvalidOperationException("Commande WMI de cet écran indisponible.");
+            throw new InvalidOperationException(L.T("Commande WMI de cet écran indisponible."));
         }
 
         public void SendMedia(MediaAction action)
@@ -299,7 +299,7 @@ namespace TufMonitor.Services
             if (sent != (uint)input.Length)
             {
                 if (sent == 1) SendInput(1, new[] { input[1] }, Marshal.SizeOf(typeof(Input)));
-                throw new Win32Exception(Marshal.GetLastWin32Error(), "La commande multimédia n'a pas été entièrement transmise.");
+                throw new Win32Exception(Marshal.GetLastWin32Error(), L.T("La commande multimédia n'a pas été entièrement transmise."));
             }
         }
 
@@ -343,7 +343,7 @@ namespace TufMonitor.Services
                 case LocalApp.Notepad: path = Path.Combine(Environment.SystemDirectory, "notepad.exe"); break;
                 default: throw new ArgumentOutOfRangeException(nameof(application));
             }
-            if (!File.Exists(path)) throw new FileNotFoundException("Application introuvable.", path);
+            if (!File.Exists(path)) throw new FileNotFoundException(L.T("Application introuvable."), path);
             using (Process process = Process.Start(new ProcessStartInfo(path) { UseShellExecute = true })) { }
         }
 
@@ -373,7 +373,7 @@ namespace TufMonitor.Services
                 string path = Path.Combine(root, @"Google\Chrome\Application\chrome.exe");
                 if (File.Exists(path)) return path;
             }
-            throw new InvalidOperationException("Google Chrome n'est pas installé ou son chemin n'est pas accessible.");
+            throw new InvalidOperationException(L.T("Google Chrome n'est pas installé ou son chemin n'est pas accessible."));
         }
 
         public void RequestPower(PowerAction action)
@@ -381,11 +381,11 @@ namespace TufMonitor.Services
             switch (action)
             {
                 case PowerAction.Lock:
-                    if (!LockWorkStation()) throw new Win32Exception(Marshal.GetLastWin32Error(), "Verrouillage refusé.");
+                    if (!LockWorkStation()) throw new Win32Exception(Marshal.GetLastWin32Error(), L.T("Verrouillage refusé."));
                     break;
                 case PowerAction.Sleep:
                     if (!SetSuspendState(false, false, false))
-                        throw new Win32Exception(Marshal.GetLastWin32Error(), "Mise en veille refusée ou indisponible.");
+                        throw new Win32Exception(Marshal.GetLastWin32Error(), L.T("Mise en veille refusée ou indisponible."));
                     break;
                 case PowerAction.Restart:
                 case PowerAction.Shutdown:
@@ -393,9 +393,9 @@ namespace TufMonitor.Services
                     { UseShellExecute = false, CreateNoWindow = true };
                     using (Process process = Process.Start(info))
                     {
-                        if (process == null) throw new InvalidOperationException("Commande Windows non démarrée.");
-                        if (!process.WaitForExit(10000)) throw new TimeoutException("Réponse de la commande d'alimentation non confirmée.");
-                        if (process.ExitCode != 0) throw new InvalidOperationException("Commande refusée par Windows (code " + process.ExitCode + ").");
+                        if (process == null) throw new InvalidOperationException(L.T("Commande Windows non démarrée."));
+                        if (!process.WaitForExit(10000)) throw new TimeoutException(L.T("Réponse de la commande d'alimentation non confirmée."));
+                        if (process.ExitCode != 0) throw new InvalidOperationException(L.T("Commande refusée par Windows (code ") + process.ExitCode + ").");
                     }
                     break;
                 default: throw new ArgumentOutOfRangeException(nameof(action));

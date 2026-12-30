@@ -1,4 +1,5 @@
 using System;
+using TufMonitor.Services;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
@@ -29,7 +30,7 @@ namespace TufMonitor.Monitoring
                 if (!handle.IsInvalid) return new AsusAcpi(handle);
                 int error = Marshal.GetLastWin32Error();
                 handle.Dispose();
-                reason = error == 2 ? "pilote ASUS System Control Interface absent" : new Win32Exception(error).Message;
+                reason = error == 2 ? L.T("pilote ASUS System Control Interface absent") : new Win32Exception(error).Message;
             }
             catch (Exception ex) { reason = ex.Message; }
             return null;
@@ -82,7 +83,7 @@ namespace TufMonitor.Monitoring
             string reason;
             _acpi = AsusAcpi.TryOpen(out reason);
             _inner = _acpi ?? (IAsusFirmware)new AsusWmi();
-            Transport = _acpi != null ? "ATKACPI (pilote ASUS)" : "WMI (repli : " + reason + ")";
+            Transport = _acpi != null ? L.T("ATKACPI (pilote ASUS)") : "WMI (repli : " + reason + ")";
         }
 
         public uint? Read(uint device) { lock (_gate) return _inner.Read(device); }

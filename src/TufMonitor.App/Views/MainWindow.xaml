@@ -4,10 +4,10 @@
         xmlns:controls="clr-namespace:TufMonitor.Controls"
         xmlns:views="clr-namespace:TufMonitor.Views"
         Title="TUF Monitor" Width="1200" Height="760" MinWidth="1040" MinHeight="680"
-        WindowStartupLocation="CenterScreen" Background="{StaticResource AppBackgroundBrush}"
-        Foreground="{StaticResource TextPrimaryBrush}" FontFamily="Segoe UI"
+        WindowStartupLocation="CenterScreen" Background="{DynamicResource AppBackgroundBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}" FontFamily="Segoe UI"
         UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display"
-        Loaded="Window_Loaded" SourceInitialized="Window_SourceInitialized" Closed="Window_Closed">
+        Loaded="Window_Loaded" SourceInitialized="Window_SourceInitialized" Closing="Window_Closing" Closed="Window_Closed">
 
     <Window.Resources>
         <!-- Icônes vectorielles (aucune police d’icônes requise) -->
@@ -21,6 +21,7 @@
         <Geometry x:Key="IconPhone">M17,19H7V5H17M17,1H7C5.89,1 5,1.89 5,3V21A2,2 0 0,0 7,23H17A2,2 0 0,0 19,21V3C19,1.89 18.1,1 17,1Z</Geometry>
         <Geometry x:Key="IconAutomation">M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.4,13C19.5,12.7 19.5,12.3 19.5,12C19.5,11.7 19.5,11.3 19.4,11L21.5,9.4C21.7,9.2 21.7,9 21.6,8.7L19.6,5.3C19.5,5.1 19.2,5 19,5.1L16.5,6.1C16,5.7 15.4,5.4 14.8,5.1L14.5,2.5C14.4,2.2 14.2,2 14,2H10C9.7,2 9.5,2.2 9.5,2.4L9.1,5.1C8.5,5.3 8,5.7 7.4,6L5,5C4.7,5 4.5,5 4.3,5.3L2.3,8.7C2.2,8.9 2.3,9.2 2.5,9.4L4.6,11C4.5,11.3 4.5,11.7 4.5,12C4.5,12.3 4.5,12.7 4.6,13L2.5,14.6C2.3,14.8 2.2,15.1 2.3,15.3L4.3,18.7C4.4,19 4.7,19 5,19L7.4,18C8,18.3 8.5,18.7 9.1,18.9L9.5,21.6C9.5,21.8 9.7,22 10,22H14C14.2,22 14.5,21.8 14.5,21.6L14.9,18.9C15.5,18.7 16,18.3 16.6,18L19,19C19.2,19 19.5,19 19.7,18.7L21.7,15.3C21.8,15.1 21.7,14.8 21.5,14.6L19.4,13Z</Geometry>
         <Geometry x:Key="IconDiagnostics">M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z</Geometry>
+        <Geometry x:Key="IconSettings">M3,17V19H9V17H3M3,5V7H13V5H3M13,21V19H21V17H13V15H11V21H13M7,9V11H3V13H7V15H9V9H7M21,13V11H11V13H21M15,9H17V7H21V5H17V3H15V9Z</Geometry>
         <Geometry x:Key="IconCpu">M15,9H9V15H15V9M13,13H11V11H13V13M21,11V9H19V7C19,5.89 18.1,5 17,5H15V3H13V5H11V3H9V5H7C5.89,5 5,5.9 5,7V9H3V11H5V13H3V15H5V17C5,18.11 5.9,19 7,19H9V21H11V19H13V21H15V19H17C18.11,19 19,18.11 19,17V15H21V13H19V11H21M17,17H7V7H17V17Z</Geometry>
         <Geometry x:Key="IconRam">M2,5H22V17H2V5M4,7V15H20V7H4M6,9H8V13H6V9M10,9H12V13H10V9M14,9H16V13H14V9M18,9H20V13H18V9M5,17V21H7V17M10,17V21H12V17M17,17V21H19V17Z</Geometry>
         <Geometry x:Key="IconGpu">M20.38,8.57L23,6L20.38,3.43L18.55,5.26C16.95,3.87 14.82,3 12.5,3A9.5,9.5 0 0,0 3,12.5A9.5,9.5 0 0,0 12.5,22A9.5,9.5 0 0,0 22,12.5C22,11.43 21.79,10.4 21.39,9.47L20.38,8.57M12.5,20A7.5,7.5 0 0,1 5,12.5A7.5,7.5 0 0,1 12.5,5C14.25,5 15.86,5.6 17.13,6.62L14.14,9.61C13.62,9.39 13.07,9.25 12.5,9.25A3.25,3.25 0 0,0 9.25,12.5A3.25,3.25 0 0,0 12.5,15.75A3.25,3.25 0 0,0 15.75,12.5C15.75,11.93 15.61,11.38 15.39,10.86L18.38,7.87C19.4,9.14 20,10.75 20,12.5A7.5,7.5 0 0,1 12.5,20Z</Geometry>
@@ -29,7 +30,7 @@
         <DataTemplate x:Key="HardwareCardTemplate">
             <Border Style="{StaticResource CardBorderStyle}" Padding="16,13,16,11" Margin="0,0,0,12">
                 <StackPanel>
-                    <TextBlock Text="{Binding Title}" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource AccentCyanBrush}" Margin="0,0,0,8"/>
+                    <TextBlock Text="{Binding Title}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentCyanBrush}" Margin="0,0,0,8"/>
                     <ItemsControl ItemsSource="{Binding Items}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
@@ -38,8 +39,8 @@
                                         <ColumnDefinition Width="124"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{Binding Label}" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,0,10,0"/>
-                                    <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding Label}" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,0,10,0"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap"/>
                                 </Grid>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
@@ -56,7 +57,7 @@
         </Grid.ColumnDefinitions>
 
         <!-- ================= Barre latérale ================= -->
-        <Border Grid.Column="0" Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0">
+        <Border Grid.Column="0" Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0">
             <Grid Margin="16,18,16,14">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -69,18 +70,12 @@
 
                 <!-- Marque -->
                 <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="2,0,0,16">
-                    <Border Width="36" Height="36" CornerRadius="10">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#22D3EE" Offset="0"/>
-                                <GradientStop Color="#0EA5B7" Offset="1"/>
-                            </LinearGradientBrush>
-                        </Border.Background>
-                        <Path Data="{StaticResource IconPulse}" Fill="#06212A" Stretch="Uniform" Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <Border Width="36" Height="36" CornerRadius="10" Background="{DynamicResource LogoBrush}">
+                        <Path Data="{StaticResource IconPulse}" Fill="{DynamicResource OnAccentBrush}" Stretch="Uniform" Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
-                        <TextBlock Text="TUF" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" LineHeight="16"/>
-                        <TextBlock Text="MONITOR" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource AccentCyanBrush}" Margin="0,-1,0,0"/>
+                        <TextBlock Text="TUF" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" LineHeight="16"/>
+                        <TextBlock Text="MONITOR" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentCyanBrush}" Margin="0,-1,0,0"/>
                     </StackPanel>
                 </StackPanel>
 
@@ -88,11 +83,11 @@
                 <Border Grid.Row="1" Style="{StaticResource MachineBadgeStyle}" Margin="0,0,0,16">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
-                            <Ellipse Width="6" Height="6" Fill="{StaticResource AccentGreenBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                            <TextBlock Text="POSTE SURVEILLÉ" FontSize="9.5" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}"/>
+                            <Ellipse Width="6" Height="6" Fill="{DynamicResource AccentGreenBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock Text="POSTE SURVEILLÉ" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}"/>
                         </StackPanel>
-                        <TextBlock Text="{Binding MachineTitle}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" TextWrapping="Wrap" Margin="0,5,0,2"/>
-                        <TextBlock Text="{Binding MachineSubtitle}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding MachineTitle}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" Margin="0,5,0,2"/>
+                        <TextBlock Text="{Binding MachineSubtitle}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
                     </StackPanel>
                 </Border>
 
@@ -158,11 +153,17 @@
                             <TextBlock Text="Historique" Margin="10,0,0,0" VerticalAlignment="Center"/>
                         </StackPanel>
                     </RadioButton>
+                    <RadioButton x:Name="NavSettings" Style="{StaticResource NavRadioStyle}" GroupName="Nav" Tag="settings" Click="NavButton_Click" AutomationProperties.Name="Paramètres">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource IconSettings}" Width="16" Height="16" Stretch="Uniform" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type RadioButton}}}" VerticalAlignment="Center"/>
+                            <TextBlock Text="Paramètres" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </RadioButton>
                 </StackPanel>
 
                 <!-- Intervalle de rafraîchissement -->
                 <StackPanel Grid.Row="4" Margin="0,0,0,12">
-                    <TextBlock Text="RAFRAÎCHISSEMENT" FontSize="9.5" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="2,0,0,7"/>
+                    <TextBlock Text="RAFRAÎCHISSEMENT" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" Margin="2,0,0,7"/>
                     <WrapPanel x:Name="RefreshPanel">
                         <RadioButton Style="{StaticResource IntervalChipStyle}" GroupName="Refresh" Content="0,5 s" Tag="500" Click="RefreshOption_Click" AutomationProperties.Name="Intervalle 0,5 seconde"/>
                         <RadioButton Style="{StaticResource IntervalChipStyle}" GroupName="Refresh" Content="1 s" Tag="1000" Click="RefreshOption_Click" AutomationProperties.Name="Intervalle 1 seconde"/>
@@ -173,17 +174,17 @@
                 </StackPanel>
 
                 <!-- Pied de barre latérale -->
-                <Border Grid.Row="5" BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="0,1,0,0" Padding="2,11,2,0">
+                <Border Grid.Row="5" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,1,0,0" Padding="2,11,2,0">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel Orientation="Horizontal">
-                            <Ellipse Width="6" Height="6" Fill="{StaticResource AccentGreenBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                            <TextBlock Text="Surveillance locale" FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <Ellipse Width="6" Height="6" Fill="{DynamicResource AccentGreenBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock Text="Surveillance locale" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
                         </StackPanel>
-                        <TextBlock x:Name="VersionText" Grid.Column="1" Text="v—" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}"/>
+                        <TextBlock x:Name="VersionText" Grid.Column="1" Text="v—" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}"/>
                     </Grid>
                 </Border>
             </Grid>
@@ -203,17 +204,17 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel>
-                    <TextBlock Text="{Binding PageTitle}" FontSize="23" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                    <TextBlock Text="{Binding PageSubtitle}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0"/>
+                    <TextBlock Text="{Binding PageTitle}" FontSize="23" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    <TextBlock Text="{Binding PageSubtitle}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0"/>
                 </StackPanel>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
-                    <Border Background="#0F2A25" BorderBrush="#1C5A49" BorderThickness="1" CornerRadius="10" Padding="10,5" HorizontalAlignment="Right">
+                    <Border Background="{DynamicResource LiveBackgroundBrush}" BorderBrush="{DynamicResource LiveBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="10,5" HorizontalAlignment="Right">
                         <StackPanel Orientation="Horizontal">
-                            <Ellipse Width="6" Height="6" Fill="{StaticResource AccentGreenBrush}" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                            <TextBlock Text="EN DIRECT" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource AccentGreenBrush}"/>
+                            <Ellipse Width="6" Height="6" Fill="{DynamicResource AccentGreenBrush}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="EN DIRECT" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource AccentGreenBrush}"/>
                         </StackPanel>
                     </Border>
-                    <TextBlock Text="{Binding LastUpdateText}" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Right" Margin="0,6,2,0"/>
+                    <TextBlock Text="{Binding LastUpdateText}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right" Margin="0,6,2,0"/>
                 </StackPanel>
             </Grid>
 
@@ -228,16 +229,10 @@
                     </Grid.RowDefinitions>
 
                     <!-- Cartes de synthèse -->
-                    <Grid Grid.Row="0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
+                    <UniformGrid x:Name="CardPanel" Grid.Row="0" Rows="1" Margin="-6,0">
 
                         <!-- CPU -->
-                        <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}" Padding="16,13" Margin="0,0,6,0" ToolTip="{Binding CpuToolTip}">
+                        <Border Tag="cpu" Style="{StaticResource CardBorderStyle}" Padding="16,13" Margin="6,0" ToolTip="{Binding CpuToolTip}">
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>
@@ -245,21 +240,21 @@
                                     <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
                                 <StackPanel Orientation="Horizontal">
-                                    <Border Width="28" Height="28" CornerRadius="8" Background="{StaticResource CpuDimBrush}">
-                                        <Path Data="{StaticResource IconCpu}" Fill="{StaticResource AccentCyanBrush}" Stretch="Uniform" Width="15" Height="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Border Width="28" Height="28" CornerRadius="8" Background="{DynamicResource CpuDimBrush}">
+                                        <Path Data="{StaticResource IconCpu}" Fill="{DynamicResource AccentCyanBrush}" Stretch="Uniform" Width="15" Height="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
-                                    <TextBlock Text="PROCESSEUR" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="9,0,0,0"/>
+                                    <TextBlock Text="PROCESSEUR" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="9,0,0,0"/>
                                 </StackPanel>
                                 <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,2,0,6">
-                                    <TextBlock Text="{Binding CpuValueText}" FontSize="30" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" LineHeight="34"/>
-                                    <TextBlock Text="{Binding CpuSubText}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
+                                    <TextBlock Text="{Binding CpuValueText}" FontSize="30" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" LineHeight="34"/>
+                                    <TextBlock Text="{Binding CpuSubText}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
                                 </StackPanel>
-                                <ProgressBar x:Name="CpuGauge" Grid.Row="2" Style="{StaticResource ThinProgressBarStyle}" Value="{Binding CpuBarValue, Mode=OneWay}" Maximum="100" Foreground="{StaticResource AccentCyanBrush}"/>
+                                <ProgressBar x:Name="CpuGauge" Grid.Row="2" Style="{StaticResource ThinProgressBarStyle}" Value="{Binding CpuBarValue, Mode=OneWay}" Maximum="100" Foreground="{DynamicResource AccentCyanBrush}"/>
                             </Grid>
                         </Border>
 
                         <!-- RAM -->
-                        <Border Grid.Column="1" Style="{StaticResource CardBorderStyle}" Padding="16,13" Margin="6,0,6,0" ToolTip="{Binding RamToolTip}">
+                        <Border Tag="ram" Style="{StaticResource CardBorderStyle}" Padding="16,13" Margin="6,0" ToolTip="{Binding RamToolTip}">
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>
@@ -267,21 +262,21 @@
                                     <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
                                 <StackPanel Orientation="Horizontal">
-                                    <Border Width="28" Height="28" CornerRadius="8" Background="{StaticResource RamDimBrush}">
-                                        <Path Data="{StaticResource IconRam}" Fill="{StaticResource AccentVioletBrush}" Stretch="Uniform" Width="15" Height="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Border Width="28" Height="28" CornerRadius="8" Background="{DynamicResource RamDimBrush}">
+                                        <Path Data="{StaticResource IconRam}" Fill="{DynamicResource AccentVioletBrush}" Stretch="Uniform" Width="15" Height="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
-                                    <TextBlock Text="MÉMOIRE VIVE" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="9,0,0,0"/>
+                                    <TextBlock Text="MÉMOIRE VIVE" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="9,0,0,0"/>
                                 </StackPanel>
                                 <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,2,0,6">
-                                    <TextBlock Text="{Binding RamValueText}" FontSize="30" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" LineHeight="34"/>
-                                    <TextBlock Text="{Binding RamSubText}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
+                                    <TextBlock Text="{Binding RamValueText}" FontSize="30" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" LineHeight="34"/>
+                                    <TextBlock Text="{Binding RamSubText}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
                                 </StackPanel>
-                                <ProgressBar x:Name="RamGauge" Grid.Row="2" Style="{StaticResource ThinProgressBarStyle}" Value="{Binding RamBarValue, Mode=OneWay}" Maximum="100" Foreground="{StaticResource AccentVioletBrush}"/>
+                                <ProgressBar x:Name="RamGauge" Grid.Row="2" Style="{StaticResource ThinProgressBarStyle}" Value="{Binding RamBarValue, Mode=OneWay}" Maximum="100" Foreground="{DynamicResource AccentVioletBrush}"/>
                             </Grid>
                         </Border>
 
                         <!-- GPU -->
-                        <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}" Padding="16,13" Margin="6,0,6,0" ToolTip="{Binding GpuToolTip}">
+                        <Border Tag="gpu" Style="{StaticResource CardBorderStyle}" Padding="16,13" Margin="6,0" ToolTip="{Binding GpuToolTip}">
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>
@@ -289,21 +284,21 @@
                                     <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
                                 <StackPanel Orientation="Horizontal">
-                                    <Border Width="28" Height="28" CornerRadius="8" Background="{StaticResource GpuDimBrush}">
-                                        <Path Data="{StaticResource IconGpu}" Fill="{StaticResource AccentGreenBrush}" Stretch="Uniform" Width="15" Height="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Border Width="28" Height="28" CornerRadius="8" Background="{DynamicResource GpuDimBrush}">
+                                        <Path Data="{StaticResource IconGpu}" Fill="{DynamicResource AccentGreenBrush}" Stretch="Uniform" Width="15" Height="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
-                                    <TextBlock Text="CARTE GRAPHIQUE" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="9,0,0,0"/>
+                                    <TextBlock Text="CARTE GRAPHIQUE" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="9,0,0,0"/>
                                 </StackPanel>
                                 <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,2,0,6">
-                                    <TextBlock Text="{Binding GpuValueText}" FontSize="30" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" LineHeight="34"/>
-                                    <TextBlock Text="{Binding GpuSubText}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
+                                    <TextBlock Text="{Binding GpuValueText}" FontSize="30" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" LineHeight="34"/>
+                                    <TextBlock Text="{Binding GpuSubText}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
                                 </StackPanel>
-                                <ProgressBar x:Name="GpuGauge" Grid.Row="2" Style="{StaticResource ThinProgressBarStyle}" Value="{Binding GpuBarValue, Mode=OneWay}" Maximum="100" Foreground="{StaticResource AccentGreenBrush}"/>
+                                <ProgressBar x:Name="GpuGauge" Grid.Row="2" Style="{StaticResource ThinProgressBarStyle}" Value="{Binding GpuBarValue, Mode=OneWay}" Maximum="100" Foreground="{DynamicResource AccentGreenBrush}"/>
                             </Grid>
                         </Border>
 
                         <!-- Stockage -->
-                        <Border Grid.Column="3" Style="{StaticResource CardBorderStyle}" Padding="16,13" Margin="6,0,0,0" ToolTip="{Binding DiskToolTip}">
+                        <Border Tag="disk" Style="{StaticResource CardBorderStyle}" Padding="16,13" Margin="6,0" ToolTip="{Binding DiskToolTip}">
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>
@@ -311,33 +306,42 @@
                                     <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
                                 <StackPanel Orientation="Horizontal">
-                                    <Border Width="28" Height="28" CornerRadius="8" Background="{StaticResource DiskDimBrush}">
-                                        <Path Data="{StaticResource IconDisk}" Fill="{StaticResource AccentAmberBrush}" Stretch="Uniform" Width="15" Height="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Border Width="28" Height="28" CornerRadius="8" Background="{DynamicResource DiskDimBrush}">
+                                        <Path Data="{StaticResource IconDisk}" Fill="{DynamicResource AccentAmberBrush}" Stretch="Uniform" Width="15" Height="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
-                                    <TextBlock Text="STOCKAGE" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="9,0,0,0"/>
+                                    <TextBlock Text="STOCKAGE" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="9,0,0,0"/>
                                 </StackPanel>
                                 <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,2,0,6">
-                                    <TextBlock Text="{Binding DiskValueText}" FontSize="30" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" LineHeight="34"/>
-                                    <TextBlock Text="{Binding DiskSubText}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
+                                    <TextBlock Text="{Binding DiskValueText}" FontSize="30" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" LineHeight="34"/>
+                                    <TextBlock Text="{Binding DiskSubText}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
                                 </StackPanel>
-                                <ProgressBar x:Name="DiskGauge" Grid.Row="2" Style="{StaticResource ThinProgressBarStyle}" Value="{Binding DiskBarValue, Mode=OneWay}" Maximum="100" Foreground="{StaticResource AccentAmberBrush}"/>
+                                <ProgressBar x:Name="DiskGauge" Grid.Row="2" Style="{StaticResource ThinProgressBarStyle}" Value="{Binding DiskBarValue, Mode=OneWay}" Maximum="100" Foreground="{DynamicResource AccentAmberBrush}"/>
                             </Grid>
                         </Border>
-                    </Grid>
+                        <!-- Batterie (masquée par défaut) -->
+                        <Border Tag="battery" Style="{StaticResource CardBorderStyle}" Padding="16,13" Margin="6,0">
+                            <Grid>
+                                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Width="28" Height="28" CornerRadius="8" Background="{DynamicResource GpuDimBrush}">
+                                        <Path Data="M16,20H8V6H16M16.67,4H15V2H9V4H7.33A1.33,1.33 0 0,0 6,5.33V20.67C6,21.4 6.6,22 7.33,22H16.67A1.33,1.33 0 0,0 18,20.67V5.33C18,4.6 17.4,4 16.67,4M15,16H9V19H15V16Z" Fill="{DynamicResource AccentGreenBrush}" Stretch="Uniform" Width="15" Height="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <TextBlock Text="BATTERIE" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="9,0,0,0"/>
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,2,0,6">
+                                    <TextBlock Text="{Binding BatteryValueText}" FontSize="30" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" LineHeight="34"/>
+                                    <TextBlock Text="{Binding BatterySubText}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
+                                </StackPanel>
+                                <ProgressBar Grid.Row="2" Style="{StaticResource ThinProgressBarStyle}" Value="{Binding BatteryBarValue, Mode=OneWay}" Maximum="100" Foreground="{DynamicResource AccentGreenBrush}"/>
+                            </Grid>
+                        </Border>
+                    </UniformGrid>
 
                     <!-- Graphiques temps réel -->
-                    <Grid Grid.Row="2">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="*"/>
-                            <RowDefinition Height="*"/>
-                        </Grid.RowDefinitions>
+                    <UniformGrid x:Name="ChartPanel" Grid.Row="2" Columns="2" Margin="-7,-7,-7,-7">
 
                         <!-- CPU -->
-                        <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource CardBorderStyle}" Padding="15,12,15,8" Margin="0,0,7,7" ToolTip="{Binding CpuToolTip}">
+                        <Border Tag="cpu" Style="{StaticResource CardBorderStyle}" Padding="15,12,15,8" Margin="7" ToolTip="{Binding CpuToolTip}">
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>
@@ -346,18 +350,18 @@
                                 </Grid.RowDefinitions>
                                 <Grid>
                                     <StackPanel Orientation="Horizontal">
-                                        <Ellipse Width="7" Height="7" Fill="{StaticResource AccentCyanBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                        <TextBlock Text="PROCESSEUR" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                                        <Ellipse Width="7" Height="7" Fill="{DynamicResource AccentCyanBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <TextBlock Text="PROCESSEUR" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                                     </StackPanel>
-                                    <TextBlock Text="{Binding CpuValueText}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource AccentCyanBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding CpuValueText}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource AccentCyanBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                 </Grid>
-                                <TextBlock Grid.Row="1" Text="Utilisation globale · 120 derniers échantillons" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" Margin="15,3,0,4"/>
-                                <controls:LineChart Grid.Row="2" Values="{Binding CpuChartValues}" Accent="{StaticResource AccentCyanBrush}" IsAvailable="{Binding CpuChartAvailable}" UnavailableText="{Binding CpuChartUnavailableText}" Capacity="120"/>
+                                <TextBlock Grid.Row="1" Text="Utilisation globale · 120 derniers échantillons" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" Margin="15,3,0,4"/>
+                                <controls:LineChart Grid.Row="2" Values="{Binding CpuChartValues}" Accent="{DynamicResource AccentCyanBrush}" IsAvailable="{Binding CpuChartAvailable}" UnavailableText="{Binding CpuChartUnavailableText}" Capacity="120"/>
                             </Grid>
                         </Border>
 
                         <!-- RAM -->
-                        <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource CardBorderStyle}" Padding="15,12,15,8" Margin="7,0,0,7" ToolTip="{Binding RamToolTip}">
+                        <Border Tag="ram" Style="{StaticResource CardBorderStyle}" Padding="15,12,15,8" Margin="7" ToolTip="{Binding RamToolTip}">
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>
@@ -366,18 +370,18 @@
                                 </Grid.RowDefinitions>
                                 <Grid>
                                     <StackPanel Orientation="Horizontal">
-                                        <Ellipse Width="7" Height="7" Fill="{StaticResource AccentVioletBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                        <TextBlock Text="MÉMOIRE VIVE" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                                        <Ellipse Width="7" Height="7" Fill="{DynamicResource AccentVioletBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <TextBlock Text="MÉMOIRE VIVE" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                                     </StackPanel>
-                                    <TextBlock Text="{Binding RamValueText}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource AccentVioletBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding RamValueText}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource AccentVioletBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                 </Grid>
-                                <TextBlock Grid.Row="1" Text="Occupation de la mémoire physique · 120 derniers échantillons" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" Margin="15,3,0,4"/>
-                                <controls:LineChart Grid.Row="2" Values="{Binding RamChartValues}" Accent="{StaticResource AccentVioletBrush}" IsAvailable="{Binding RamChartAvailable}" UnavailableText="{Binding RamChartUnavailableText}" Capacity="120"/>
+                                <TextBlock Grid.Row="1" Text="Occupation de la mémoire physique · 120 derniers échantillons" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" Margin="15,3,0,4"/>
+                                <controls:LineChart Grid.Row="2" Values="{Binding RamChartValues}" Accent="{DynamicResource AccentVioletBrush}" IsAvailable="{Binding RamChartAvailable}" UnavailableText="{Binding RamChartUnavailableText}" Capacity="120"/>
                             </Grid>
                         </Border>
 
                         <!-- GPU -->
-                        <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource CardBorderStyle}" Padding="15,12,15,8" Margin="0,7,7,0" ToolTip="{Binding GpuToolTip}">
+                        <Border Tag="gpu" Style="{StaticResource CardBorderStyle}" Padding="15,12,15,8" Margin="7" ToolTip="{Binding GpuToolTip}">
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>
@@ -386,18 +390,18 @@
                                 </Grid.RowDefinitions>
                                 <Grid>
                                     <StackPanel Orientation="Horizontal">
-                                        <Ellipse Width="7" Height="7" Fill="{StaticResource AccentGreenBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                        <TextBlock Text="PROCESSEUR GRAPHIQUE" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                                        <Ellipse Width="7" Height="7" Fill="{DynamicResource AccentGreenBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <TextBlock Text="PROCESSEUR GRAPHIQUE" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                                     </StackPanel>
-                                    <TextBlock Text="{Binding GpuValueText}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource AccentGreenBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding GpuValueText}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource AccentGreenBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                 </Grid>
-                                <TextBlock Grid.Row="1" Text="{Binding GpuChartSubtitle}" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" Margin="15,3,0,4" TextTrimming="CharacterEllipsis"/>
-                                <controls:LineChart Grid.Row="2" Values="{Binding GpuChartValues}" Accent="{StaticResource AccentGreenBrush}" IsAvailable="{Binding GpuChartAvailable}" UnavailableText="{Binding GpuChartUnavailableText}" Capacity="120"/>
+                                <TextBlock Grid.Row="1" Text="{Binding GpuChartSubtitle}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" Margin="15,3,0,4" TextTrimming="CharacterEllipsis"/>
+                                <controls:LineChart Grid.Row="2" Values="{Binding GpuChartValues}" Accent="{DynamicResource AccentGreenBrush}" IsAvailable="{Binding GpuChartAvailable}" UnavailableText="{Binding GpuChartUnavailableText}" Capacity="120"/>
                             </Grid>
                         </Border>
 
                         <!-- Stockage -->
-                        <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource CardBorderStyle}" Padding="15,12,15,8" Margin="7,7,0,0" ToolTip="{Binding DiskToolTip}">
+                        <Border Tag="disk" Style="{StaticResource CardBorderStyle}" Padding="15,12,15,8" Margin="7" ToolTip="{Binding DiskToolTip}">
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>
@@ -406,16 +410,16 @@
                                 </Grid.RowDefinitions>
                                 <Grid>
                                     <StackPanel Orientation="Horizontal">
-                                        <Ellipse Width="7" Height="7" Fill="{StaticResource AccentAmberBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                        <TextBlock Text="STOCKAGE" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                                        <Ellipse Width="7" Height="7" Fill="{DynamicResource AccentAmberBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <TextBlock Text="STOCKAGE" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                                     </StackPanel>
-                                    <TextBlock Text="{Binding DiskValueText}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource AccentAmberBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding DiskValueText}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource AccentAmberBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                 </Grid>
-                                <TextBlock Grid.Row="1" Text="Temps actif des disques physiques · 120 derniers échantillons" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" Margin="15,3,0,4"/>
-                                <controls:LineChart Grid.Row="2" Values="{Binding DiskChartValues}" Accent="{StaticResource AccentAmberBrush}" IsAvailable="{Binding DiskChartAvailable}" UnavailableText="{Binding DiskChartUnavailableText}" Capacity="120"/>
+                                <TextBlock Grid.Row="1" Text="Temps actif des disques physiques · 120 derniers échantillons" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" Margin="15,3,0,4"/>
+                                <controls:LineChart Grid.Row="2" Values="{Binding DiskChartValues}" Accent="{DynamicResource AccentAmberBrush}" IsAvailable="{Binding DiskChartAvailable}" UnavailableText="{Binding DiskChartUnavailableText}" Capacity="120"/>
                             </Grid>
                         </Border>
-                    </Grid>
+                    </UniformGrid>
                 </Grid>
 
                 <!-- ================= PAGE : PROCESSUS ================= -->
@@ -432,7 +436,7 @@
                         </Grid.ColumnDefinitions>
                         <Grid>
                             <TextBox x:Name="ProcessSearchBox" Style="{StaticResource SearchTextBoxStyle}" Text="{Binding ProcessSearch, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Rechercher un processus" ToolTip="Filtrer par nom de processus ou PID"/>
-                            <TextBlock Text="Rechercher un nom ou un PID…" Foreground="{StaticResource TextMutedBrush}" FontSize="12.5" Margin="12,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                            <TextBlock Text="Rechercher un nom ou un PID…" Foreground="{DynamicResource TextMutedBrush}" FontSize="12.5" Margin="12,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="Visibility" Value="Collapsed"/>
@@ -445,7 +449,7 @@
                                 </TextBlock.Style>
                             </TextBlock>
                         </Grid>
-                        <TextBlock Grid.Column="1" Text="{Binding ProcessSummary}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="14,0,2,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding ProcessSummary}"/>
+                        <TextBlock Grid.Column="1" Text="{Binding ProcessSummary}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="14,0,2,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding ProcessSummary}"/>
                     </Grid>
 
                     <DockPanel Grid.Row="2" Margin="0,10,0,0">
@@ -481,9 +485,9 @@
                 <Grid Visibility="{Binding IsHardwareVisible, Converter={StaticResource BoolToVis}}">
                     <Border Style="{StaticResource CardBorderStyle}" VerticalAlignment="Top" Padding="20,18" Visibility="{Binding IsHardwareLoading, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
-                            <TextBlock Text="Lecture des informations matérielles…" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                            <TextBlock Text="Registre Windows, API natives et WMI optionnel. L’interface reste réactive." FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,5,0,14"/>
-                            <Border Height="3" Width="110" HorizontalAlignment="Left" CornerRadius="2" Background="{StaticResource AccentCyanBrush}"/>
+                            <TextBlock Text="Lecture des informations matérielles…" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <TextBlock Text="Registre Windows, API natives et WMI optionnel. L’interface reste réactive." FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5,0,14"/>
+                            <Border Height="3" Width="110" HorizontalAlignment="Left" CornerRadius="2" Background="{DynamicResource AccentCyanBrush}"/>
                         </StackPanel>
                     </Border>
                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,10,0" Visibility="{Binding IsHardwareLoaded, Converter={StaticResource BoolToVis}}">
@@ -523,12 +527,12 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Text="{Binding HistoryCountText}" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                            <TextBlock Text="Les 300 mesures les plus récentes sont affichées ; l’export contient tout l’historique de session." FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,3,0,0"/>
+                            <TextBlock Text="{Binding HistoryCountText}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <TextBlock Text="Les 300 mesures les plus récentes sont affichées ; l’export contient tout l’historique de session." FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="0,3,0,0"/>
                         </StackPanel>
                         <Button Grid.Column="1" Style="{StaticResource AccentButtonStyle}" Content="Exporter en CSV" Click="ExportButton_Click" IsEnabled="{Binding HasHistory}" AutomationProperties.Name="Exporter l’historique en CSV" VerticalAlignment="Center" Margin="14,0,0,0"/>
                     </Grid>
-                    <Border Grid.Row="1" Background="#0E1722" BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="1" CornerRadius="9" Padding="11,8" Margin="0,0,0,10">
+                    <Border Grid.Row="1" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1" CornerRadius="9" Padding="11,8" Margin="0,0,0,10">
                         <TextBlock Text="{Binding HistoryStatusText}" Foreground="{Binding HistoryStatusBrush}" FontSize="11.5" TextWrapping="Wrap"/>
                     </Border>
                     <Border Grid.Row="2" Style="{StaticResource CardBorderStyle}" Padding="4,4,4,6">

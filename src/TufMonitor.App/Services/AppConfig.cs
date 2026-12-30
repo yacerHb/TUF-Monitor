@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using TufMonitor.Automation;
 using TufMonitor.Gaming;
 
@@ -12,12 +13,16 @@ namespace TufMonitor.Services
         public GamingConfig Gaming { get; set; }
         public RemoteConfig Remote { get; set; }
         public AutomationConfig Automation { get; set; }
+        public AppearanceConfig Appearance { get; set; }
+        public NotificationConfig Notifications { get; set; }
 
         public AppConfig()
         {
             Gaming = new GamingConfig();
             Remote = new RemoteConfig();
             Automation = new AutomationConfig();
+            Appearance = new AppearanceConfig();
+            Notifications = new NotificationConfig();
         }
 
         public AppConfig Normalize()
@@ -25,6 +30,8 @@ namespace TufMonitor.Services
             Gaming = (Gaming ?? new GamingConfig()).Normalize();
             Remote = (Remote ?? new RemoteConfig()).Normalize();
             Automation = (Automation ?? new AutomationConfig()).Normalize();
+            Appearance = (Appearance ?? new AppearanceConfig()).Normalize();
+            Notifications = (Notifications ?? new NotificationConfig()).Normalize();
             return this;
         }
     }
@@ -86,8 +93,95 @@ namespace TufMonitor.Services
         }
     }
 
+    public sealed class WidgetConfig { public string Kind { get; set; } public double Left { get; set; } public double Top { get; set; } }
+
+    public sealed class AppearanceConfig
+    {
+        public static readonly string[] AllCards = { "cpu", "ram", "gpu", "disk", "battery" };
+        public static readonly string[] WidgetKinds = { "cpu", "gpu", "ram", "battery", "fps" };
+        public string Theme { get; set; }
+        /// <summary>Couleur « #RRGGBB », ou vide pour celle du thème.</summary>
+        public string Accent { get; set; }
+        public string Language { get; set; }
+        public List<string> Cards { get; set; }
+        public bool ShowCharts { get; set; }
+        public bool TrayIcon { get; set; }
+        public bool CloseToTray { get; set; }
+        public bool CompactTopmost { get; set; }
+        public List<WidgetConfig> Widgets { get; set; }
+
+        public AppearanceConfig() { Theme = "dark"; Language = "fr"; Cards = new List<string> { "cpu", "ram", "gpu", "disk" }; ShowCharts = true; TrayIcon = true; CompactTopmost = true; Widgets = new List<WidgetConfig>(); }
+
+        public AppearanceConfig Normalize()
+        {
+            int rgb;
+            if (Array.IndexOf(ThemePalette.Themes, Theme) < 0) Theme = "dark";
+            if (!ThemePalette.TryParse(Accent, out rgb)) Accent = null;
+            if (Language != "en") Language = "fr";
+            Cards = (Cards ?? new List<string>()).Where(c => Array.IndexOf(AllCards, c) >= 0).Distinct().ToList();
+            if (Cards.Count == 0) Cards.Add("cpu");
+            Widgets = (Widgets ?? new List<WidgetConfig>()).Where(w => w != null && Array.IndexOf(WidgetKinds, w.Kind) >= 0).GroupBy(w => w.Kind).Select(g => g.First()).ToList();
+            return this;
+        }
+    }
+
+    public sealed class AlertConfig
+    {
+        /// <summary>BatteryLow, BatteryHigh, RamHigh ou DiskFull.</summary>
+        public string Kind { get; set; }
+        public bool Enabled { get; set; }
+        public int Threshold { get; set; }
+        public string Message { get; set; }
+    }
+
+    public sealed class NotificationConfig
+    {
+        public bool Enabled { get; set; }
+        /// <summary>Pendant une partie, seules les alertes de température passent.</summary>
+        public bool QuietInGame { get; set; }
+        public int Seconds { get; set; }
+        public List<AlertConfig> Alerts { get; set; }
+
+        public NotificationConfig() { Enabled = true; QuietInGame = true; Seconds = 6; Alerts = new List<AlertConfig>(); }
+
+        public static List<AlertConfig> Defaults()
+        {
+            return new List<AlertConfig>
+            {
+                new AlertConfig { Kind = "BatteryLow", Enabled = true, Threshold = 20 }, new AlertConfig { Kind = "BatteryHigh", Threshold = 80 },
+                new AlertConfig { Kind = "RamHigh", Threshold = 92 }, new AlertConfig { Kind = "DiskFull", Enabled = true, Threshold = 95 }
+            };
+        }
+
+        public NotificationConfig Normalize()
+        {
+            Seconds = Math.Max(3, Math.Min(20, Seconds));
+            Alerts = Alerts ?? new List<AlertConfig>();
+            foreach (AlertConfig d in Defaults()) if (Alerts.All(a => a == null || a.Kind != d.Kind)) Alerts.Add(d);
+            Alerts.RemoveAll(a => a == null || Defaults().All(d => d.Kind != a.Kind));
+            foreach (AlertConfig a in Alerts) { a.Threshold = Math.Max(1, Math.Min(100, a.Threshold)); if (a.Message != null && a.Message.Length > 120) a.Message = a.Message.Substring(0, 120); }
+            return this;
+        }
+    }
+
     public sealed class ConfigStore
     {
+        /// <summary>
+        /// Lit un export. Le contrôle distant est toujours désactivé après import et les appareils associés ne sont jamais exportés.
+        /// Retourne le nombre de programmes que le fichier permettrait de lancer, pour confirmation.
+        /// </summary>
+        public static AppConfig ReadImport(string json, out int programs)
+        {
+            AppConfig config = JsonStore.Deserialize<AppConfig>(json);
+            if (config == null) throw new InvalidDataException("Fichier vide.");
+            config.Normalize();
+            config.Remote.Enabled = false;
+            programs = config.Remote.Apps.Count + config.Gaming.Games.Count(g => !string.IsNullOrEmpty(g.ExePath));
+            return config;
+        }
+
+        public void Replace(AppConfig config) { Value = config; Save(); }
+
         private readonly object _gate = new object();
         private readonly string _path;
         public AppConfig Value { get; private set; }

@@ -11,8 +11,13 @@ namespace TufMonitor.Controls
     {
         private static readonly Brush LabelBrush = Freeze(new SolidColorBrush(Color.FromRgb(100, 116, 139)));
         private static readonly Brush MessageBrush = Freeze(new SolidColorBrush(Color.FromRgb(148, 163, 184)));
-        private static readonly Pen GridPen = FreezePen(new Pen(Freeze(new SolidColorBrush(Color.FromArgb(26, 148, 163, 184))), 1.0));
-        private static readonly Pen VerticalGridPen = FreezePen(new Pen(Freeze(new SolidColorBrush(Color.FromArgb(15, 148, 163, 184))), 1.0));
+        private static readonly Pen GridPen = FreezePen(new Pen(Freeze(new SolidColorBrush(Color.FromArgb(34, 130, 146, 168))), 1.0));
+        private static readonly Pen VerticalGridPen = FreezePen(new Pen(Freeze(new SolidColorBrush(Color.FromArgb(20, 130, 146, 168))), 1.0));
+
+        public static readonly DependencyProperty MinimalProperty = DependencyProperty.Register(
+            "Minimal", typeof(bool), typeof(LineChart), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+        /// <summary>Sans grille ni graduation, pour les widgets.</summary>
+        public bool Minimal { get { return (bool)GetValue(MinimalProperty); } set { SetValue(MinimalProperty, value); } }
         private static readonly Typeface LabelTypeface = new Typeface("Segoe UI");
         private static readonly CultureInfo Fr = CultureInfo.GetCultureInfo("fr-FR");
 
@@ -94,41 +99,44 @@ namespace TufMonitor.Controls
         {
             double width = ActualWidth;
             double height = ActualHeight;
-            if (width < 40.0 || height < 40.0) return;
+            if (width < 40.0 || height < (Minimal ? 12.0 : 40.0)) return;
 
             double dpi = 1.0;
             try { dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip; } catch { }
-            double left = 30.0;
+            double left = Minimal ? 0.0 : 30.0;
             double right = width - 8.0;
-            double top = 8.0;
-            double bottom = height - 8.0;
-            if (right - left < 20.0 || bottom - top < 20.0) return;
+            double top = Minimal ? 3.0 : 8.0;
+            double bottom = height - (Minimal ? 3.0 : 8.0);
+            if (right - left < 20.0 || bottom - top < 6.0) return;
 
             // Grille horizontale (0, 25, 50, 75, 100) et verticale discrète.
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; !Minimal && i < 5; i++)
             {
                 double y = top + (bottom - top) * i / 4.0;
                 dc.DrawLine(GridPen, new Point(left, y), new Point(right, y));
             }
-            for (int i = 1; i < 4; i++)
+            for (int i = 1; !Minimal && i < 4; i++)
             {
                 double x = left + (right - left) * i / 4.0;
                 dc.DrawLine(VerticalGridPen, new Point(x, top), new Point(x, bottom));
             }
+            if (!Minimal)
+            {
             DrawText(dc, "100", new Point(left - 6.0, top - 2.0), 9.5, LabelBrush, dpi, TextAlignment.Right);
             DrawText(dc, "50", new Point(left - 6.0, (top + bottom) / 2.0 - 6.0), 9.5, LabelBrush, dpi, TextAlignment.Right);
             DrawText(dc, "0", new Point(left - 6.0, bottom - 10.0), 9.5, LabelBrush, dpi, TextAlignment.Right);
+            }
 
             if (!IsAvailable)
             {
-                DrawMessage(dc, string.IsNullOrWhiteSpace(UnavailableText) ? "Capteur indisponible" : UnavailableText, width, height, dpi);
+                DrawMessage(dc, string.IsNullOrWhiteSpace(UnavailableText) ? Services.L.T("Capteur indisponible") : UnavailableText, width, height, dpi);
                 return;
             }
 
             IReadOnlyList<double?> values = Values;
             if (values == null || values.Count == 0)
             {
-                DrawMessage(dc, "Collecte en cours…", width, height, dpi);
+                DrawMessage(dc, Services.L.T("Collecte en cours…"), width, height, dpi);
                 return;
             }
 
@@ -155,7 +163,7 @@ namespace TufMonitor.Controls
             }
             if (!any)
             {
-                DrawMessage(dc, "Collecte en cours…", width, height, dpi);
+                DrawMessage(dc, Services.L.T("Collecte en cours…"), width, height, dpi);
                 return;
             }
 

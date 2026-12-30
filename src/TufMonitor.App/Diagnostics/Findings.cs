@@ -26,10 +26,10 @@ namespace TufMonitor.Diagnostics
         {
             if (!reasons.HasValue) return null;
             var list = new List<string>();
-            if ((reasons & 0x60) != 0) list.Add("température");
-            if ((reasons & 0x4) != 0) list.Add("limite de puissance");
+            if ((reasons & 0x60) != 0) list.Add(L.T("température"));
+            if ((reasons & 0x4) != 0) list.Add(L.T("limite de puissance"));
             if ((reasons & 0x80) != 0) list.Add("alimentation");
-            if ((reasons & 0x8) != 0 && (reasons & 0xC0) == 0) list.Add("ralentissement matériel");
+            if ((reasons & 0x8) != 0 && (reasons & 0xC0) == 0) list.Add(L.T("ralentissement matériel"));
             return list;
         }
 
@@ -42,9 +42,9 @@ namespace TufMonitor.Diagnostics
             SystemSnapshot[] all = recent.ToArray();
             int measured = all.Count(s => s.Cpu.PerformanceLimitPercent.HasValue);
             int limited = all.Count(s => s.Cpu.PerformanceLimitPercent < 99);
-            if (limited >= 5) return "Windows a plafonné le processeur pendant " + limited + " des " + all.Length + " dernières mesures.";
+            if (limited >= 5) return L.T("Windows a plafonné le processeur pendant ") + limited + " des " + all.Length + L.T(" dernières mesures.");
             int hot = all.Count(s => s.Cpu.UsagePercent > 60 && s.CpuTemperatureC >= 90 && baseMhz.HasValue && s.Cpu.FrequencyMhz < baseMhz * 0.98);
-            if (hot >= 5) return "Ralentissement thermique probable : sous la fréquence de base à plus de 90 °C pendant " + hot + " mesures.";
+            if (hot >= 5) return L.T("Ralentissement thermique probable : sous la fréquence de base à plus de 90 °C pendant ") + hot + L.T(" mesures.");
             return measured == 0 && all.All(s => !s.CpuTemperatureC.HasValue) ? null : string.Empty;
         }
     }
@@ -71,37 +71,37 @@ namespace TufMonitor.Diagnostics
 
             foreach (DriveHealth drive in d.Drives)
             {
-                string name = string.IsNullOrWhiteSpace(drive.Model) ? "Disque " + drive.Index : drive.Model;
+                string name = string.IsNullOrWhiteSpace(drive.Model) ? L.T("Disque ") + drive.Index : drive.Model;
                 if (drive.CriticalWarning > 0 || drive.WindowsStatus == "Défaillant") f.Add(new Finding(Severity.Critical, "SSD en alerte", name + " signale un problème. Sauvegardez vos données."));
-                else if (drive.MediaErrors > 0) f.Add(new Finding(Severity.Warning, "Erreurs de support", name + " : " + drive.MediaErrors + " erreur(s) enregistrée(s)."));
-                else if (drive.RemainingLife <= 10) f.Add(new Finding(Severity.Warning, "SSD très usé", name + " : " + drive.RemainingLife + " % de vie estimée."));
+                else if (drive.MediaErrors > 0) f.Add(new Finding(Severity.Warning, L.T("Erreurs de support"), name + " : " + drive.MediaErrors + L.T(" erreur(s) enregistrée(s).")));
+                else if (drive.RemainingLife <= 10) f.Add(new Finding(Severity.Warning, L.T("SSD très usé"), name + " : " + drive.RemainingLife + L.T(" % de vie estimée.")));
                 if (drive.TemperatureC >= 70) f.Add(new Finding(Severity.Warning, "SSD chaud", name + " : " + drive.TemperatureC + " °C."));
             }
             if (last != null)
             {
                 foreach (VolumeMetrics v in last.Disk.Volumes.Where(v => v.UsedPercent >= 90))
-                    f.Add(new Finding(v.UsedPercent >= 96 ? Severity.Critical : Severity.Warning, "Espace disque faible", v.Name + " occupé à " + Formatting.Percent(v.UsedPercent) + ", reste " + Formatting.Bytes(v.FreeBytes, 0) + "."));
+                    f.Add(new Finding(v.UsedPercent >= 96 ? Severity.Critical : Severity.Warning, L.T("Espace disque faible"), v.Name + L.T(" occupé à ") + Formatting.Percent(v.UsedPercent) + ", reste " + Formatting.Bytes(v.FreeBytes, 0) + "."));
                 double[] ram = d.Recent.Where(s => s.Memory.IsAvailable).Select(s => s.Memory.UsagePercent).ToArray();
-                if (ram.Length >= 5 && ram.Average() >= 88) f.Add(new Finding(Severity.Warning, "Mémoire presque pleine", "Occupation moyenne de " + Formatting.Percent(ram.Average()) + " sur les dernières mesures."));
+                if (ram.Length >= 5 && ram.Average() >= 88) f.Add(new Finding(Severity.Warning, L.T("Mémoire presque pleine"), L.T("Occupation moyenne de ") + Formatting.Percent(ram.Average()) + L.T(" sur les dernières mesures.")));
                 double? hottest = d.Recent.Max(s => s.CpuTemperatureC);
-                if (hottest >= 95) f.Add(new Finding(Severity.Warning, "Processeur très chaud", "Jusqu'à " + Formatting.Temperature(hottest) + " récemment. Vérifiez les aérations et le profil actif."));
+                if (hottest >= 95) f.Add(new Finding(Severity.Warning, L.T("Processeur très chaud"), L.T("Jusqu'à ") + Formatting.Temperature(hottest) + L.T(" récemment. Vérifiez les aérations et le profil actif.")));
             }
             string cpu = Throttling.Cpu(d.Recent, d.BaseMhz);
-            if (!string.IsNullOrEmpty(cpu)) f.Add(new Finding(Severity.Warning, "Processeur limité", cpu));
+            if (!string.IsNullOrEmpty(cpu)) f.Add(new Finding(Severity.Warning, L.T("Processeur limité"), cpu));
             int gpuThermal = d.Recent.Count(s => (s.Gpu.ThrottleReasons & 0x60) > 0);
-            if (gpuThermal >= 5) f.Add(new Finding(Severity.Warning, "Carte graphique limitée par la température", gpuThermal + " des " + d.Recent.Length + " dernières mesures."));
+            if (gpuThermal >= 5) f.Add(new Finding(Severity.Warning, L.T("Carte graphique limitée par la température"), gpuThermal + " des " + d.Recent.Length + L.T(" dernières mesures.")));
 
-            if (d.Battery != null && d.Battery.HealthPercent < 60) f.Add(new Finding(Severity.Warning, "Batterie usée", "Santé estimée : " + Formatting.Percent(d.Battery.HealthPercent) + "."));
-            else if (d.Battery != null && d.Battery.HealthPercent < 80) f.Add(new Finding(Severity.Info, "Batterie vieillissante", "Santé estimée : " + Formatting.Percent(d.Battery.HealthPercent) + ". Une limite de charge à 60 ou 80 % ralentit l'usure."));
+            if (d.Battery != null && d.Battery.HealthPercent < 60) f.Add(new Finding(Severity.Warning, L.T("Batterie usée"), L.T("Santé estimée : ") + Formatting.Percent(d.Battery.HealthPercent) + "."));
+            else if (d.Battery != null && d.Battery.HealthPercent < 80) f.Add(new Finding(Severity.Info, L.T("Batterie vieillissante"), L.T("Santé estimée : ") + Formatting.Percent(d.Battery.HealthPercent) + L.T(". Une limite de charge à 60 ou 80 % ralentit l'usure.")));
 
-            foreach (ProcessSample p in d.Processes.Where(p => p.CpuPercent >= 25).Take(3)) f.Add(new Finding(Severity.Info, "Processus gourmand", p.Name + " utilise " + Formatting.Percent(p.CpuPercent) + " du processeur."));
-            foreach (ProcessSample p in d.Processes.Where(p => p.WorkingSetBytes >= 3UL << 30).Take(3)) f.Add(new Finding(Severity.Info, "Processus gourmand", p.Name + " occupe " + Formatting.MemoryCompact(p.WorkingSetBytes) + " de mémoire."));
+            foreach (ProcessSample p in d.Processes.Where(p => p.CpuPercent >= 25).Take(3)) f.Add(new Finding(Severity.Info, L.T("Processus gourmand"), p.Name + " utilise " + Formatting.Percent(p.CpuPercent) + L.T(" du processeur.")));
+            foreach (ProcessSample p in d.Processes.Where(p => p.WorkingSetBytes >= 3UL << 30).Take(3)) f.Add(new Finding(Severity.Info, L.T("Processus gourmand"), p.Name + " occupe " + Formatting.MemoryCompact(p.WorkingSetBytes) + L.T(" de mémoire.")));
             int startup = d.Startup.Count(e => e.Enabled);
-            if (startup >= 8) f.Add(new Finding(Severity.Info, "Démarrage chargé", startup + " programmes se lancent à l'ouverture de session."));
+            if (startup >= 8) f.Add(new Finding(Severity.Info, L.T("Démarrage chargé"), startup + L.T(" programmes se lancent à l'ouverture de session.")));
             int asus = d.Services.Count(s => s.IsAsus && s.Running);
-            if (asus >= 4) f.Add(new Finding(Severity.Info, "Services ASUS actifs", asus + " services ASUS tournent en arrière-plan. Leur rôle est décrit dans l'onglet Services."));
+            if (asus >= 4) f.Add(new Finding(Severity.Info, "Services ASUS actifs", asus + L.T(" services ASUS tournent en arrière-plan. Leur rôle est décrit dans l'onglet Services.")));
 
-            if (f.Count == 0) f.Add(new Finding(Severity.Good, "Rien à signaler", "Aucun problème détecté dans les données accessibles."));
+            if (f.Count == 0) f.Add(new Finding(Severity.Good, L.T("Rien à signaler"), L.T("Aucun problème détecté dans les données accessibles.")));
             return f.OrderByDescending(x => x.Level).ToList();
         }
     }
@@ -145,32 +145,32 @@ namespace TufMonitor.Diagnostics
             if (last != null)
             {
                 Row head = Table(s, "Mesures", "Mesure", "Actuelle", "Moyenne", "Maximum");
-                Metric(head, "Processeur", d.Recent.Select(x => x.Cpu.UsagePercent), " %");
-                Metric(head, "Température CPU", d.Recent.Select(x => x.CpuTemperatureC), " °C");
-                Metric(head, "Carte graphique", d.Recent.Select(x => x.Gpu.UsagePercent), " %");
-                Metric(head, "Température GPU", d.Recent.Select(x => x.Gpu.TemperatureC), " °C");
-                Metric(head, "Puissance GPU", d.Recent.Select(x => x.Gpu.PowerWatts), " W");
-                Metric(head, "Mémoire", d.Recent.Select(x => x.Memory.IsAvailable ? (double?)x.Memory.UsagePercent : null), " %");
+                Metric(head, L.T("Processeur"), d.Recent.Select(x => x.Cpu.UsagePercent), " %");
+                Metric(head, L.T("Température CPU"), d.Recent.Select(x => x.CpuTemperatureC), " °C");
+                Metric(head, L.T("Carte graphique"), d.Recent.Select(x => x.Gpu.UsagePercent), " %");
+                Metric(head, L.T("Température GPU"), d.Recent.Select(x => x.Gpu.TemperatureC), " °C");
+                Metric(head, L.T("Puissance GPU"), d.Recent.Select(x => x.Gpu.PowerWatts), " W");
+                Metric(head, L.T("Mémoire"), d.Recent.Select(x => x.Memory.IsAvailable ? (double?)x.Memory.UsagePercent : null), " %");
                 s.Append("</table>");
             }
-            Row drives = Table(s, "Stockage", "Disque", "État Windows", "Température", "Vie estimée", "Écrit", "Heures");
-            foreach (DriveHealth x in d.Drives) drives(x.Model + " (" + x.Bus + ")", x.WindowsStatus, Formatting.Temperature(x.TemperatureC), Formatting.Percent(x.RemainingLife), x.WrittenTb.HasValue ? Formatting.Number(x.WrittenTb, 1) + " To" : "—", x.PowerOnHours.HasValue ? x.PowerOnHours.ToString() : "—");
+            Row drives = Table(s, L.T("Stockage"), L.T("Disque"), L.T("État Windows"), L.T("Température"), L.T("Vie estimée"), L.T("Écrit"), "Heures");
+            foreach (DriveHealth x in d.Drives) drives(x.Model + " (" + x.Bus + ")", L.T(x.WindowsStatus), Formatting.Temperature(x.TemperatureC), Formatting.Percent(x.RemainingLife), x.WrittenTb.HasValue ? Formatting.Number(x.WrittenTb, 1) + " To" : "—", x.PowerOnHours.HasValue ? x.PowerOnHours.ToString() : "—");
             s.Append("</table>");
             if (d.Battery != null)
             {
-                Row battery = Table(s, "Batterie", "Charge", "Santé", "Capacité", "Cycles");
+                Row battery = Table(s, L.T("Batterie"), L.T("Charge"), L.T("Santé"), L.T("Capacité"), L.T("Cycles"));
                 battery(Formatting.Percent(d.Battery.Percent), Formatting.Percent(d.Battery.HealthPercent), d.Battery.FullMwh.HasValue && d.Battery.DesignMwh.HasValue ? Formatting.Number(d.Battery.FullMwh / 1000.0, 1) + " / " + Formatting.Number(d.Battery.DesignMwh / 1000.0, 1) + " Wh" : "—", d.Battery.CycleCount.HasValue ? d.Battery.CycleCount.ToString() : "—");
                 s.Append("</table>");
             }
-            Row processes = Table(s, "Processus les plus actifs", "Nom", "CPU", "Mémoire", "GPU");
+            Row processes = Table(s, L.T("Processus les plus actifs"), L.T("Nom"), "CPU", L.T("Mémoire"), "GPU");
             foreach (ProcessSample p in ProcessListFilter.Apply(d.Processes, "", 15)) processes(p.Name, Formatting.Percent(p.CpuPercent, 1), Formatting.MemoryCompact(p.WorkingSetBytes), Formatting.Percent(p.GpuPercent, 1));
             s.Append("</table>");
-            Row startup = Table(s, "Démarrage", "Programme", "Emplacement", "État");
-            foreach (StartupEntry x in d.Startup) startup(x.Name, x.Location, x.Enabled ? "Activé" : "Désactivé");
+            Row startup = Table(s, L.T("Démarrage"), "Programme", "Emplacement", L.T("État"));
+            foreach (StartupEntry x in d.Startup) startup(x.Name, x.Location, x.Enabled ? L.T("Activé") : L.T("Désactivé"));
             s.Append("</table>");
-            Row services = Table(s, "Services ASUS et connus", "Service", "État", "Démarrage", "Rôle");
+            Row services = Table(s, L.T("Services ASUS et connus"), "Service", L.T("État"), L.T("Démarrage"), L.T("Rôle"));
             foreach (ServiceEntry x in d.Services.Where(x => x.Role != "—")) services(x.DisplayName, x.Status, x.StartMode, x.Role);
-            s.Append("</table><p>« — » : donnée non exposée par le matériel ou inaccessible sans droits administrateur.</p></html>");
+            s.Append(L.T("</table><p>« — » : donnée non exposée par le matériel ou inaccessible sans droits administrateur.</p></html>"));
             return s.ToString();
         }
 

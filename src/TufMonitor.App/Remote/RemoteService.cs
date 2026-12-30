@@ -60,7 +60,7 @@ namespace TufMonitor.Remote
                     power = config.AllowPower,
                     apps = BuiltIn().Concat(config.Apps.ToArray().Select(a => new RemoteItem { id = a.Id, name = a.Name })).ToList(),
                     games = _services.Config.Value.Gaming.Games.ToArray().OrderBy(g => g.Name).Select(g => new RemoteItem { id = g.Id, name = g.Name }).ToList(),
-                    scenes = _services.Config.Value.Automation.Scenes.ToArray().Select(x => new RemoteItem { id = x.Id, name = x.Name }).ToList()
+                    scenes = _services.Config.Value.Automation.Scenes.ToArray().Select(x => new RemoteItem { id = x.Id, name = L.T(x.Name) }).ToList()
                 };
             }
         }
@@ -68,9 +68,9 @@ namespace TufMonitor.Remote
         private static IEnumerable<RemoteItem> BuiltIn()
         {
             yield return new RemoteItem { id = "builtin:Chrome", name = "Chrome" };
-            yield return new RemoteItem { id = "builtin:Explorer", name = "Explorateur" };
-            yield return new RemoteItem { id = "builtin:Calculator", name = "Calculatrice" };
-            yield return new RemoteItem { id = "builtin:Notepad", name = "Bloc-notes" };
+            yield return new RemoteItem { id = "builtin:Explorer", name = L.T("Explorateur") };
+            yield return new RemoteItem { id = "builtin:Calculator", name = L.T("Calculatrice") };
+            yield return new RemoteItem { id = "builtin:Notepad", name = L.T("Bloc-notes") };
         }
 
         public RemoteSeries History()
@@ -91,7 +91,7 @@ namespace TufMonitor.Remote
         public static int Number(string value, int minimum, int maximum)
         {
             int n;
-            if (!int.TryParse(value, out n) || n < minimum || n > maximum) throw new ArgumentException("Valeur hors limites.");
+            if (!int.TryParse(value, out n) || n < minimum || n > maximum) throw new ArgumentException(L.T("Valeur hors limites."));
             return n;
         }
 
@@ -107,24 +107,24 @@ namespace TufMonitor.Remote
                     case "brightness": _services.Windows.SetBrightness(Number(value, 5, 100)); return "Luminosité : " + value + " %";
                     case "media":
                         _services.Windows.SendMedia(value == "previous" ? MediaAction.Previous : value == "next" ? MediaAction.Next : MediaAction.PlayPause);
-                        return "Commande multimédia envoyée";
+                        return L.T("Commande multimédia envoyée");
                     case "profile": return Asus(_services.Asus.SetProfile(Number(value, 0, 2), BatteryReader.ReadQuick().OnAc == true), "Profil appliqué", value == "1" ? "Turbo exige le secteur." : null);
                     case "keyboard": return Asus(_services.Asus.SetKeyboard(Number(value, 0, 3)), "Clavier réglé", null);
                     case "scene": return _services.Automation.RunScene(value).Result;
                     case "app": return LaunchApp(value);
                     case "game":
                         GameEntry game = _services.Config.Value.Gaming.Games.FirstOrDefault(g => g.Id == value);
-                        if (game == null) throw new ArgumentException("Jeu inconnu.");
+                        if (game == null) throw new ArgumentException(L.T("Jeu inconnu."));
                         GamingService.Launch(game);
-                        return "Lancement : " + game.Name;
+                        return L.T("Lancement : ") + game.Name;
                     case "power":
                         PowerAction power;
-                        if (!Enum.TryParse(value, true, out power) || !Enum.IsDefined(typeof(PowerAction), power)) throw new ArgumentException("Action inconnue.");
-                        if (!_services.Config.Value.Remote.AllowPower) throw new InvalidOperationException("Alimentation désactivée sur le PC.");
+                        if (!Enum.TryParse(value, true, out power) || !Enum.IsDefined(typeof(PowerAction), power)) throw new ArgumentException(L.T("Action inconnue."));
+                        if (!_services.Config.Value.Remote.AllowPower) throw new InvalidOperationException(L.T("Alimentation désactivée sur le PC."));
                         // Confirmation déjà vérifiée par RemoteApi (deux requêtes signées).
                         ControlPolicy.TryRequestPower(_services.Windows, power, true);
-                        return "Demande transmise : " + value;
-                    default: throw new ArgumentException("Commande inconnue.");
+                        return L.T("Demande transmise : ") + value;
+                    default: throw new ArgumentException(L.T("Commande inconnue."));
                 }
             }
         }
@@ -132,8 +132,8 @@ namespace TufMonitor.Remote
         private static string Asus(AsusChangeResult result, string success, string refused)
         {
             if (result == AsusChangeResult.Confirmed) return success;
-            throw new InvalidOperationException(result == AsusChangeResult.Unsupported ? "Fonction non exposée par le firmware."
-                : result == AsusChangeResult.Refused ? refused ?? "Refusé par le firmware." : "Envoyé, mais non confirmé par le firmware.");
+            throw new InvalidOperationException(result == AsusChangeResult.Unsupported ? L.T("Fonction non exposée par le firmware.")
+                : result == AsusChangeResult.Refused ? refused ?? L.T("Refusé par le firmware.") : L.T("Envoyé, mais non confirmé par le firmware."));
         }
 
         private string LaunchApp(string id)
@@ -142,14 +142,14 @@ namespace TufMonitor.Remote
             if (id != null && id.StartsWith("builtin:", StringComparison.Ordinal) && Enum.TryParse(id.Substring(8), out builtIn))
             {
                 _services.Windows.Launch(builtIn);
-                return "Ouverture demandée";
+                return L.T("Ouverture demandée");
             }
             // Le téléphone n'envoie qu'un identifiant : le chemin vient toujours de la configuration du PC.
             RemoteApp app = _services.Config.Value.Remote.Apps.FirstOrDefault(a => a.Id == id);
-            if (app == null) throw new ArgumentException("Application inconnue.");
-            if (!File.Exists(app.Path)) throw new FileNotFoundException("Application introuvable sur le PC.");
+            if (app == null) throw new ArgumentException(L.T("Application inconnue."));
+            if (!File.Exists(app.Path)) throw new FileNotFoundException(L.T("Application introuvable sur le PC."));
             using (Process.Start(new ProcessStartInfo(app.Path) { UseShellExecute = true })) { }
-            return "Ouverture : " + app.Name;
+            return L.T("Ouverture : ") + app.Name;
         }
     }
 
@@ -207,7 +207,7 @@ namespace TufMonitor.Remote
                     catch (SocketException ex)
                     {
                         LastError = ex.SocketErrorCode == SocketError.AddressAlreadyInUse || ex.SocketErrorCode == SocketError.AccessDenied
-                            ? "Le port " + config.Port + " est déjà utilisé. Choisissez-en un autre." : ex.Message;
+                            ? L.T("Le port ") + config.Port + L.T(" est déjà utilisé. Choisissez-en un autre.") : ex.Message;
                         AppLog.Error("Serveur local", ex);
                     }
                 }

@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
@@ -18,6 +17,10 @@ namespace TufMonitor.Views
         private readonly MainViewModel _viewModel = new MainViewModel();
         private readonly Dictionary<string, FrameworkElement> _pages = new Dictionary<string, FrameworkElement>();
         private GamingOverlay _overlay;
+        private readonly List<WidgetWindow> _widgets = new List<WidgetWindow>();
+        private CompactWindow _compact;
+        private TrayIcon _tray;
+        private bool _quitting;
         public static HotkeyManager Hotkeys { get; private set; }
         private bool _started;
 
@@ -26,6 +29,8 @@ namespace TufMonitor.Views
             InitializeComponent();
             DataContext = _viewModel;
             _viewModel.PropertyChanged += (s, e) => { if (e.PropertyName == "CurrentPage") ShowPage(_viewModel.CurrentPage); };
+            UiTranslator.Apply(this);
+            ApplyAppearance();
             VersionText.Text = "v" + typeof(MainWindow).Assembly.GetName().Version.ToString(3);
         }
 
@@ -37,6 +42,7 @@ namespace TufMonitor.Views
                 case "remote": return new RemotePanel();
                 case "automation": return new AutomationPanel();
                 case "diagnostics": return new DiagnosticPanel();
+                case "settings": return new SettingsPanel();
                 default: return null;
             }
         }
@@ -50,6 +56,7 @@ namespace TufMonitor.Views
             {
                 current = CreatePage(key);
                 if (current == null) return;
+                UiTranslator.Apply(current);
                 _pages[key] = current;
                 PageHost.Children.Add(current);
             }
@@ -58,7 +65,7 @@ namespace TufMonitor.Views
 
         private void Window_SourceInitialized(object sender, EventArgs e)
         {
-            ApplyDarkTitleBar();
+            ThemeManager.TitleBar(this);
         }
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
@@ -79,6 +86,7 @@ namespace TufMonitor.Views
                 AppServices.Current.Notification += OnNotification;
                 _viewModel.Start();
                 AppServices.Current.Remote.Apply();
+                ApplyAppearance();
             }
         }
 
@@ -89,6 +97,7 @@ namespace TufMonitor.Views
 
         public void BringToFront()
         {
+            if (_compact != null) { CompactWindow c = _compact; _compact = null; c.Close(); }
             if (!IsVisible) Show();
             if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
             Activate();
@@ -98,6 +107,10 @@ namespace TufMonitor.Views
         {
             AppServices.Current.Notification -= OnNotification;
             if (_overlay != null) _overlay.Close();
+            if (_tray != null) _tray.Dispose();
+            _quitting = true;
+            if (_compact != null) _compact.Close();
+            foreach (WidgetWindow w in _widgets.ToArray()) w.Close();
             if (Hotkeys != null) { Hotkeys.Dispose(); Hotkeys = null; }
             _viewModel.Dispose();
         }
@@ -126,16 +139,16 @@ namespace TufMonitor.Views
             var row = ProcessGrid.SelectedItem as ProcessRow;
             if (row == null) return;
             _selectedProcess = row;
-            ProcessActionText.Text = "Sélection : " + row.Name + " (PID " + row.PidText + ")";
+            ProcessActionText.Text = L.T("Sélection : ") + row.Name + " (PID " + row.PidText + ")";
         }
 
         private async void CloseProcess_Click(object sender, RoutedEventArgs e)
         {
             ProcessRow row = _selectedProcess;
-            if (row == null) { ProcessActionText.Text = "Sélectionnez d'abord un processus."; return; }
+            if (row == null) { ProcessActionText.Text = L.T("Sélectionnez d'abord un processus."); return; }
             bool force = (string)((FrameworkElement)sender).Tag == "kill";
-            string question = force ? "Forcer l'arrêt de " + row.Name + " ?\n\nLe travail non enregistré dans cette application sera perdu." : "Demander à " + row.Name + " de se fermer ?";
-            if (MessageBox.Show(this, question, "Processus", MessageBoxButton.YesNo, force ? MessageBoxImage.Warning : MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            string question = force ? L.T("Forcer l'arrêt de ") + row.Name + L.T(" ?\n\nLe travail non enregistré dans cette application sera perdu.") : L.T("Demander à ") + row.Name + L.T(" de se fermer ?");
+            if (MessageBox.Show(this, question, L.T("Processus"), MessageBoxButton.YesNo, force ? MessageBoxImage.Warning : MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
             try { ProcessActionText.Text = await System.Threading.Tasks.Task.Run(() => Diagnostics.ProcessControl.Close(row.Pid, row.Name, force)); }
             catch (Exception ex) { ProcessActionText.Text = ex.Message; }
         }
@@ -145,7 +158,7 @@ namespace TufMonitor.Views
             if (!_viewModel.HasHistory) return;
             var dialog = new SaveFileDialog
             {
-                Title = "Exporter l’historique TUF Monitor",
+                Title = L.T("Exporter l’historique TUF Monitor"),
                 Filter = "Fichier CSV (*.csv)|*.csv",
                 DefaultExt = ".csv",
                 AddExtension = true,
@@ -160,30 +173,65 @@ namespace TufMonitor.Views
             }
         }
 
-        /// <summary>Barre de titre sombre native (Windows 10 2004+ et Windows 11), sans chrome personnalisé.</summary>
-        private void ApplyDarkTitleBar()
+        /// <summary>Cartes, graphiques, widgets et icône, selon la configuration.</summary>
+        public void ApplyAppearance()
         {
-            try
+            AppearanceConfig look = AppServices.Current.Config.Value.Appearance;
+            Arrange(CardPanel, look.Cards);
+            Arrange(ChartPanel, look.ShowCharts ? look.Cards : new List<string>());
+            int charts = ChartPanel.Children.Cast<FrameworkElement>().Count(c => c.Visibility == Visibility.Visible);
+            ChartPanel.Columns = charts <= 1 ? 1 : 2;
+            if (!_started) return;
+
+            foreach (WidgetWindow w in _widgets.Where(w => look.Widgets.All(c => c.Kind != w.Kind)).ToArray()) { _widgets.Remove(w); w.Close(); }
+            foreach (WidgetConfig c in look.Widgets.Where(c => _widgets.All(w => w.Kind != c.Kind)).ToArray())
             {
-                IntPtr handle = new WindowInteropHelper(this).Handle;
-                if (handle == IntPtr.Zero) return;
-                int enabled = 1;
-                if (DwmSetWindowAttribute(handle, 20, ref enabled, sizeof(int)) != 0)
-                {
-                    DwmSetWindowAttribute(handle, 19, ref enabled, sizeof(int));
-                }
-                int captionColor = 0x001D140D; // COLORREF BGR de #0D141D
-                int textColor = 0x00FAF5F0;    // COLORREF BGR de #F0F5FA
-                DwmSetWindowAttribute(handle, 35, ref captionColor, sizeof(int));
-                DwmSetWindowAttribute(handle, 36, ref textColor, sizeof(int));
+                var widget = new WidgetWindow(c, RemoveWidget);
+                _widgets.Add(widget);
+                widget.Show();
             }
-            catch
+            if (look.TrayIcon && _tray == null) _tray = new TrayIcon(BringToFront, ShowCompact, Quit);
+            else if (!look.TrayIcon && _tray != null) { _tray.Dispose(); _tray = null; }
+        }
+
+        private static void Arrange(Panel panel, List<string> order)
+        {
+            var all = panel.Children.Cast<FrameworkElement>().ToList();
+            panel.Children.Clear();
+            foreach (FrameworkElement e in all.OrderBy(e => { int i = order.IndexOf((string)e.Tag); return i < 0 ? 100 : i; }))
             {
-                // Attribut non supporté par une version ancienne de Windows : la barre de titre reste standard.
+                e.Visibility = order.Contains((string)e.Tag) ? Visibility.Visible : Visibility.Collapsed;
+                panel.Children.Add(e);
             }
         }
 
-        [DllImport("dwmapi.dll")]
-        private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int attributeValue, int attributeSize);
+        private void RemoveWidget(string kind)
+        {
+            AppServices.Current.Config.Value.Appearance.Widgets.RemoveAll(w => w.Kind == kind);
+            AppServices.Current.Config.Save();
+            ApplyAppearance();
+            FrameworkElement settings;
+            if (_pages.TryGetValue("settings", out settings)) ((SettingsPanel)settings).RenderWidgets();
+        }
+
+        public void ShowCompact()
+        {
+            if (_compact == null)
+            {
+                _compact = new CompactWindow(BringToFront);
+                _compact.Closed += (s, e) => { _compact = null; if (!_quitting && !IsVisible) BringToFront(); };
+                _compact.Show();
+            }
+            Hide();
+        }
+
+        private void Quit() { _quitting = true; Close(); }
+
+        private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            if (_quitting || _tray == null || !AppServices.Current.Config.Value.Appearance.CloseToTray) { _quitting = true; return; }
+            e.Cancel = true;
+            Hide();
+        }
     }
 }

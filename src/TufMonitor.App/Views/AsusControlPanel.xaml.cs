@@ -45,16 +45,16 @@ namespace TufMonitor.Views
 
         private async void Refresh_Click(object sender, RoutedEventArgs e) { await RefreshAsync(null); }
 
-        private static string Raw(uint? raw) { return raw.HasValue ? "0x" + raw.Value.ToString("X8") : "non lu"; }
+        private static string Raw(uint? raw) { return raw.HasValue ? "0x" + raw.Value.ToString("X8") : L.T("non lu"); }
         private static string Rpm(int? rpm) { return rpm.HasValue ? rpm.Value.ToString("N0", CultureInfo.CurrentCulture) : "—"; }
         private static string ProfileName(int? value)
         {
             switch (value)
             {
-                case 0: return "Performance";
-                case 1: return "Turbo";
-                case 2: return "Silencieux";
-                default: return "Indisponible";
+                case 0: return L.T("Performance");
+                case 1: return L.T("Turbo");
+                case 2: return L.T("Silencieux");
+                default: return L.T("Indisponible");
             }
         }
 
@@ -71,31 +71,31 @@ namespace TufMonitor.Views
         {
             ProfileText.Text = ProfileName(_state.EffectiveProfile);
             ProfileNote.Text = _state.Profile.HasValue
-                ? "Mode lu dans le firmware. Turbo uniquement sur secteur. Le BIOS reste responsable de la ventilation et des protections."
+                ? L.T("Mode lu dans le firmware. Turbo uniquement sur secteur. Le BIOS reste responsable de la ventilation et des protections.")
                 : _state.FanMode.HasValue
-                    ? "Seul l'ancien mode de ventilation ASUS est exposé (normal, boost, silencieux). Une confirmation est demandée avant la première commande."
-                    : "Aucun profil lisible : aucune commande ne sera envoyée.";
+                    ? L.T("Seul l'ancien mode de ventilation ASUS est exposé (normal, boost, silencieux). Une confirmation est demandée avant la première commande.")
+                    : L.T("Aucun profil lisible : aucune commande ne sera envoyée.");
             Highlight(ProfileButtons, _state.EffectiveProfile);
             Highlight(ChargeButtons, _state.ChargeLimit);
             Highlight(KeyboardButtons, _state.Keyboard);
             CpuFanText.Text = Rpm(_state.CpuRpm);
             GpuFanText.Text = Rpm(_state.GpuRpm);
-            ChargeText.Text = "Limite de charge : " + (_state.ChargeLimit.HasValue ? _state.ChargeLimit + " %" : "non exposée par le firmware");
-            KeyboardText.Text = _state.Keyboard.HasValue ? "Niveau actuel : " + _state.Keyboard + " / 3" : "Commande non confirmée par le firmware.";
+            ChargeText.Text = L.T("Limite de charge : ") + (_state.ChargeLimit.HasValue ? _state.ChargeLimit + " %" : L.T("non exposée par le firmware"));
+            KeyboardText.Text = _state.Keyboard.HasValue ? L.T("Niveau actuel : ") + _state.Keyboard + " / 3" : L.T("Commande non confirmée par le firmware.");
             BatteryText.Text = _battery.Percent.HasValue ? _battery.Percent + " %" : "—";
-            BatteryDetails.Text = _battery.OnAc == true ? "Sur secteur" : (_battery.OnAc == false ? "Sur batterie" : "Alimentation inconnue");
-            if (_battery.Charging == true) BatteryDetails.Text += " · En charge";
+            BatteryDetails.Text = _battery.OnAc == true ? L.T("Sur secteur") : (_battery.OnAc == false ? L.T("Sur batterie") : L.T("Alimentation inconnue"));
+            if (_battery.Charging == true) BatteryDetails.Text += L.T(" · En charge");
             if (_battery.RemainingSeconds.HasValue)
-                BatteryDetails.Text += " · Autonomie estimée Windows : " + TimeSpan.FromSeconds(_battery.RemainingSeconds.Value).ToString(@"h\h\ mm\m");
+                BatteryDetails.Text += L.T(" · Autonomie estimée Windows : ") + TimeSpan.FromSeconds(_battery.RemainingSeconds.Value).ToString(@"h\h\ mm\m");
             if (_battery.RateMw.HasValue && _battery.RateMw != 0)
-                BatteryDetails.Text += string.Format(" · {0} : {1:F1} W", _battery.RateMw > 0 ? "Charge" : "Décharge", Math.Abs(_battery.RateMw.Value) / 1000.0);
-            if (_battery.CycleCount.HasValue) BatteryDetails.Text += " · " + _battery.CycleCount + " cycles";
+                BatteryDetails.Text += string.Format(" · {0} : {1:F1} W", _battery.RateMw > 0 ? L.T("Charge") : L.T("Décharge"), Math.Abs(_battery.RateMw.Value) / 1000.0);
+            if (_battery.CycleCount.HasValue) BatteryDetails.Text += " · " + _battery.CycleCount + L.T(" cycles");
             BatteryHealthText.Text = _battery.HealthPercent.HasValue
-                ? string.Format("Santé estimée : {0:F1} % · {1:F1} / {2:F1} Wh", _battery.HealthPercent.Value, _battery.FullMwh.Value / 1000.0, _battery.DesignMwh.Value / 1000.0)
-                : "Santé : indisponible (capacités non exposées ou batterie non identifiée)";
-            RawText.Text = "Accès : " + AppServices.Current.Firmware.Transport + "\nProfil : " + Raw(_state.ProfileRaw) + "  |  Ventilation : " + Raw(_state.FanModeRaw) +
+                ? string.Format(L.T("Santé estimée : {0:F1} % · {1:F1} / {2:F1} Wh"), _battery.HealthPercent.Value, _battery.FullMwh.Value / 1000.0, _battery.DesignMwh.Value / 1000.0)
+                : L.T("Santé : indisponible (capacités non exposées ou batterie non identifiée)");
+            RawText.Text = L.T("Accès : ") + AppServices.Current.Firmware.Transport + "\nProfil : " + Raw(_state.ProfileRaw) + "  |  Ventilation : " + Raw(_state.FanModeRaw) +
                 "\nCPU : " + Raw(_state.CpuFanRaw) + "  |  GPU : " + Raw(_state.GpuFanRaw) +
-                "\nCharge : " + Raw(_state.ChargeRaw) + "  |  Clavier : " + Raw(_state.KeyboardRaw);
+                "\nCharge : " + Raw(_state.ChargeRaw) + L.T("  |  Clavier : ") + Raw(_state.KeyboardRaw);
         }
 
         private void Highlight(Panel panel, int? value)
@@ -114,7 +114,7 @@ namespace TufMonitor.Views
             _busy = true;
             _timer.Stop();
             SetButtons();
-            StatusText.Text = action == null ? "Lecture des capteurs…" : "Vérification et application…";
+            StatusText.Text = action == null ? L.T("Lecture des capteurs…") : L.T("Vérification et application…");
             try
             {
                 var response = await Task.Run(() =>
@@ -129,15 +129,15 @@ namespace TufMonitor.Views
                 {
                     switch (response.Item3.Value)
                     {
-                        case AsusChangeResult.Confirmed: StatusText.Text = "État demandé confirmé par le firmware."; break;
-                        case AsusChangeResult.Unsupported: StatusText.Text = "Fonction non confirmée ; aucune écriture effectuée."; break;
-                        case AsusChangeResult.Refused: StatusText.Text = "Commande refusée par le firmware ou incompatible."; break;
-                        default: StatusText.Text = "Commande envoyée, mais résultat non confirmé. Vérifiez le matériel."; break;
+                        case AsusChangeResult.Confirmed: StatusText.Text = L.T("État demandé confirmé par le firmware."); break;
+                        case AsusChangeResult.Unsupported: StatusText.Text = L.T("Fonction non confirmée ; aucune écriture effectuée."); break;
+                        case AsusChangeResult.Refused: StatusText.Text = L.T("Commande refusée par le firmware ou incompatible."); break;
+                        default: StatusText.Text = L.T("Commande envoyée, mais résultat non confirmé. Vérifiez le matériel."); break;
                     }
                 }
-                else StatusText.Text = "Dernière lecture : " + DateTime.Now.ToString("HH:mm:ss");
+                else StatusText.Text = L.T("Dernière lecture : ") + DateTime.Now.ToString("HH:mm:ss");
             }
-            catch (Exception ex) { _state = null; StatusText.Text = "Lecture indisponible : " + ex.Message; }
+            catch (Exception ex) { _state = null; StatusText.Text = L.T("Lecture indisponible : ") + ex.Message; }
             finally
             {
                 _busy = false;
@@ -154,8 +154,8 @@ namespace TufMonitor.Views
             if (_state != null && _state.LegacyProfileOnly && !_legacyAccepted)
             {
                 _legacyAccepted = MessageBox.Show(Window.GetWindow(this),
-                    "Ce firmware n'expose que l'ancien mode de ventilation ASUS.\n\nTUF Monitor peut demander l'un des trois modes prévus par ASUS puis relire l'état. Les protections thermiques ne sont pas modifiées.\n\nContinuer ?",
-                    "Contrôle ASUS", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes;
+                    L.T("Ce firmware n'expose que l'ancien mode de ventilation ASUS.\n\nTUF Monitor peut demander l'un des trois modes prévus par ASUS puis relire l'état. Les protections thermiques ne sont pas modifiées.\n\nContinuer ?"),
+                    L.T("Contrôle ASUS"), MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes;
                 if (!_legacyAccepted) return;
             }
             bool legacy = _legacyAccepted;

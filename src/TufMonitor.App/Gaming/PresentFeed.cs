@@ -26,7 +26,7 @@ namespace TufMonitor.Gaming
         public FeedState State { get; private set; }
         public string Message { get; private set; }
 
-        public PresentFeed(Action<PresentEvent> sink) { _sink = sink; Message = "Mesure des FPS arrêtée."; }
+        public PresentFeed(Action<PresentEvent> sink) { _sink = sink; Message = L.T("Mesure des FPS arrêtée."); }
 
         private void Set(FeedState state, string message) { State = state; Message = message; }
 
@@ -38,12 +38,12 @@ namespace TufMonitor.Gaming
                 try
                 {
                     _tracer = PresentTracer.Start(_sink);
-                    Set(FeedState.Running, "Mesure des FPS active (ETW, sans injection).");
+                    Set(FeedState.Running, L.T("Mesure des FPS active (ETW, sans injection)."));
                 }
                 catch (Win32Exception ex)
                 {
                     if (ex.NativeErrorCode == PresentTracer.AccessDenied)
-                        Set(FeedState.NeedsElevation, "Windows réserve la mesure des FPS aux administrateurs. Une autorisation est nécessaire.");
+                        Set(FeedState.NeedsElevation, L.T("Windows réserve la mesure des FPS aux administrateurs. Une autorisation est nécessaire."));
                     else { Set(FeedState.Failed, "Mesure des FPS indisponible : " + ex.Message); AppLog.Error("ETW", ex); }
                 }
                 catch (Exception ex) { Set(FeedState.Failed, "Mesure des FPS indisponible : " + ex.Message); AppLog.Error("ETW", ex); }
@@ -62,7 +62,7 @@ namespace TufMonitor.Gaming
                 {
                     string exe = typeof(PresentFeed).Assembly.Location;
                     Process.Start(new ProcessStartInfo(exe, HelperArgument + " " + name + " " + Process.GetCurrentProcess().Id) { UseShellExecute = true, Verb = "runas" });
-                    Set(FeedState.WaitingForHelper, "Connexion au module de mesure…");
+                    Set(FeedState.WaitingForHelper, L.T("Connexion au module de mesure…"));
                     NamedPipeServerStream pipe = _pipe;
                     new Thread(() => ReadPipe(pipe)) { IsBackground = true, Name = "FPS pipe" }.Start();
                 }
@@ -70,7 +70,7 @@ namespace TufMonitor.Gaming
                 {
                     _pipe.Dispose();
                     _pipe = null;
-                    Set(FeedState.NeedsElevation, ex is Win32Exception ? "Autorisation refusée : les FPS restent indisponibles." : ex.Message);
+                    Set(FeedState.NeedsElevation, ex is Win32Exception ? L.T("Autorisation refusée : les FPS restent indisponibles.") : ex.Message);
                 }
             }
         }
@@ -80,15 +80,15 @@ namespace TufMonitor.Gaming
             try
             {
                 IAsyncResult wait = pipe.BeginWaitForConnection(null, null);
-                if (!wait.AsyncWaitHandle.WaitOne(20000)) throw new TimeoutException("le module de mesure ne répond pas");
+                if (!wait.AsyncWaitHandle.WaitOne(20000)) throw new TimeoutException(L.T("le module de mesure ne répond pas"));
                 pipe.EndWaitForConnection(wait);
-                Set(FeedState.Running, "Mesure des FPS active (module autorisé, sans injection).");
+                Set(FeedState.Running, L.T("Mesure des FPS active (module autorisé, sans injection)."));
                 using (var reader = new BinaryReader(pipe))
                     while (true) _sink(ReadRecord(reader));
             }
             catch (Exception ex)
             {
-                if (State != FeedState.Stopped) Set(FeedState.NeedsElevation, ex is EndOfStreamException ? "Module de mesure arrêté." : "Mesure des FPS interrompue : " + ex.Message);
+                if (State != FeedState.Stopped) Set(FeedState.NeedsElevation, ex is EndOfStreamException ? L.T("Module de mesure arrêté.") : L.T("Mesure des FPS interrompue : ") + ex.Message);
             }
             finally { pipe.Dispose(); }
         }
@@ -140,7 +140,7 @@ namespace TufMonitor.Gaming
         {
             lock (_gate)
             {
-                Set(FeedState.Stopped, "Mesure des FPS arrêtée.");
+                Set(FeedState.Stopped, L.T("Mesure des FPS arrêtée."));
                 if (_tracer != null) { _tracer.Dispose(); _tracer = null; }
                 if (_pipe != null) { _pipe.Dispose(); _pipe = null; }
             }

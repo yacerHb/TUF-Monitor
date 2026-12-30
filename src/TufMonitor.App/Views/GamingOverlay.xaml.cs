@@ -44,7 +44,7 @@ namespace TufMonitor.Views
             FpsText.Text = Formatting.Number(state.Frames.Fps) + " FPS";
             LowText.Text = state.Frames.Fps.HasValue || state.Frames.OnePercentLowFps.HasValue
                 ? "1 % low : " + Formatting.Number(state.Frames.OnePercentLowFps) + " · " + Formatting.Number(state.Frames.FrametimeMs, 1) + " ms"
-                : state.Game == null ? "Aperçu : aucun jeu en cours" : _services.Gaming.Feed.State == FeedState.NeedsElevation ? "FPS : autorisation requise" : "FPS en attente…";
+                : state.Game == null ? L.T("Aperçu : aucun jeu en cours") : _services.Gaming.Feed.State == FeedState.NeedsElevation ? L.T("FPS : autorisation requise") : L.T("FPS en attente…");
             CpuText.Text = Pair(s.Cpu.UsagePercent, s.CpuTemperatureC);
             GpuText.Text = Pair(s.Gpu.UsagePercent, s.Gpu.TemperatureC);
             RamText.Text = s.Memory.IsAvailable ? Gb(s.Memory.UsedBytes) + " / " + Gb(s.Memory.TotalBytes) + " Go" : Formatting.Missing;

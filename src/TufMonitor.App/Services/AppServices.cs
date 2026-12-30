@@ -23,6 +23,7 @@ namespace TufMonitor.Services
         public AutomationService Automation { get; private set; }
         public SystemSnapshot Latest { get; private set; }
 
+        private readonly SystemAlerts _alerts = new SystemAlerts();
         private readonly Queue<SystemSnapshot> _recent = new Queue<SystemSnapshot>();
         /// <summary>Les 120 dernières mesures, dans l'ordre chronologique.</summary>
         public SystemSnapshot[] Recent() { lock (_recent) return _recent.ToArray(); }
@@ -53,6 +54,8 @@ namespace TufMonitor.Services
             }
             Gaming.OnSnapshot(snapshot);
             try { Automation.OnSnapshot(snapshot); } catch (Exception ex) { AppLog.Error("Automatisation", ex); }
+            try { foreach (AlertConfig a in _alerts.Evaluate(Config.Value.Notifications.Alerts.ToArray(), snapshot, BatteryReader.ReadQuick())) Notify(L.T(SystemAlerts.Title(a.Kind)), a.Message ?? L.T(SystemAlerts.DefaultMessage(a.Kind)), "system"); }
+            catch (Exception ex) { AppLog.Error("Alertes", ex); }
             Action<SystemSnapshot> handler = SnapshotTaken;
             if (handler != null) handler(snapshot);
         }
@@ -60,6 +63,8 @@ namespace TufMonitor.Services
         public void Notify(string title, string text, string category)
         {
             AppLog.Info("Notification — " + title + " : " + text);
+            NotificationConfig config = Config.Value.Notifications;
+            if (!config.Enabled || (config.QuietInGame && category != "alert" && Gaming.State.Game != null)) return;
             Action<string, string, string> handler = Notification;
             if (handler != null) handler(title, text, category);
         }

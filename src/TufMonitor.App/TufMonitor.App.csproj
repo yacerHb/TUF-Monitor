@@ -24,6 +24,10 @@
     <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.Security" />
     <Reference Include="System.ServiceProcess" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+    <EmbeddedResource Include="Assets\en.tsv" LogicalName="TufMonitor.en.tsv" />
+    <EmbeddedResource Include="Assets\tuf-monitor.ico" LogicalName="TufMonitor.icon.ico" />
     <EmbeddedResource Include="Remote\remote.html" LogicalName="TufMonitor.remote.html" />
     <EmbeddedResource Include="Remote\remote-icon.png" LogicalName="TufMonitor.remote-icon.png" />
   </ItemGroup>

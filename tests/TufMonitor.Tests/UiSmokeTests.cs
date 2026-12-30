@@ -135,7 +135,7 @@ namespace TufMonitor.Tests
                 Console.WriteLine("  MESURE  premier échantillon après " + watch.ElapsedMilliseconds + " ms");
                 Assert.True(vm.HasHistory, "Aucun échantillon (IsLoaded=" + window.IsLoaded + ", IsVisible=" + window.IsVisible + ", ActualWidth=" + window.ActualWidth + ", " + vm.LastUpdateText + ", matériel=" + vm.IsHardwareLoaded + ") : " + string.Join(" | ", TufMonitor.Services.AppLog.Tail()));
                 UiHost.Pump(4000);
-                foreach (string page in new[] { "dashboard", "controls", "asus", "gaming", "processes", "hardware", "history", "remote", "automation", "diagnostics" })
+                foreach (string page in new[] { "dashboard", "controls", "asus", "gaming", "processes", "hardware", "history", "remote", "automation", "diagnostics", "settings" })
                 {
                     vm.Navigate(page);
                     UiHost.Pump(page == "asus" ? 2500 : 1300);

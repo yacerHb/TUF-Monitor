@@ -24,7 +24,7 @@ namespace TufMonitor.ViewModels
         public const int HistoryDisplayRows = 300;
         private const int DefaultMaxProcesses = ProcessListFilter.DefaultMaxCount;
 
-        private enum Page { Dashboard, Processes, Hardware, History, Controls, Asus, Gaming, Remote, Automation, Diagnostics }
+        private enum Page { Dashboard, Processes, Hardware, History, Controls, Asus, Gaming, Remote, Automation, Diagnostics, Settings }
 
         private static readonly Brush StatusNeutralBrush = Freeze(0x94, 0xA3, 0xB8);
         private static readonly Brush StatusSuccessBrush = Freeze(0x34, 0xD3, 0x99);
@@ -40,7 +40,7 @@ namespace TufMonitor.ViewModels
             "RamChartValues", "RamChartAvailable", "RamChartUnavailableText",
             "GpuChartValues", "GpuChartAvailable", "GpuChartUnavailableText",
             "DiskChartValues", "DiskChartAvailable", "DiskChartUnavailableText",
-            "GpuChartSubtitle", "LastUpdateText"
+            "GpuChartSubtitle", "LastUpdateText", "BatteryValueText", "BatteryBarValue", "BatterySubText"
         };
 
         private readonly SettingsStore _settingsStore = new SettingsStore();
@@ -154,6 +154,7 @@ namespace TufMonitor.ViewModels
                     case Page.Remote: return "iPhone";
                     case Page.Automation: return "Automatisation";
                     case Page.Diagnostics: return "Diagnostic";
+                    case Page.Settings: return "Paramètres";
                     default: return "Tableau de bord";
                 }
             }
@@ -174,6 +175,7 @@ namespace TufMonitor.ViewModels
                     case Page.Remote: return "Contrôle à distance sur le réseau local";
                     case Page.Automation: return "Règles, profils d’usage, raccourcis et journal";
                     case Page.Diagnostics: return "Santé du PC, démarrage, services, réseau et pilotes";
+                    case Page.Settings: return "Apparence, tableau de bord, notifications et sauvegarde";
                     default: return "Vue d’ensemble en temps réel de votre poste";
                 }
             }
@@ -203,6 +205,7 @@ namespace TufMonitor.ViewModels
                 case "remote": next = Page.Remote; break;
                 case "automation": next = Page.Automation; break;
                 case "diagnostics": next = Page.Diagnostics; break;
+                case "settings": next = Page.Settings; break;
                 default: next = Page.Dashboard; break;
             }
             if (next == _currentPage) return;
@@ -340,6 +343,7 @@ namespace TufMonitor.ViewModels
         private void ApplySnapshot(SystemSnapshot snapshot, IReadOnlyList<ProcessSample> processes)
         {
             _tickCount++;
+            _battery = BatteryReader.ReadQuick();
             _cpuUsage = snapshot.Cpu.UsagePercent;
             _cpuFrequencyMhz = snapshot.Cpu.FrequencyMhz;
             _cpuAvailable = _cpu.LastCallSucceeded || _cpuUsage.HasValue;
@@ -473,6 +477,19 @@ namespace TufMonitor.ViewModels
                 if (_gpuMetrics.PowerWatts.HasValue) parts.Add("puissance " + Formatting.Number(_gpuMetrics.PowerWatts, 1) + " W");
                 if (!string.IsNullOrWhiteSpace(_gpuMetrics.DriverVersion)) parts.Add("pilote " + _gpuMetrics.DriverVersion);
                 return string.Join(" · ", parts);
+            }
+        }
+
+        private BatteryState _battery = new BatteryState();
+        public string BatteryValueText { get { return Formatting.Percent(_battery.Percent); } }
+        public double BatteryBarValue { get { return _battery.Percent ?? 0; } }
+        public string BatterySubText
+        {
+            get
+            {
+                if (!_battery.Percent.HasValue) return "Aucune batterie détectée";
+                return _battery.Charging == true ? "En charge" : _battery.OnAc == true ? "Sur secteur"
+                    : _battery.RemainingSeconds.HasValue ? "Autonomie " + Formatting.Uptime(TimeSpan.FromSeconds(_battery.RemainingSeconds.Value)) : "Sur batterie";
             }
         }
 

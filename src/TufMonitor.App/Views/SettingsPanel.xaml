@@ -1,0 +1,89 @@
+<UserControl x:Class="TufMonitor.Views.SettingsPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="0,0,8,8">
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <StackPanel>
+                    <Border Style="{StaticResource PanelCard}">
+                        <StackPanel>
+                            <TextBlock Text="Apparence" Style="{StaticResource PanelTitle}"/>
+                            <DockPanel Margin="0,0,0,10">
+                                <TextBlock Text="Thème" Style="{StaticResource PanelLabel}" Width="120"/>
+                                <ComboBox x:Name="ThemeBox" Style="{StaticResource Combo}" SelectionChanged="Appearance_Changed">
+                                    <ComboBoxItem Tag="dark" Content="Sombre"/>
+                                    <ComboBoxItem Tag="purple" Content="Violet néon"/>
+                                    <ComboBoxItem Tag="light" Content="Clair"/>
+                                </ComboBox>
+                            </DockPanel>
+                            <DockPanel Margin="0,0,0,8">
+                                <TextBlock Text="Accentuation" Style="{StaticResource PanelLabel}" Width="120"/>
+                                <WrapPanel x:Name="AccentList"/>
+                            </DockPanel>
+                            <DockPanel Margin="0,0,0,10">
+                                <TextBlock Text="Couleur libre" Style="{StaticResource PanelLabel}" Width="120"/>
+                                <Button DockPanel.Dock="Right" Content="Appliquer" Style="{StaticResource GhostButton}" Margin="8,0,0,0" Click="Hex_Click"/>
+                                <TextBox x:Name="HexBox" Style="{StaticResource SearchTextBoxStyle}" MaxLength="7" ToolTip="Format #RRGGBB. Vide : couleur du thème."/>
+                            </DockPanel>
+                            <DockPanel>
+                                <TextBlock Text="Langue" Style="{StaticResource PanelLabel}" Width="120"/>
+                                <ComboBox x:Name="LanguageBox" Style="{StaticResource Combo}" SelectionChanged="Language_Changed">
+                                    <ComboBoxItem Tag="fr" Content="Français"/>
+                                    <ComboBoxItem Tag="en" Content="English"/>
+                                </ComboBox>
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource PanelCard}">
+                        <StackPanel>
+                            <TextBlock Text="Fenêtre et démarrage" Style="{StaticResource PanelTitle}"/>
+                            <CheckBox x:Name="AutoStartSwitch" Content="Lancer avec Windows, réduit dans la zone de notification" Style="{StaticResource Switch}" Click="AutoStart_Click"/>
+                            <CheckBox x:Name="TraySwitch" Content="Icône dans la zone de notification" Style="{StaticResource Switch}" Click="Behaviour_Changed"/>
+                            <CheckBox x:Name="CloseSwitch" Content="Fermer la fenêtre garde TUF Monitor actif" Style="{StaticResource Switch}" Click="Behaviour_Changed"/>
+                            <CheckBox x:Name="TopmostSwitch" Content="Mode compact toujours visible" Style="{StaticResource Switch}" Click="Behaviour_Changed"/>
+                            <Button Content="Passer en mode compact" Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Margin="0,8,0,0" Click="Compact_Click"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource PanelCard}">
+                        <StackPanel>
+                            <TextBlock Text="Sauvegarde des réglages" Style="{StaticResource PanelTitle}"/>
+                            <TextBlock Text="L'export contient tous les réglages, règles et jeux. Les téléphones associés n'en font jamais partie." Style="{StaticResource PanelText}"/>
+                            <WrapPanel>
+                                <Button Content="Exporter…" Style="{StaticResource GhostButton}" Click="Export_Click"/>
+                                <Button Content="Importer…" Style="{StaticResource GhostButton}" Click="Import_Click"/>
+                                <Button Content="Ouvrir le dossier des données" Style="{StaticResource GhostButton}" Click="Folder_Click"/>
+                            </WrapPanel>
+                            <TextBlock x:Name="StatusText" Style="{StaticResource PanelText}" Margin="0"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <Border Style="{StaticResource PanelCard}">
+                        <StackPanel>
+                            <TextBlock Text="Tableau de bord" Style="{StaticResource PanelTitle}"/>
+                            <StackPanel x:Name="CardList"/>
+                            <CheckBox x:Name="ChartsSwitch" Content="Afficher les graphiques" Style="{StaticResource Switch}" Click="Behaviour_Changed"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource PanelCard}">
+                        <StackPanel>
+                            <TextBlock Text="Widgets flottants" Style="{StaticResource PanelTitle}"/>
+                            <TextBlock Text="Posés sur le bureau, à glisser où vous voulez. Clic droit pour en retirer un." Style="{StaticResource PanelText}"/>
+                            <WrapPanel x:Name="WidgetList"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource PanelCard}">
+                        <StackPanel>
+                            <TextBlock Text="Notifications" Style="{StaticResource PanelTitle}"/>
+                            <CheckBox x:Name="NotifySwitch" Content="Autoriser les notifications" Style="{StaticResource Switch}" Click="Behaviour_Changed"/>
+                            <CheckBox x:Name="QuietSwitch" Content="Silence pendant une partie, sauf températures" Style="{StaticResource Switch}" Click="Behaviour_Changed"/>
+                            <StackPanel x:Name="AlertList" Margin="0,8,0,0"/>
+                            <Button Content="Tester" Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Margin="0,6,0,0" Click="TestNotification_Click"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

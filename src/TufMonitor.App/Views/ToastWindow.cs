@@ -53,7 +53,7 @@ namespace TufMonitor.Views
                 toast.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(180)));
             };
             toast.Show();
-            var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(6) };
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(Services.AppServices.Current.Config.Value.Notifications.Seconds) };
             timer.Tick += (s, e) => { timer.Stop(); toast.Close(); };
             timer.Start();
         }

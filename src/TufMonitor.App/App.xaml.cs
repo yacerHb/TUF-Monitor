@@ -40,11 +40,17 @@ namespace TufMonitor
                 return;
             }
             AppLog.Info("Démarrage v" + typeof(App).Assembly.GetName().Version.ToString(3) + " · " + Environment.OSVersion);
+            AppearanceConfig look = AppServices.Current.Config.Value.Appearance;
+            L.Use(look.Language);
+            ThemeManager.Apply(look);
             var window = new MainWindow();
             MainWindow = window;
             ThreadPool.RegisterWaitForSingleObject(_show, (state, timeout) =>
                 Dispatcher.BeginInvoke(new Action(window.BringToFront)), null, Timeout.Infinite, false);
-            window.Show();
+            bool tray = e.Args.Length > 0 && e.Args[0] == AutoStart.Argument && look.TrayIcon;
+            if (tray) { window.WindowState = WindowState.Minimized; window.ShowInTaskbar = false; }
+            window.Show(); // l'événement Loaded démarre la surveillance, même réduit
+            if (tray) { window.Hide(); window.ShowInTaskbar = true; window.WindowState = WindowState.Normal; window.Hide(); }
         }
 
         protected override void OnExit(ExitEventArgs e)

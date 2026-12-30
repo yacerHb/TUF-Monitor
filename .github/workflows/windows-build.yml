@@ -16,7 +16,7 @@ concurrency:
 jobs:
   build:
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -45,13 +45,19 @@ jobs:
           } finally {
             Pop-Location
           }
+      - name: Package installer and portable archive
+        shell: pwsh
+        run: ./tools/package.ps1
+      - name: Test installer and portable archive
+        shell: pwsh
+        run: ./tools/test-installer.ps1
       - name: Upload Windows x64 application
         uses: actions/upload-artifact@v6
         with:
           name: TUF-Monitor-windows-x64
-          path: src/TufMonitor.App/bin/Release/net48/
+          path: dist/
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
       - name: Upload interface screenshots
         if: always()
         uses: actions/upload-artifact@v6

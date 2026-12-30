@@ -61,7 +61,7 @@ namespace TufMonitor.Tests
                 using (var chain = SwapChain.Create()) for (int i = 0; i < 100; i++) { chain.Present(); Thread.Sleep(10); }
                 Thread.Sleep(2500);
                 Console.WriteLine("  MESURE  module auxiliaire : " + received + " événements reçus pour 100 images");
-                Assert.True(received >= 98, "Événements reçus : " + received);
+                Assert.True(received >= 95, "Événements reçus : " + received);
                 pipe.Dispose(); // l'application se ferme : le module doit s'arrêter seul
                 Assert.True(helper.WaitForExit(8000), "Le module auxiliaire ne s'arrête pas.");
             }

@@ -60,3 +60,14 @@ jobs:
           path: screenshots/
           if-no-files-found: warn
           retention-days: 14
+      # Permet une relecture visuelle depuis le journal, sans télécharger l'artefact.
+      - name: Print screenshots to log
+        if: always() && github.event_name == 'push' && contains(github.event.head_commit.message, '[shots]')
+        shell: pwsh
+        run: |
+          Get-ChildItem screenshots -Filter *.jpg -ErrorAction SilentlyContinue | ForEach-Object {
+            "SHOT-BEGIN $($_.BaseName)"
+            $b64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName))
+            for ($i = 0; $i -lt $b64.Length; $i += 4000) { "SHOT " + $b64.Substring($i, [Math]::Min(4000, $b64.Length - $i)) }
+            "SHOT-END"
+          }

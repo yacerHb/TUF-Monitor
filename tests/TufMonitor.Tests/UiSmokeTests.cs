@@ -22,6 +22,8 @@ namespace TufMonitor.Tests
         {
             if (_app != null) return;
             TufMonitor.App.HostedByTests = true;
+            // Hors de Application.Run, les « await » des pages doivent tout de même revenir sur ce fil.
+            System.Threading.SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
             _app = new TufMonitor.App();
             _app.InitializeComponent();
             _app.ShutdownMode = ShutdownMode.OnExplicitShutdown; // après InitializeComponent, qui applique App.xaml
@@ -49,10 +51,10 @@ namespace TufMonitor.Tests
                 dc.DrawRectangle(new VisualBrush(element) { Stretch = Stretch.None, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top }, null, area);
             }
             bitmap.Render(backdrop);
-            var encoder = new PngBitmapEncoder();
+            var encoder = new JpegBitmapEncoder { QualityLevel = 82 };
             encoder.Frames.Add(BitmapFrame.Create(bitmap));
             Directory.CreateDirectory(ScreenshotDirectory);
-            using (FileStream file = File.Create(Path.Combine(ScreenshotDirectory, name + ".png"))) encoder.Save(file);
+            using (FileStream file = File.Create(Path.Combine(ScreenshotDirectory, name + ".jpg"))) encoder.Save(file);
         }
     }
 

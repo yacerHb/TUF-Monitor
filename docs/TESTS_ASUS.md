@@ -3,6 +3,8 @@
 Fermer Armoury Crate et G-Helper avant les essais. Noter OK, KO ou « indisponible » pour chaque ligne et joindre une capture en cas de KO.
 « Indisponible » n'est pas un échec : le firmware n'expose simplement pas la fonction.
 
+**Une seule installation suffit** : la V2.0 contient toutes les versions précédentes. Comptez environ 45 minutes. Priorités : V1.2 étape 1, V1.3 étape 3, V1.4 étapes 2 et 5.
+
 ## V1.2 — Contrôle ASUS
 1. Ouvrir **Contrôle ASUS**, puis relever le bloc « Compatibilité du firmware » en entier (ligne « Accès » comprise). C'est l'information la plus utile.
 2. Ventilateurs : les deux vitesses changent-elles sous charge ?
@@ -56,3 +58,11 @@ Fermer Armoury Crate et G-Helper avant les essais. Noter OK, KO ou « indisponib
 5. « Fermer la fenêtre garde TUF Monitor actif » : fermer, puis rouvrir depuis l'icône.
 6. Exporter, modifier un réglage, importer : l'ancien réglage revient-il ?
 7. Passer en anglais et redémarrer l'application.
+
+## V2.0 — Distribution
+1. Installer avec `Setup.exe`. Aucune demande d'administrateur ne doit apparaître. SmartScreen peut avertir : l'application n'est pas signée.
+2. Vérifier que les réglages survivent à un redémarrage du PC.
+3. Laisser l'application réduite dix minutes : relever sa consommation dans le Gestionnaire des tâches.
+4. **Paramètres** > « Rechercher une mise à jour » : « Aucune version publiée » est normal avant la première publication.
+5. Mettre le PC en veille puis le réveiller : les mesures et l'iPhone reprennent-ils ?
+6. Désinstaller : le programme disparaît, les réglages restent dans `%LOCALAPPDATA%\TUFMonitor`.

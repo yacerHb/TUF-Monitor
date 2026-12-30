@@ -122,7 +122,12 @@ namespace TufMonitor.Remote
                         if (!Enum.TryParse(value, true, out power) || !Enum.IsDefined(typeof(PowerAction), power)) throw new ArgumentException(L.T("Action inconnue."));
                         if (!_services.Config.Value.Remote.AllowPower) throw new InvalidOperationException(L.T("Alimentation désactivée sur le PC."));
                         // Confirmation déjà vérifiée par RemoteApi (deux requêtes signées).
-                        ControlPolicy.TryRequestPower(_services.Windows, power, true);
+                        // Exécution différée : la réponse doit atteindre le téléphone avant la mise en veille.
+                        System.Threading.Tasks.Task.Delay(800).ContinueWith(t =>
+                        {
+                            try { ControlPolicy.TryRequestPower(_services.Windows, power, true); }
+                            catch (Exception ex) { AppLog.Error("Alimentation à distance", ex); _services.Notify(L.T("Alimentation"), ex.Message, "alert"); }
+                        });
                         return L.T("Demande transmise : ") + value;
                     default: throw new ArgumentException(L.T("Commande inconnue."));
                 }

@@ -2,6 +2,20 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Une version n'est « validée » qu'après essai sur le FX506LH.
 
+## [2.0.0] — en attente de validation matérielle
+
+### Ajouté
+- Installateur Windows par utilisateur, sans droits administrateur, et archive portable.
+- Recherche de mise à jour sur GitHub, à la demande ou chaque semaine si l'option est activée. Rien n'est téléchargé automatiquement.
+- Détection des fonctions propres à chaque ASUS TUF ou ROG, ventilateur central compris.
+- Workflow de publication qui prépare un brouillon de version, à publier manuellement.
+- Guide d'utilisation, notes de compatibilité et étude des fonctions expérimentales.
+
+### Amélioré
+- Affichage suspendu quand la fenêtre est masquée ou réduite ; les mesures continuent.
+- Erreurs inattendues consignées dans un journal local borné.
+- Empreinte relevée en CI : environ 1 % du processeur et 75 Mo fenêtre ouverte, 0,2 % réduite.
+
 ## [1.7.0] — en attente de validation matérielle
 
 ### Ajouté

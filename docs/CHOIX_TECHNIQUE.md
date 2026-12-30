@@ -1,5 +1,7 @@
 # Choix technique — TUF Monitor
 
+> Document de la V1.0. Le choix de WPF et .NET Framework 4.8 reste valable. Depuis, l'application peut, à la demande de l'utilisateur, créer une entrée de démarrage, ouvrir un port local ou lancer un module de mesure élevé : voir le [CHANGELOG](../CHANGELOG.md).
+
 ## Décision
 
 **WPF (Windows Presentation Foundation) en C#, ciblant .NET Framework 4.8, compilé en x64, avec appels natifs Win32 / PDH / NVML.**

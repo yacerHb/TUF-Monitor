@@ -40,9 +40,9 @@ namespace TufMonitor.Views
         {
             GamingState state = _services.Gaming.State;
             PresentFeed feed = _services.Gaming.Feed;
-            GameTitle.Text = state.Game == null ? "Aucun jeu en cours" : state.Game.Name;
+            GameTitle.Text = state.Game == null ? L.T("Aucun jeu en cours") : state.Game.Name;
             FeedText.Text = state.Game == null && feed.State == FeedState.Stopped
-                ? "La mesure démarre automatiquement quand un jeu de la bibliothèque passe au premier plan."
+                ? L.T("La mesure démarre automatiquement quand un jeu de la bibliothèque passe au premier plan.")
                 : feed.Message + (state.FpsSource == null ? "" : " Source : " + state.FpsSource + ".");
             ElevateButton.Visibility = feed.State == FeedState.NeedsElevation || (feed.State == FeedState.Stopped && state.Game == null) ? Visibility.Visible : Visibility.Collapsed;
             FrameSnapshot f = state.Frames;
@@ -100,8 +100,8 @@ namespace TufMonitor.Views
         {
             GameList.Children.Clear();
             LibraryStatus.Text = Config.Games.Count == 0
-                ? "Aucun jeu enregistré. Recherchez vos bibliothèques ou ajoutez un exécutable."
-                : Config.Games.Count + (Config.Games.Count > 1 ? " jeux" : " jeu") + " · le profil ASUS choisi est appliqué pendant la partie, puis le précédent est restauré.";
+                ? L.T("Aucun jeu enregistré. Recherchez vos bibliothèques ou ajoutez un exécutable.")
+                : Config.Games.Count + (Config.Games.Count > 1 ? L.T(" jeux") : L.T(" jeu")) + L.T(" · le profil ASUS choisi est appliqué pendant la partie, puis le précédent est restauré.");
             foreach (GameEntry game in Config.Games.OrderBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase)) GameList.Children.Add(Row(game));
         }
 
@@ -113,11 +113,11 @@ namespace TufMonitor.Views
             var launch = new Button { Content = "Lancer", Style = (Style)FindResource("GhostButton"), Margin = new Thickness(8, 0, 8, 0) };
             launch.Click += (s, e) =>
             {
-                try { GamingService.Launch(game); LibraryStatus.Text = "Lancement demandé : " + game.Name; }
-                catch (Exception ex) { LibraryStatus.Text = "Lancement impossible : " + ex.Message; }
+                try { GamingService.Launch(game); LibraryStatus.Text = L.T("Lancement demandé : ") + game.Name; }
+                catch (Exception ex) { LibraryStatus.Text = L.T("Lancement impossible : ") + ex.Message; }
             };
             var profile = new ComboBox { Style = (Style)FindResource("Combo"), Width = 170 };
-            foreach (var option in new[] { Tuple.Create("Ne pas changer", (int?)null), Tuple.Create("Silencieux", (int?)2), Tuple.Create("Performance", (int?)0), Tuple.Create("Turbo (secteur)", (int?)1) })
+            foreach (var option in new[] { Tuple.Create(L.T("Ne pas changer"), (int?)null), Tuple.Create(L.T("Silencieux"), (int?)2), Tuple.Create(L.T("Performance"), (int?)0), Tuple.Create(L.T("Turbo (secteur)"), (int?)1) })
             {
                 var item = new ComboBoxItem { Content = option.Item1, Tag = option.Item2 };
                 profile.Items.Add(item);
@@ -133,17 +133,17 @@ namespace TufMonitor.Views
 
         private async void Scan_Click(object sender, RoutedEventArgs e)
         {
-            LibraryStatus.Text = "Lecture des bibliothèques Steam et Epic…";
+            LibraryStatus.Text = L.T("Lecture des bibliothèques Steam et Epic…");
             var found = await Task.Run(() => GameLibrary.Scan());
             int added = GameLibrary.Merge(Config.Games, found);
             _services.Config.Save();
             RenderGames();
-            LibraryStatus.Text = found.Count == 0 ? "Aucun jeu Steam ou Epic trouvé." : added + " ajouté(s), " + (found.Count - added) + " déjà connu(s).";
+            LibraryStatus.Text = found.Count == 0 ? L.T("Aucun jeu Steam ou Epic trouvé.") : added + L.T(" ajouté(s), ") + (found.Count - added) + L.T(" déjà connu(s).");
         }
 
         private void Add_Click(object sender, RoutedEventArgs e)
         {
-            var dialog = new OpenFileDialog { Title = "Choisir l'exécutable du jeu", Filter = "Programmes (*.exe)|*.exe" };
+            var dialog = new OpenFileDialog { Title = L.T("Choisir l'exécutable du jeu"), Filter = "Programmes (*.exe)|*.exe" };
             if (dialog.ShowDialog(Window.GetWindow(this)) != true) return;
             GameLibrary.Merge(Config.Games, new[] { GameLibrary.FromExecutable(dialog.FileName) });
             _services.Config.Save();
@@ -168,12 +168,12 @@ namespace TufMonitor.Views
         {
             var selected = SessionGrid.SelectedItems.Cast<SessionRow>().ToList();
             CompareText.Text = selected.Count == 2 ? SessionStore.Compare(selected[0].Session, selected[1].Session)
-                : "Sélectionnez deux sessions (Ctrl + clic) pour les comparer.";
+                : L.T("Sélectionnez deux sessions (Ctrl + clic) pour les comparer.");
         }
 
         private void ClearSessions_Click(object sender, RoutedEventArgs e)
         {
-            if (MessageBox.Show(Window.GetWindow(this), "Effacer définitivement toutes les sessions enregistrées ?", "Sessions", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            if (MessageBox.Show(Window.GetWindow(this), L.T("Effacer définitivement toutes les sessions enregistrées ?"), "Sessions", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
             _services.Gaming.Sessions.Clear();
             RenderSessions();
         }

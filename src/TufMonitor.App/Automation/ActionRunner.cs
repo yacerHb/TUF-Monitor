@@ -42,16 +42,16 @@ namespace TufMonitor.Automation
             {
                 string result;
                 try { result = RunOne(a, insideScene); }
-                catch (Exception ex) { result = Label(a) + " : échec (" + ex.Message + ")"; }
+                catch (Exception ex) { result = Label(a) + L.T(" : échec (") + ex.Message + ")"; }
                 if (result != null) results.Add(result);
             }
-            return results.Count == 0 ? "Aucune action." : string.Join(" ; ", results);
+            return results.Count == 0 ? L.T("Aucune action.") : string.Join(" ; ", results);
         }
 
         private static int Number(string text, int minimum, int maximum)
         {
             int n;
-            if (!int.TryParse(text, out n) || n < minimum || n > maximum) throw new ArgumentException("valeur invalide « " + text + " »");
+            if (!int.TryParse(text, out n) || n < minimum || n > maximum) throw new ArgumentException(L.T("valeur invalide « ") + text + " »");
             return n;
         }
 
@@ -65,7 +65,7 @@ namespace TufMonitor.Automation
                     int wanted;
                     if (a.Value == Actions.Previous)
                     {
-                        if (!_previousProfile.HasValue) return "Profil : aucun état précédent";
+                        if (!_previousProfile.HasValue) return L.T("Profil : aucun état précédent");
                         wanted = _previousProfile.Value;
                         _previousProfile = null;
                     }
@@ -79,11 +79,11 @@ namespace TufMonitor.Automation
                 case Actions.Brightness:
                 {
                     int? before = _target.ReadBrightness();
-                    if (!before.HasValue) return "Luminosité indisponible";
+                    if (!before.HasValue) return L.T("Luminosité indisponible");
                     int wanted;
                     if (a.Value == Actions.Previous)
                     {
-                        if (!_previousBrightness.HasValue) return "Luminosité : aucun état précédent";
+                        if (!_previousBrightness.HasValue) return L.T("Luminosité : aucun état précédent");
                         wanted = _previousBrightness.Value;
                         _previousBrightness = null;
                     }
@@ -93,46 +93,46 @@ namespace TufMonitor.Automation
                         if (before != wanted) _previousBrightness = before;
                     }
                     _target.SetBrightness(wanted);
-                    return "Luminosité " + wanted + " %";
+                    return L.T("Luminosité ") + wanted + " %";
                 }
                 case Actions.BrightnessStep:
                 {
                     int? before = _target.ReadBrightness();
-                    if (!before.HasValue) return "Luminosité indisponible";
+                    if (!before.HasValue) return L.T("Luminosité indisponible");
                     int wanted = Math.Max(5, Math.Min(100, before.Value + Number(a.Value, -50, 50)));
                     _target.SetBrightness(wanted);
-                    return "Luminosité " + wanted + " %";
+                    return L.T("Luminosité ") + wanted + " %";
                 }
-                case Actions.Volume: { int v = Number(a.Value, 0, 100); _target.SetVolume(v); return "Volume " + v + " %"; }
+                case Actions.Volume: { int v = Number(a.Value, 0, 100); _target.SetVolume(v); return L.T("Volume ") + v + " %"; }
                 case Actions.VolumeStep:
                 {
                     int? before = _target.ReadVolume();
-                    if (!before.HasValue) return "Volume indisponible";
+                    if (!before.HasValue) return L.T("Volume indisponible");
                     int wanted = Math.Max(0, Math.Min(100, before.Value + Number(a.Value, -50, 50)));
                     _target.SetVolume(wanted);
-                    return "Volume " + wanted + " %";
+                    return L.T("Volume ") + wanted + " %";
                 }
                 case Actions.Mute:
                 {
                     bool? muted = _target.ReadMuted();
-                    if (!muted.HasValue) return "Son indisponible";
+                    if (!muted.HasValue) return L.T("Son indisponible");
                     bool wanted = a.Value == "1" || (a.Value != "0" && !muted.Value);
                     _target.SetMuted(wanted);
-                    return wanted ? "Son coupé" : "Son rétabli";
+                    return wanted ? L.T("Son coupé") : L.T("Son rétabli");
                 }
                 case Actions.Keyboard: return _target.SetKeyboard(Number(a.Value, 0, 3)) ?? Label(a);
-                case Actions.Media: _target.Media(a.Value); return "Multimédia";
+                case Actions.Media: _target.Media(a.Value); return L.T("Multimédia");
                 case Actions.PowerPlan: return _target.SetPowerPlan(a.Value) ?? Label(a);
-                case Actions.Notify: _target.Notify(string.IsNullOrWhiteSpace(a.Value) ? "Règle déclenchée." : a.Value); return "Notification";
-                case Actions.Lock: _target.Lock(); return "Session verrouillée";
-                case Actions.Overlay: _target.ToggleOverlay(); return "Overlay basculé";
-                case Actions.Pause: return _target.TogglePause() ? "Automatisations suspendues" : "Automatisations reprises";
+                case Actions.Notify: _target.Notify(string.IsNullOrWhiteSpace(a.Value) ? L.T("Règle déclenchée.") : a.Value); return L.T("Notification");
+                case Actions.Lock: _target.Lock(); return L.T("Session verrouillée");
+                case Actions.Overlay: _target.ToggleOverlay(); return L.T("Overlay basculé");
+                case Actions.Pause: return _target.TogglePause() ? L.T("Automatisations suspendues") : L.T("Automatisations reprises");
                 case Actions.Scene:
                     // Un profil d'usage ne peut pas en appeler un autre : aucune boucle possible.
-                    if (insideScene) return "Profil d'usage imbriqué ignoré";
+                    if (insideScene) return L.T("Profil d'usage imbriqué ignoré");
                     Scene scene = _target.FindScene(a.Value);
-                    return scene == null ? "Profil d'usage introuvable" : scene.Name + " (" + Run(scene.Actions, true) + ")";
-                default: return "Action inconnue ignorée";
+                    return scene == null ? L.T("Profil d'usage introuvable") : scene.Name + " (" + Run(scene.Actions, true) + ")";
+                default: return L.T("Action inconnue ignorée");
             }
         }
 
@@ -143,20 +143,20 @@ namespace TufMonitor.Automation
             bool previous = a.Value == Actions.Previous;
             switch (a.Type)
             {
-                case Actions.Profile: return previous ? "Profil ASUS précédent" : "Profil " + (a.Value == "0" ? "Performance" : a.Value == "1" ? "Turbo" : "Silencieux");
-                case Actions.Brightness: return previous ? "Luminosité précédente" : "Luminosité " + a.Value + " %";
-                case Actions.BrightnessStep: return "Luminosité " + Signed(a.Value);
-                case Actions.Volume: return "Volume " + a.Value + " %";
-                case Actions.VolumeStep: return "Volume " + Signed(a.Value);
-                case Actions.Mute: return a.Value == "1" ? "Couper le son" : a.Value == "0" ? "Rétablir le son" : "Couper ou rétablir le son";
-                case Actions.Keyboard: return a.Value == "0" ? "Clavier éteint" : "Clavier niveau " + a.Value;
-                case Actions.Media: return a.Value == "next" ? "Piste suivante" : a.Value == "previous" ? "Piste précédente" : "Lecture / pause";
-                case Actions.PowerPlan: return "Mode d'alimentation " + (a.Value == "saver" ? "économie d'énergie" : a.Value == "high" ? "performances élevées" : "équilibré");
-                case Actions.Notify: return "Notification";
-                case Actions.Lock: return "Verrouiller la session";
-                case Actions.Overlay: return "Afficher ou masquer l'overlay";
-                case Actions.Pause: return "Suspendre ou reprendre les automatisations";
-                case Actions.Scene: return "Profil d'usage " + (sceneName == null ? a.Value : sceneName(a.Value) ?? "introuvable");
+                case Actions.Profile: return previous ? L.T("Profil ASUS précédent") : L.T("Profil ") + (a.Value == "0" ? L.T("Performance") : a.Value == "1" ? L.T("Turbo") : L.T("Silencieux"));
+                case Actions.Brightness: return previous ? L.T("Luminosité précédente") : L.T("Luminosité ") + a.Value + " %";
+                case Actions.BrightnessStep: return L.T("Luminosité ") + Signed(a.Value);
+                case Actions.Volume: return L.T("Volume ") + a.Value + " %";
+                case Actions.VolumeStep: return L.T("Volume ") + Signed(a.Value);
+                case Actions.Mute: return a.Value == "1" ? L.T("Couper le son") : a.Value == "0" ? L.T("Rétablir le son") : L.T("Couper ou rétablir le son");
+                case Actions.Keyboard: return a.Value == "0" ? L.T("Clavier éteint") : L.T("Clavier niveau ") + a.Value;
+                case Actions.Media: return a.Value == "next" ? L.T("Piste suivante") : a.Value == "previous" ? L.T("Piste précédente") : "Lecture / pause";
+                case Actions.PowerPlan: return L.T("Mode d'alimentation ") + (a.Value == "saver" ? L.T("économie d'énergie") : a.Value == "high" ? L.T("performances élevées") : L.T("équilibré"));
+                case Actions.Notify: return L.T("Notification");
+                case Actions.Lock: return L.T("Verrouiller la session");
+                case Actions.Overlay: return L.T("Afficher ou masquer l'overlay");
+                case Actions.Pause: return L.T("Suspendre ou reprendre les automatisations");
+                case Actions.Scene: return L.T("Profil d'usage ") + (sceneName == null ? a.Value : sceneName(a.Value) ?? "introuvable");
                 default: return a.Type;
             }
         }
@@ -188,10 +188,10 @@ namespace TufMonitor.Automation
         public static string Set(string name)
         {
             Guid plan;
-            if (name == null || !Known.TryGetValue(name, out plan)) return "Mode d'alimentation inconnu";
-            if (!Installed().Contains(plan)) return "Mode d'alimentation absent de ce PC";
+            if (name == null || !Known.TryGetValue(name, out plan)) return L.T("Mode d'alimentation inconnu");
+            if (!Installed().Contains(plan)) return L.T("Mode d'alimentation absent de ce PC");
             uint rc = PowerSetActiveScheme(IntPtr.Zero, ref plan);
-            return rc == 0 ? null : "Mode d'alimentation refusé par Windows (code " + rc + ")";
+            return rc == 0 ? null : L.T("Mode d'alimentation refusé par Windows (code ") + rc + ")";
         }
 
         [DllImport("powrprof.dll")] private static extern uint PowerEnumerate(IntPtr root, IntPtr scheme, IntPtr subGroup, uint flags, uint index, [Out] byte[] buffer, ref uint size);

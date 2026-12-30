@@ -99,6 +99,65 @@ namespace TufMonitor.Tests
             finally { window.Close(); }
         }
 
+        [Test]
+        public void ThemesWidgetsCompactAndEnglish_Render()
+        {
+            UiHost.EnsureApp();
+            var services = TufMonitor.Services.AppServices.Current;
+            var look = services.Config.Value.Appearance;
+            var saved = TufMonitor.Services.JsonStore.Serialize(look);
+            MainWindow window = null;
+            try
+            {
+                UiTranslator.Missing.Clear();
+                TufMonitor.Services.L.Use("en");
+                look.TrayIcon = true;
+                window = new MainWindow { ShowActivated = false, Width = 1200, Height = 760 };
+                window.Show();
+                UiHost.Pump(2500);
+                var vm = (MainViewModel)window.DataContext;
+                foreach (string page in new[] { "gaming", "remote", "automation", "diagnostics", "settings", "asus", "controls", "history", "processes", "hardware" }) { vm.Navigate(page); UiHost.Pump(page == "diagnostics" ? 5000 : 500); UiHost.Capture((FrameworkElement)window.Content, "en-" + page); }
+                Assert.Equal("", string.Join(" | ", UiTranslator.Missing), "Textes sans traduction anglaise");
+                Assert.Equal("Hardware & system", vm.PageTitle);
+
+                foreach (string theme in new[] { "purple", "light" })
+                {
+                    look.Theme = theme;
+                    look.Accent = null;
+                    look.Cards = theme == "purple" ? new System.Collections.Generic.List<string> { "gpu", "cpu", "battery" } : new System.Collections.Generic.List<string> { "cpu", "ram", "gpu", "disk", "battery" };
+                    ThemeManager.Apply(look);
+                    window.ApplyAppearance();
+                    vm.Navigate("dashboard");
+                    UiHost.Pump(1500);
+                    UiHost.Capture((FrameworkElement)window.Content, "theme-" + theme);
+                    vm.Navigate("settings");
+                    UiHost.Pump(500);
+                    UiHost.Capture((FrameworkElement)window.Content, "theme-" + theme + "-settings");
+                }
+                look.Theme = "dark";
+                look.Widgets.Add(new TufMonitor.Services.WidgetConfig { Kind = "cpu", Left = 10, Top = 10 });
+                ThemeManager.Apply(look);
+                window.ApplyAppearance();
+                UiHost.Pump(1500);
+                foreach (Window other in Application.Current.Windows) if (other.Title == "TUF Monitor · cpu") UiHost.Capture((FrameworkElement)other.Content, "widget");
+                window.ShowCompact();
+                UiHost.Pump(1500);
+                Assert.False(window.IsVisible, "Le mode compact doit remplacer la fenêtre.");
+                foreach (Window other in Application.Current.Windows) if (other.Width == 236) UiHost.Capture((FrameworkElement)other.Content, "compact");
+                window.BringToFront();
+                UiHost.Pump(300);
+                Assert.True(window.IsVisible);
+            }
+            finally
+            {
+                TufMonitor.Services.L.Use("fr");
+                services.Config.Value.Appearance = TufMonitor.Services.JsonStore.Deserialize<TufMonitor.Services.AppearanceConfig>(saved);
+                services.Config.Save();
+                ThemeManager.Apply(services.Config.Value.Appearance);
+                if (window != null) window.Close();
+            }
+        }
+
         /// <summary>Démarre le vrai serveur le temps d'une capture, puis restaure la configuration.</summary>
         private static void ShowPairing(Window window)
         {

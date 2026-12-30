@@ -129,14 +129,14 @@ namespace TufMonitor.Controls
 
             if (!IsAvailable)
             {
-                DrawMessage(dc, string.IsNullOrWhiteSpace(UnavailableText) ? "Capteur indisponible" : UnavailableText, width, height, dpi);
+                DrawMessage(dc, string.IsNullOrWhiteSpace(UnavailableText) ? Services.L.T("Capteur indisponible") : UnavailableText, width, height, dpi);
                 return;
             }
 
             IReadOnlyList<double?> values = Values;
             if (values == null || values.Count == 0)
             {
-                DrawMessage(dc, "Collecte en cours…", width, height, dpi);
+                DrawMessage(dc, Services.L.T("Collecte en cours…"), width, height, dpi);
                 return;
             }
 
@@ -163,7 +163,7 @@ namespace TufMonitor.Controls
             }
             if (!any)
             {
-                DrawMessage(dc, "Collecte en cours…", width, height, dpi);
+                DrawMessage(dc, Services.L.T("Collecte en cours…"), width, height, dpi);
                 return;
             }
 

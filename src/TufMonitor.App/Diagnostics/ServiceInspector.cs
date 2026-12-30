@@ -1,4 +1,5 @@
 using System;
+using TufMonitor.Services;
 using System.Collections.Generic;
 using System.Linq;
 using System.ServiceProcess;
@@ -22,34 +23,34 @@ namespace TufMonitor.Diagnostics
     {
         private static readonly Dictionary<string, string> Roles = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            { "ArmouryCrateService", "Armoury Crate : profils, RVB, mises à jour ASUS. Inutile à TUF Monitor." },
-            { "ArmouryCrateControlInterface", "Pont matériel d'Armoury Crate." },
-            { "ASUSOptimization", "Touches Fn, profils et rétroéclairage. À conserver si vous utilisez Fn+F5." },
-            { "ASUSSoftwareManager", "Mises à jour des logiciels ASUS." },
-            { "ASUSSystemAnalysis", "Collecte de diagnostics ASUS." },
-            { "ASUSSystemDiagnosis", "Diagnostic matériel MyASUS." },
-            { "ASUSSwitch", "Migration de données ASUS." },
-            { "ASUSLinkNear", "Liaison MyASUS avec le téléphone." },
-            { "ASUSLinkRemote", "Accès distant MyASUS." },
-            { "AsusAppService", "Service de MyASUS." },
-            { "asus", "Mise à jour ASUS (ASUS Update)." },
-            { "asusm", "Mise à jour ASUS (ASUS Update)." },
-            { "LightingService", "Éclairage Aura Sync." },
-            { "ROG Live Service", "Service de la gamme ROG." },
-            { "GameSDK Service", "Intégration Aura dans les jeux." },
-            { "NVDisplay.ContainerLocalSystem", "Pilote graphique NVIDIA. Nécessaire." },
-            { "WSearch", "Index de recherche Windows. Peut solliciter le disque après de gros changements de fichiers." },
-            { "SysMain", "Préchargement des applications fréquentes." },
-            { "DiagTrack", "Télémétrie Windows." },
-            { "wuauserv", "Windows Update. Nécessaire à la sécurité." },
-            { "WinDefend", "Antivirus Microsoft Defender. Nécessaire à la sécurité." },
-            { "BITS", "Transferts en arrière-plan, dont Windows Update." },
+            { "ArmouryCrateService", L.T("Armoury Crate : profils, RVB, mises à jour ASUS. Inutile à TUF Monitor.") },
+            { "ArmouryCrateControlInterface", L.T("Pont matériel d'Armoury Crate.") },
+            { "ASUSOptimization", L.T("Touches Fn, profils et rétroéclairage. À conserver si vous utilisez Fn+F5.") },
+            { "ASUSSoftwareManager", L.T("Mises à jour des logiciels ASUS.") },
+            { "ASUSSystemAnalysis", L.T("Collecte de diagnostics ASUS.") },
+            { "ASUSSystemDiagnosis", L.T("Diagnostic matériel MyASUS.") },
+            { "ASUSSwitch", L.T("Migration de données ASUS.") },
+            { "ASUSLinkNear", L.T("Liaison MyASUS avec le téléphone.") },
+            { "ASUSLinkRemote", L.T("Accès distant MyASUS.") },
+            { "AsusAppService", L.T("Service de MyASUS.") },
+            { "asus", L.T("Mise à jour ASUS (ASUS Update).") },
+            { "asusm", L.T("Mise à jour ASUS (ASUS Update).") },
+            { "LightingService", L.T("Éclairage Aura Sync.") },
+            { "ROG Live Service", L.T("Service de la gamme ROG.") },
+            { "GameSDK Service", L.T("Intégration Aura dans les jeux.") },
+            { "NVDisplay.ContainerLocalSystem", L.T("Pilote graphique NVIDIA. Nécessaire.") },
+            { "WSearch", L.T("Index de recherche Windows. Peut solliciter le disque après de gros changements de fichiers.") },
+            { "SysMain", L.T("Préchargement des applications fréquentes.") },
+            { "DiagTrack", L.T("Télémétrie Windows.") },
+            { "wuauserv", L.T("Windows Update. Nécessaire à la sécurité.") },
+            { "WinDefend", L.T("Antivirus Microsoft Defender. Nécessaire à la sécurité.") },
+            { "BITS", L.T("Transferts en arrière-plan, dont Windows Update.") },
             { "Spooler", "Impression." },
-            { "Audiosrv", "Son de Windows. Nécessaire." },
-            { "WlanSvc", "Wi-Fi. Nécessaire." },
-            { "XblAuthManager", "Connexion Xbox Live." },
+            { "Audiosrv", L.T("Son de Windows. Nécessaire.") },
+            { "WlanSvc", L.T("Wi-Fi. Nécessaire.") },
+            { "XblAuthManager", L.T("Connexion Xbox Live.") },
             { "XboxGipSvc", "Accessoires Xbox." },
-            { "GamingServices", "Jeux Microsoft Store et Game Pass." }
+            { "GamingServices", L.T("Jeux Microsoft Store et Game Pass.") }
         };
 
         public static bool LooksAsus(string name, string display)
@@ -62,7 +63,7 @@ namespace TufMonitor.Diagnostics
         {
             string role;
             if (Roles.TryGetValue(name ?? string.Empty, out role)) return role;
-            return LooksAsus(name, display) ? "Composant ASUS non répertorié." : null;
+            return LooksAsus(name, display) ? L.T("Composant ASUS non répertorié.") : null;
         }
 
         /// <summary>Services ASUS, puis services connus, puis autres services en cours.</summary>
@@ -80,7 +81,7 @@ namespace TufMonitor.Diagnostics
                         result.Add(new ServiceEntry
                         {
                             Name = s.ServiceName, DisplayName = s.DisplayName, Running = running, Role = role ?? "—", IsAsus = LooksAsus(s.ServiceName, s.DisplayName),
-                            Status = running ? "En cours" : s.Status == ServiceControllerStatus.Stopped ? "Arrêté" : s.Status.ToString(), StartMode = StartMode(s.ServiceName)
+                            Status = running ? L.T("En cours") : s.Status == ServiceControllerStatus.Stopped ? L.T("Arrêté") : s.Status.ToString(), StartMode = StartMode(s.ServiceName)
                         });
                     }
                     catch { /* service supprimé pendant la lecture */ }
@@ -95,9 +96,9 @@ namespace TufMonitor.Diagnostics
                 if (key == null) return "—";
                 switch (Convert.ToInt32(key.GetValue("Start", -1)))
                 {
-                    case 2: return Convert.ToInt32(key.GetValue("DelayedAutostart", 0)) == 1 ? "Automatique différé" : "Automatique";
-                    case 3: return "Manuel";
-                    case 4: return "Désactivé";
+                    case 2: return Convert.ToInt32(key.GetValue("DelayedAutostart", 0)) == 1 ? L.T("Automatique différé") : L.T("Automatique");
+                    case 3: return L.T("Manuel");
+                    case 4: return L.T("Désactivé");
                     default: return "—";
                 }
             }

@@ -98,7 +98,7 @@ namespace TufMonitor.Views
             if (config.Kind != "fps") stack.Children.Add(_chart);
             Card.Child = stack;
             ContextMenu = new ContextMenu();
-            ContextMenu.Items.Add(Item("Retirer ce widget", () => remove(config.Kind)));
+            ContextMenu.Items.Add(Item(L.T("Retirer ce widget"), () => remove(config.Kind)));
             Loaded += (s, e) => { KeepVisible(); foreach (SystemSnapshot old in AppServices.Current.Recent().Skip(60)) _values.Add(Metric.Read(config.Kind, old).Percent); if (AppServices.Current.Latest != null) Render(AppServices.Current.Latest); };
         }
 

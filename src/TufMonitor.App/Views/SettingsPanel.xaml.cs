@@ -18,7 +18,7 @@ namespace TufMonitor.Views
         private bool _loading;
         private static readonly Dictionary<string, string> Names = new Dictionary<string, string>
         {
-            { "cpu", "Processeur" }, { "ram", "Mémoire vive" }, { "gpu", "Carte graphique" }, { "disk", "Stockage" }, { "battery", "Batterie" }, { "fps", "FPS" }
+            { "cpu", L.T("Processeur") }, { "ram", L.T("Mémoire vive") }, { "gpu", L.T("Carte graphique") }, { "disk", L.T("Stockage") }, { "battery", L.T("Batterie") }, { "fps", "FPS" }
         };
 
         public SettingsPanel()
@@ -82,7 +82,7 @@ namespace TufMonitor.Views
             if (_loading) return;
             Look.Language = (string)((ComboBoxItem)LanguageBox.SelectedItem).Tag;
             _services.Config.Save();
-            StatusText.Text = Look.Language == "en" ? "Restart TUF Monitor to switch to English." : "Redémarrez TUF Monitor pour passer en français.";
+            StatusText.Text = Look.Language == "en" ? L.T("Restart TUF Monitor to switch to English.") : L.T("Redémarrez TUF Monitor pour passer en français.");
         }
 
         private void Behaviour_Changed(object sender, RoutedEventArgs e)
@@ -176,8 +176,8 @@ namespace TufMonitor.Views
                 AlertConfig a = alert;
                 var row = new DockPanel { Margin = new Thickness(0, 2, 0, 4) };
                 var threshold = new TextBox { Text = a.Threshold.ToString(), Style = (Style)FindResource("SearchTextBoxStyle"), Width = 48, Padding = new Thickness(6, 4, 6, 4), MaxLength = 3, ToolTip = L.T("Seuil en %") };
-                var message = new TextBox { Text = a.Message ?? L.T(SystemAlerts.DefaultMessage(a.Kind)), Style = (Style)FindResource("SearchTextBoxStyle"), Padding = new Thickness(6, 4, 6, 4), Margin = new Thickness(6, 0, 0, 0), MaxLength = 120, ToolTip = L.T("Message affiché") };
-                var toggle = new CheckBox { Content = L.T(SystemAlerts.Title(a.Kind)), IsChecked = a.Enabled, Style = (Style)FindResource("Switch"), Width = 208 };
+                var message = new TextBox { Text = a.Message ?? L.T(SystemAlerts.DefaultMessage(a.Kind)), Style = (Style)FindResource("SearchTextBoxStyle"), Padding = new Thickness(6, 4, 6, 4), Margin = new Thickness(46, 3, 0, 0), MaxLength = 120, ToolTip = L.T("Message affiché") };
+                var toggle = new CheckBox { Content = L.T(SystemAlerts.Title(a.Kind)), IsChecked = a.Enabled, Style = (Style)FindResource("Switch") };
                 Action store = () =>
                 {
                     int v;
@@ -189,7 +189,8 @@ namespace TufMonitor.Views
                     threshold.Text = a.Threshold.ToString();
                 };
                 toggle.Click += (s, e) => store(); threshold.LostFocus += (s, e) => store(); message.LostFocus += (s, e) => store();
-                row.Children.Add(toggle); row.Children.Add(threshold); row.Children.Add(message);
+                DockPanel.SetDock(message, Dock.Bottom); DockPanel.SetDock(threshold, Dock.Right);
+                row.Children.Add(message); row.Children.Add(threshold); row.Children.Add(toggle);
                 AlertList.Children.Add(row);
             }
         }

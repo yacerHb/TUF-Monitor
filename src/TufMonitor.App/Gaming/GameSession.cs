@@ -102,10 +102,10 @@ namespace TufMonitor.Gaming
             };
             add("FPS moyens", recent.AverageFps, older.AverageFps, "", 1);
             add("1 % low", recent.OnePercentLowFps, older.OnePercentLowFps, "", 1);
-            add("CPU max", recent.MaximumCpuTemperature, older.MaximumCpuTemperature, " °C", 0);
-            add("GPU max", recent.MaximumGpuTemperature, older.MaximumGpuTemperature, " °C", 0);
-            return Formatting.DateTimeFr(recent.Start) + " par rapport à " + Formatting.DateTimeFr(older.Start) + " : " +
-                (parts.Count == 0 ? "aucune mesure commune." : string.Join(" · ", parts));
+            add(L.T("CPU max"), recent.MaximumCpuTemperature, older.MaximumCpuTemperature, " °C", 0);
+            add(L.T("GPU max"), recent.MaximumGpuTemperature, older.MaximumGpuTemperature, " °C", 0);
+            return Formatting.DateTimeFr(recent.Start) + L.T(" par rapport à ") + Formatting.DateTimeFr(older.Start) + " : " +
+                (parts.Count == 0 ? L.T("aucune mesure commune.") : string.Join(" · ", parts));
         }
     }
 
@@ -136,9 +136,9 @@ namespace TufMonitor.Gaming
         public string Enter(int target, Func<int?> read, Func<int, bool> apply)
         {
             int? before = read();
-            if (!before.HasValue) return "Profil non appliqué : état du firmware illisible.";
+            if (!before.HasValue) return L.T("Profil non appliqué : état du firmware illisible.");
             if (before == target) return null;
-            if (!apply(target)) return "Profil refusé ou non confirmé par le firmware.";
+            if (!apply(target)) return L.T("Profil refusé ou non confirmé par le firmware.");
             if (!_applied.HasValue) _previous = before;
             _applied = target;
             return null;
@@ -149,8 +149,8 @@ namespace TufMonitor.Gaming
             int? applied = _applied, previous = _previous;
             _applied = _previous = null;
             if (!applied.HasValue || !previous.HasValue) return null;
-            if (read() != applied) return "Profil modifié pendant la partie : conservé.";
-            return apply(previous.Value) ? null : "Le profil précédent n'a pas pu être restauré.";
+            if (read() != applied) return L.T("Profil modifié pendant la partie : conservé.");
+            return apply(previous.Value) ? null : L.T("Le profil précédent n'a pas pu être restauré.");
         }
     }
 }

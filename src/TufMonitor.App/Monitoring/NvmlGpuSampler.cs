@@ -1,4 +1,5 @@
 using System;
+using TufMonitor.Services;
 using System.Runtime.InteropServices;
 using System.Text;
 using TufMonitor.Models;
@@ -70,7 +71,7 @@ namespace TufMonitor.Monitoring
                 rc = NvmlNative.nvmlDeviceGetCount_v2(out count);
                 if (rc != 0 || count == 0)
                 {
-                    reason = "Aucun GPU NVIDIA exposé par NVML";
+                    reason = L.T("Aucun GPU NVIDIA exposé par NVML");
                     NvmlNative.nvmlShutdown();
                     return null;
                 }
@@ -78,7 +79,7 @@ namespace TufMonitor.Monitoring
                 rc = NvmlNative.nvmlDeviceGetHandleByIndex_v2(0, out device);
                 if (rc != 0 || device == IntPtr.Zero)
                 {
-                    reason = "GPU NVIDIA non accessible via NVML (code " + rc + ")";
+                    reason = L.T("GPU NVIDIA non accessible via NVML (code ") + rc + ")";
                     NvmlNative.nvmlShutdown();
                     return null;
                 }
@@ -92,15 +93,15 @@ namespace TufMonitor.Monitoring
             }
             catch (DllNotFoundException)
             {
-                reason = "NVML introuvable (pilote NVIDIA absent ?)";
+                reason = L.T("NVML introuvable (pilote NVIDIA absent ?)");
             }
             catch (EntryPointNotFoundException)
             {
-                reason = "Version de NVML incompatible";
+                reason = L.T("Version de NVML incompatible");
             }
             catch (Exception ex)
             {
-                reason = "NVML en échec : " + ex.Message;
+                reason = L.T("NVML en échec : ") + ex.Message;
             }
             if (initialized)
             {

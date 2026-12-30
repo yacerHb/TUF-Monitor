@@ -63,7 +63,7 @@ namespace TufMonitor.ViewModels
         public InfoItem(string label, string value)
         {
             Label = label ?? string.Empty;
-            Value = string.IsNullOrWhiteSpace(value) ? "Non disponible" : value;
+            Value = string.IsNullOrWhiteSpace(value) ? L.T("Non disponible") : value;
         }
     }
 

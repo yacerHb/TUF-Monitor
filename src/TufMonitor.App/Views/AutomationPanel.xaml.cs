@@ -21,18 +21,18 @@ namespace TufMonitor.Views
         private static readonly Dictionary<string, string[]> TriggerInfo = new Dictionary<string, string[]>
         {
             // déclencheur → libellé, intitulé du paramètre, valeur proposée
-            { TriggerTypes.GameStarted, new[] { "Un jeu démarre", null, null } },
-            { TriggerTypes.GameStopped, new[] { "Un jeu se ferme", null, null } },
-            { TriggerTypes.AppStarted, new[] { "Une application démarre", "Exécutable", "code.exe" } },
-            { TriggerTypes.AppStopped, new[] { "Une application se ferme", "Exécutable", "code.exe" } },
-            { TriggerTypes.AcConnected, new[] { "Le chargeur est branché", null, null } },
-            { TriggerTypes.AcDisconnected, new[] { "Le chargeur est débranché", null, null } },
-            { TriggerTypes.BatteryBelow, new[] { "La batterie passe sous un seuil", "Seuil (%)", "20" } },
-            { TriggerTypes.CpuAbove, new[] { "Le processeur dépasse une température", "Seuil (°C)", "90" } },
-            { TriggerTypes.GpuAbove, new[] { "La carte graphique dépasse une température", "Seuil (°C)", "85" } },
-            { TriggerTypes.Idle, new[] { "Le PC est inactif", "Minutes", "10" } },
-            { TriggerTypes.IdleEnded, new[] { "L'activité reprend", "Après (min)", "10" } },
-            { TriggerTypes.Time, new[] { "À une heure précise", "Heure", "23:00" } }
+            { TriggerTypes.GameStarted, new[] { L.T("Un jeu démarre"), null, null } },
+            { TriggerTypes.GameStopped, new[] { L.T("Un jeu se ferme"), null, null } },
+            { TriggerTypes.AppStarted, new[] { L.T("Une application démarre"), L.T("Exécutable"), "code.exe" } },
+            { TriggerTypes.AppStopped, new[] { L.T("Une application se ferme"), L.T("Exécutable"), "code.exe" } },
+            { TriggerTypes.AcConnected, new[] { L.T("Le chargeur est branché"), null, null } },
+            { TriggerTypes.AcDisconnected, new[] { L.T("Le chargeur est débranché"), null, null } },
+            { TriggerTypes.BatteryBelow, new[] { L.T("La batterie passe sous un seuil"), L.T("Seuil (%)"), "20" } },
+            { TriggerTypes.CpuAbove, new[] { L.T("Le processeur dépasse une température"), L.T("Seuil (°C)"), "90" } },
+            { TriggerTypes.GpuAbove, new[] { L.T("La carte graphique dépasse une température"), L.T("Seuil (°C)"), "85" } },
+            { TriggerTypes.Idle, new[] { L.T("Le PC est inactif"), L.T("Minutes"), "10" } },
+            { TriggerTypes.IdleEnded, new[] { L.T("L'activité reprend"), L.T("Après (min)"), "10" } },
+            { TriggerTypes.Time, new[] { L.T("À une heure précise"), L.T("Heure"), "23:00" } }
         };
 
         public AutomationPanel()
@@ -67,25 +67,25 @@ namespace TufMonitor.Views
                 Scene s = scene;
                 var card = new StackPanel { Margin = new Thickness(5, 0, 5, 0) };
                 var run = new Button { Content = s.Name, Style = Look("GhostButton"), Margin = new Thickness(0, 0, 0, 4), Padding = new Thickness(10, 12, 10, 12), FontSize = 13.5, FontWeight = FontWeights.SemiBold, ToolTip = string.Join(Environment.NewLine, s.Actions.Select(Label)) };
-                run.Click += async (o, e) => { StatusText.Text = "Application du profil " + s.Name + "…"; StatusText.Text = await _services.Automation.RunScene(s.Id); };
-                var edit = new Button { Content = "Modifier", Style = Look("GhostButton"), Margin = new Thickness(0), Padding = new Thickness(8, 4, 8, 4), FontSize = 11 };
+                run.Click += async (o, e) => { StatusText.Text = L.T("Application du profil ") + s.Name + "…"; StatusText.Text = await _services.Automation.RunScene(s.Id); };
+                var edit = new Button { Content = L.T("Modifier"), Style = Look("GhostButton"), Margin = new Thickness(0), Padding = new Thickness(8, 4, 8, 4), FontSize = 11 };
                 edit.Click += (o, e) => OpenScene(s);
                 card.Children.Add(run); card.Children.Add(edit);
                 SceneGrid.Children.Add(card);
             }
 
             RuleList.Children.Clear();
-            if (Config.Rules.Count == 0) RuleList.Children.Add(new TextBlock { Text = "Aucune règle.", Style = Look("PanelText") });
+            if (Config.Rules.Count == 0) RuleList.Children.Add(new TextBlock { Text = L.T("Aucune règle."), Style = Look("PanelText") });
             foreach (Rule rule in Config.Rules)
             {
                 Rule r = rule;
                 var row = new DockPanel { Margin = new Thickness(0, 3, 0, 5) };
-                var delete = new Button { Content = "Supprimer", Style = Look("GhostButton"), Margin = new Thickness(0) };
+                var delete = new Button { Content = L.T("Supprimer"), Style = Look("GhostButton"), Margin = new Thickness(0) };
                 delete.Click += (o, e) => { Config.Rules.Remove(r); Save(); };
-                var edit = new Button { Content = "Modifier", Style = Look("GhostButton"), Margin = new Thickness(8, 0, 8, 0) };
+                var edit = new Button { Content = L.T("Modifier"), Style = Look("GhostButton"), Margin = new Thickness(8, 0, 8, 0) };
                 edit.Click += (o, e) => OpenRule(r, false);
                 DockPanel.SetDock(delete, Dock.Right); DockPanel.SetDock(edit, Dock.Right);
-                var enabled = new CheckBox { IsChecked = r.Enabled, Style = Look("Switch"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 4, 0), ToolTip = "Activer la règle" };
+                var enabled = new CheckBox { IsChecked = r.Enabled, Style = Look("Switch"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 4, 0), ToolTip = L.T("Activer la règle") };
                 System.Windows.Automation.AutomationProperties.SetName(enabled, r.Name);
                 enabled.Click += (o, e) => { r.Enabled = enabled.IsChecked == true; _services.Config.Save(); };
                 var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
@@ -98,13 +98,13 @@ namespace TufMonitor.Views
             HotkeyList.Children.Clear();
             HotkeyManager manager = MainWindow.Hotkeys;
             HotkeyStatus.Text = manager != null && manager.Conflicts.Count > 0
-                ? "Déjà utilisé par une autre application ou invalide : " + string.Join(", ", manager.Conflicts)
-                : "Actifs partout dans Windows. Exemple : Ctrl+Alt+Haut pour monter le volume sans la touche Fn.";
+                ? L.T("Déjà utilisé par une autre application ou invalide : ") + string.Join(", ", manager.Conflicts)
+                : L.T("Actifs partout dans Windows. Exemple : Ctrl+Alt+Haut pour monter le volume sans la touche Fn.");
             foreach (Hotkey hotkey in Config.Hotkeys.ToArray())
             {
                 Hotkey h = hotkey;
                 var row = new DockPanel { Margin = new Thickness(0, 2, 0, 3) };
-                var delete = new Button { Content = "Retirer", Style = Look("GhostButton"), Margin = new Thickness(0) };
+                var delete = new Button { Content = L.T("Retirer"), Style = Look("GhostButton"), Margin = new Thickness(0) };
                 delete.Click += (o, e) => { Config.Hotkeys.Remove(h); RefreshHotkeys(); };
                 DockPanel.SetDock(delete, Dock.Right);
                 row.Children.Add(delete);
@@ -119,8 +119,8 @@ namespace TufMonitor.Views
         {
             string[] info = TriggerInfo[r.Trigger];
             string when = info[0] + (info[1] == null || string.IsNullOrEmpty(r.Parameter) ? "" : " (" + r.Parameter + ")");
-            if (!string.IsNullOrEmpty(r.From) && !string.IsNullOrEmpty(r.To)) when += ", de " + r.From + " à " + r.To;
-            return when + "  →  " + (r.Actions.Count == 0 ? "aucune action" : string.Join(", ", r.Actions.Select(Label)));
+            if (!string.IsNullOrEmpty(r.From) && !string.IsNullOrEmpty(r.To)) when += L.T(", de ") + r.From + " à " + r.To;
+            return when + "  →  " + (r.Actions.Count == 0 ? L.T("aucune action") : string.Join(", ", r.Actions.Select(Label)));
         }
 
         // ---- Éditeur ----
@@ -134,7 +134,7 @@ namespace TufMonitor.Views
                     .Concat(many(ActionTypes.Media, new[] { "playpause", "next", "previous" })).Concat(many(ActionTypes.Keyboard, new[] { "0", "1", "2", "3" })).Concat(new[] { new RuleAction(ActionTypes.Overlay, null), new RuleAction(ActionTypes.Pause, null), new RuleAction(ActionTypes.Lock, null) });
             return list.Concat(many(ActionTypes.PowerPlan, new[] { "saver", "balanced", "high" })).Concat(many(ActionTypes.Brightness, new[] { ActionTypes.Previous, "10", "20", "25", "40", "50", "60", "70", "80", "100" }))
                 .Concat(many(ActionTypes.Volume, new[] { "0", "10", "15", "20", "30", "50", "70", "100" })).Concat(many(ActionTypes.Mute, new[] { "1", "0" })).Concat(many(ActionTypes.Keyboard, new[] { "0", "1", "2", "3" }))
-                .Concat(new[] { new RuleAction(ActionTypes.Notify, "Règle déclenchée."), new RuleAction(ActionTypes.Lock, null) });
+                .Concat(new[] { new RuleAction(ActionTypes.Notify, L.T("Règle déclenchée.")), new RuleAction(ActionTypes.Lock, null) });
         }
 
         private void Fill(ComboBox box, IEnumerable<RuleAction> choices, RuleAction selected)
@@ -154,7 +154,7 @@ namespace TufMonitor.Views
         private void AddActionRow(RuleAction action)
         {
             var row = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
-            var remove = new Button { Content = "Retirer", Style = Look("GhostButton"), Margin = new Thickness(8, 0, 0, 0) };
+            var remove = new Button { Content = L.T("Retirer"), Style = Look("GhostButton"), Margin = new Thickness(8, 0, 0, 0) };
             DockPanel.SetDock(remove, Dock.Right);
             remove.Click += (o, e) => ActionList.Children.Remove(row);
             var box = new ComboBox { Style = Look("Combo") };
@@ -178,11 +178,11 @@ namespace TufMonitor.Views
             _rule = r; _scene = null; _newRule = isNew;
             TriggerBox.SelectedIndex = Array.IndexOf(TriggerTypes.All, r.Trigger);
             ParameterBox.Text = r.Parameter ?? ""; FromBox.Text = r.From ?? ""; ToBox.Text = r.To ?? "";
-            Open(isNew ? "Nouvelle règle" : "Modifier la règle", r.Name, r.Actions);
+            Open(isNew ? L.T("Nouvelle règle") : L.T("Modifier la règle"), r.Name, r.Actions);
         }
 
-        private void OpenScene(Scene s) { _scene = s; _rule = null; Open("Modifier le profil d'usage", s.Name, s.Actions); }
-        private void NewRule_Click(object sender, RoutedEventArgs e) { OpenRule(new Rule { Name = "Nouvelle règle", Enabled = true, Trigger = TriggerTypes.AcDisconnected, Actions = { new RuleAction(ActionTypes.Profile, "2") } }, true); }
+        private void OpenScene(Scene s) { _scene = s; _rule = null; Open(L.T("Modifier le profil d'usage"), s.Name, s.Actions); }
+        private void NewRule_Click(object sender, RoutedEventArgs e) { OpenRule(new Rule { Name = L.T("Nouvelle règle"), Enabled = true, Trigger = TriggerTypes.AcDisconnected, Actions = { new RuleAction(ActionTypes.Profile, "2") } }, true); }
         private void AddAction_Click(object sender, RoutedEventArgs e) { AddActionRow(null); }
         private void CancelEditor_Click(object sender, RoutedEventArgs e) { EditorCard.Visibility = Visibility.Collapsed; }
 
@@ -200,8 +200,8 @@ namespace TufMonitor.Views
         {
             var actions = ActionList.Children.Cast<DockPanel>().Select(row => (RuleAction)((ComboBoxItem)row.Children.OfType<ComboBox>().First().SelectedItem).Tag).ToList();
             string name = NameBox.Text.Trim();
-            if (name.Length == 0) { EditorError.Text = "Donnez un nom."; return; }
-            if (actions.Count == 0) { EditorError.Text = "Ajoutez au moins une action."; return; }
+            if (name.Length == 0) { EditorError.Text = L.T("Donnez un nom."); return; }
+            if (actions.Count == 0) { EditorError.Text = L.T("Ajoutez au moins une action."); return; }
             if (_scene != null) { _scene.Name = name; _scene.Actions = actions; }
             else
             {
@@ -209,11 +209,11 @@ namespace TufMonitor.Views
                 TimeSpan time;
                 double number;
                 bool text = trigger == TriggerTypes.AppStarted || trigger == TriggerTypes.AppStopped;
-                if (trigger == TriggerTypes.Time && !RuleEngine.TryTime(parameter, out time)) { EditorError.Text = "Heure attendue au format 23:00."; return; }
-                if (text && parameter.Length == 0) { EditorError.Text = "Indiquez le nom de l'exécutable."; return; }
-                if (TriggerInfo[trigger][1] != null && !text && trigger != TriggerTypes.Time && (!double.TryParse(parameter, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out number) || number <= 0)) { EditorError.Text = "Un nombre positif est attendu."; return; }
+                if (trigger == TriggerTypes.Time && !RuleEngine.TryTime(parameter, out time)) { EditorError.Text = L.T("Heure attendue au format 23:00."); return; }
+                if (text && parameter.Length == 0) { EditorError.Text = L.T("Indiquez le nom de l'exécutable."); return; }
+                if (TriggerInfo[trigger][1] != null && !text && trigger != TriggerTypes.Time && (!double.TryParse(parameter, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out number) || number <= 0)) { EditorError.Text = L.T("Un nombre positif est attendu."); return; }
                 string from = FromBox.Text.Trim(), to = ToBox.Text.Trim();
-                if ((from.Length > 0 || to.Length > 0) && (!RuleEngine.TryTime(from, out time) || !RuleEngine.TryTime(to, out time))) { EditorError.Text = "Indiquez deux heures valides, ou laissez les champs vides."; return; }
+                if ((from.Length > 0 || to.Length > 0) && (!RuleEngine.TryTime(from, out time) || !RuleEngine.TryTime(to, out time))) { EditorError.Text = L.T("Indiquez deux heures valides, ou laissez les champs vides."); return; }
                 foreach (RuleAction a in actions.Where(a => a.Type == ActionTypes.Notify)) a.Value = name;
                 _rule.Name = name; _rule.Trigger = trigger; _rule.Parameter = TriggerInfo[trigger][1] == null ? null : parameter; _rule.From = from; _rule.To = to; _rule.Actions = actions;
                 if (_newRule) Config.Rules.Insert(0, _rule);
@@ -235,7 +235,7 @@ namespace TufMonitor.Views
             string name = key >= Key.A && key <= Key.Z || key >= Key.F1 && key <= Key.F24 ? key.ToString()
                 : key >= Key.D0 && key <= Key.D9 ? ((int)(key - Key.D0)).ToString()
                 : key == Key.Up ? "Haut" : key == Key.Down ? "Bas" : key == Key.Left ? "Gauche" : key == Key.Right ? "Droite" : key == Key.PageUp ? "PageHaut" : key == Key.PageDown ? "PageBas" : null;
-            if (name == null) { HotkeyBox.Text = "Touche non prise en charge"; return; }
+            if (name == null) { HotkeyBox.Text = L.T("Touche non prise en charge"); return; }
             ModifierKeys m = Keyboard.Modifiers;
             HotkeyBox.Text = ((m & ModifierKeys.Control) != 0 ? "Ctrl+" : "") + ((m & ModifierKeys.Alt) != 0 ? "Alt+" : "") + ((m & ModifierKeys.Shift) != 0 ? "Maj+" : "") + ((m & ModifierKeys.Windows) != 0 ? "Win+" : "") + name;
         }
@@ -243,7 +243,7 @@ namespace TufMonitor.Views
         private void AddHotkey_Click(object sender, RoutedEventArgs e)
         {
             uint m, k;
-            if (!HotkeyParser.TryParse(HotkeyBox.Text, out m, out k)) { HotkeyStatus.Text = "Utilisez Ctrl, Alt ou Win avec une lettre, un chiffre, une flèche ou une touche F."; return; }
+            if (!HotkeyParser.TryParse(HotkeyBox.Text, out m, out k)) { HotkeyStatus.Text = L.T("Utilisez Ctrl, Alt ou Win avec une lettre, un chiffre, une flèche ou une touche F."); return; }
             Config.Hotkeys.RemoveAll(h => h.Keys == HotkeyBox.Text);
             Config.Hotkeys.Add(new Hotkey { Keys = HotkeyBox.Text, Action = (RuleAction)((ComboBoxItem)HotkeyActionBox.SelectedItem).Tag });
             RefreshHotkeys();

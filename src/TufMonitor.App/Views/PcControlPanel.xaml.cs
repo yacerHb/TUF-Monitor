@@ -41,10 +41,10 @@ namespace TufMonitor.Views
             _busy = true;
             ActionsRoot.IsEnabled = false;
             RefreshControlsButton.IsEnabled = false;
-            ControlStatus.Text = action == null ? "Lecture des réglages…" : "Demande en cours…";
+            ControlStatus.Text = action == null ? L.T("Lecture des réglages…") : L.T("Demande en cours…");
             try
             {
-                string message = action == null ? "Réglages actualisés." : await Task.Run(action);
+                string message = action == null ? L.T("Réglages actualisés.") : await Task.Run(action);
                 if (refresh)
                 {
                     AudioState audio = await Task.Run(() => _service.ReadAudio());
@@ -56,7 +56,7 @@ namespace TufMonitor.Views
             }
             catch (Exception ex)
             {
-                ControlStatus.Text = "Action non confirmée : " + ex.Message;
+                ControlStatus.Text = L.T("Action non confirmée : ") + ex.Message;
                 ControlStatus.Foreground = (System.Windows.Media.Brush)FindResource("AccentDangerBrush");
             }
             finally
@@ -74,14 +74,14 @@ namespace TufMonitor.Views
             if (audio.IsAvailable)
             {
                 VolumeSlider.Value = audio.Volume.Value;
-                MuteButton.Content = audio.Muted.Value ? "Rétablir le son" : "Couper le son";
-                AudioReading.Text = "Volume actuel : " + audio.Volume.Value + " %"
+                MuteButton.Content = audio.Muted.Value ? L.T("Rétablir le son") : L.T("Couper le son");
+                AudioReading.Text = L.T("Volume actuel : ") + audio.Volume.Value + " %"
                     + (audio.Muted.Value ? " · Muet" : "");
                 AudioReading.ToolTip = null;
             }
             else
             {
-                AudioReading.Text = "Sortie audio non disponible.";
+                AudioReading.Text = L.T("Sortie audio non disponible.");
                 AudioReading.ToolTip = audio.UnavailableReason;
             }
 
@@ -89,12 +89,12 @@ namespace TufMonitor.Views
             if (brightness.IsAvailable)
             {
                 BrightnessSlider.Value = Math.Max(5, brightness.Percent.Value);
-                BrightnessReading.Text = "Luminosité actuelle : " + brightness.Percent.Value + " %";
+                BrightnessReading.Text = L.T("Luminosité actuelle : ") + brightness.Percent.Value + " %";
                 BrightnessReading.ToolTip = null;
             }
             else
             {
-                BrightnessReading.Text = "Réglage non disponible pour cet écran.";
+                BrightnessReading.Text = L.T("Réglage non disponible pour cet écran.");
                 BrightnessReading.ToolTip = brightness.UnavailableReason;
             }
         }
@@ -103,21 +103,21 @@ namespace TufMonitor.Views
         {
             if (!VolumeSlider.IsEnabled) return;
             int value = ControlPolicy.VolumePercent(VolumeSlider.Value);
-            await RunAsync(() => { _service.SetVolume(value); return "Volume demandé ; valeur relue ci-dessous."; }, true);
+            await RunAsync(() => { _service.SetVolume(value); return L.T("Volume demandé ; valeur relue ci-dessous."); }, true);
         }
 
         private async void Mute_Click(object sender, RoutedEventArgs e)
         {
             if (_audio == null || !_audio.IsAvailable) return;
             bool next = !_audio.Muted.Value;
-            await RunAsync(() => { _service.SetMute(next); return "État audio actualisé."; }, true);
+            await RunAsync(() => { _service.SetMute(next); return L.T("État audio actualisé."); }, true);
         }
 
         private async void BrightnessApply_Click(object sender, RoutedEventArgs e)
         {
             if (!BrightnessSlider.IsEnabled) return;
             int value = ControlPolicy.BrightnessPercent(BrightnessSlider.Value);
-            await RunAsync(() => { _service.SetBrightness(value); return "Luminosité demandée ; valeur relue ci-dessous."; }, true);
+            await RunAsync(() => { _service.SetBrightness(value); return L.T("Luminosité demandée ; valeur relue ci-dessous."); }, true);
         }
 
         private static bool TryTag<T>(object sender, out T action) where T : struct
@@ -131,14 +131,14 @@ namespace TufMonitor.Views
         {
             MediaAction action;
             if (!TryTag(sender, out action)) return;
-            await RunAsync(() => { _service.SendMedia(action); return "Touche multimédia transmise à Windows."; });
+            await RunAsync(() => { _service.SendMedia(action); return L.T("Touche multimédia transmise à Windows."); });
         }
 
         private async void Launch_Click(object sender, RoutedEventArgs e)
         {
             LocalApp app;
             if (!TryTag(sender, out app)) return;
-            await RunAsync(() => { _service.Launch(app); return "Demande de lancement envoyée."; });
+            await RunAsync(() => { _service.Launch(app); return L.T("Demande de lancement envoyée."); });
         }
 
         private async void Power_Click(object sender, RoutedEventArgs e)
@@ -148,21 +148,21 @@ namespace TufMonitor.Views
             bool confirmed = !ControlPolicy.PowerRequiresConfirmation(action);
             if (!confirmed)
             {
-                string label = action == PowerAction.Sleep ? "mettre en veille" : action == PowerAction.Restart ? "redémarrer" : "arrêter";
+                string label = action == PowerAction.Sleep ? L.T("mettre en veille") : action == PowerAction.Restart ? L.T("redémarrer") : L.T("arrêter");
                 confirmed = MessageBox.Show(Window.GetWindow(this),
-                    "Voulez-vous vraiment " + label + " ce PC ? Enregistrez d'abord les documents ouverts.",
-                    "Confirmer l'action d'alimentation", MessageBoxButton.YesNo, MessageBoxImage.Warning,
+                    L.T("Voulez-vous vraiment ") + label + L.T(" ce PC ? Enregistrez d'abord les documents ouverts."),
+                    L.T("Confirmer l'action d'alimentation"), MessageBoxButton.YesNo, MessageBoxImage.Warning,
                     MessageBoxResult.No) == MessageBoxResult.Yes;
                 if (!confirmed)
                 {
-                    ControlStatus.Text = "Action annulée.";
+                    ControlStatus.Text = L.T("Action annulée.");
                     return;
                 }
             }
             await RunAsync(() =>
             {
                 bool requested = ControlPolicy.TryRequestPower(_service, action, confirmed);
-                return requested ? "Demande d'alimentation envoyée à Windows." : "Action annulée.";
+                return requested ? L.T("Demande d'alimentation envoyée à Windows.") : L.T("Action annulée.");
             });
         }
     }

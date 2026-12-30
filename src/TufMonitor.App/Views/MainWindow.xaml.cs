@@ -139,16 +139,16 @@ namespace TufMonitor.Views
             var row = ProcessGrid.SelectedItem as ProcessRow;
             if (row == null) return;
             _selectedProcess = row;
-            ProcessActionText.Text = "Sélection : " + row.Name + " (PID " + row.PidText + ")";
+            ProcessActionText.Text = L.T("Sélection : ") + row.Name + " (PID " + row.PidText + ")";
         }
 
         private async void CloseProcess_Click(object sender, RoutedEventArgs e)
         {
             ProcessRow row = _selectedProcess;
-            if (row == null) { ProcessActionText.Text = "Sélectionnez d'abord un processus."; return; }
+            if (row == null) { ProcessActionText.Text = L.T("Sélectionnez d'abord un processus."); return; }
             bool force = (string)((FrameworkElement)sender).Tag == "kill";
-            string question = force ? "Forcer l'arrêt de " + row.Name + " ?\n\nLe travail non enregistré dans cette application sera perdu." : "Demander à " + row.Name + " de se fermer ?";
-            if (MessageBox.Show(this, question, "Processus", MessageBoxButton.YesNo, force ? MessageBoxImage.Warning : MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            string question = force ? L.T("Forcer l'arrêt de ") + row.Name + L.T(" ?\n\nLe travail non enregistré dans cette application sera perdu.") : L.T("Demander à ") + row.Name + L.T(" de se fermer ?");
+            if (MessageBox.Show(this, question, L.T("Processus"), MessageBoxButton.YesNo, force ? MessageBoxImage.Warning : MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
             try { ProcessActionText.Text = await System.Threading.Tasks.Task.Run(() => Diagnostics.ProcessControl.Close(row.Pid, row.Name, force)); }
             catch (Exception ex) { ProcessActionText.Text = ex.Message; }
         }
@@ -158,7 +158,7 @@ namespace TufMonitor.Views
             if (!_viewModel.HasHistory) return;
             var dialog = new SaveFileDialog
             {
-                Title = "Exporter l’historique TUF Monitor",
+                Title = L.T("Exporter l’historique TUF Monitor"),
                 Filter = "Fichier CSV (*.csv)|*.csv",
                 DefaultExt = ".csv",
                 AddExtension = true,

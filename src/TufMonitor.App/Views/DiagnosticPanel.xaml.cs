@@ -54,14 +54,14 @@ namespace TufMonitor.Views
             if (tab == "Network" && IsVisible) { await RefreshNetwork(); _networkTimer.Start(); }
             if (tab == "Drivers" && DriverGrid.ItemsSource == null)
             {
-                DriverStatus.Text = "Lecture des pilotes, quelques secondes…";
+                DriverStatus.Text = L.T("Lecture des pilotes, quelques secondes…");
                 try
                 {
                     List<DriverEntry> drivers = await Task.Run(() => DriverInventory.Read());
                     DriverGrid.ItemsSource = drivers;
-                    DriverStatus.Text = drivers.Count + " pilotes installés, hors pilotes génériques Microsoft.";
+                    DriverStatus.Text = drivers.Count + L.T(" pilotes installés, hors pilotes génériques Microsoft.");
                 }
-                catch (Exception ex) { DriverStatus.Text = "Inventaire indisponible : " + ex.Message; }
+                catch (Exception ex) { DriverStatus.Text = L.T("Inventaire indisponible : ") + ex.Message; }
             }
         }
 
@@ -70,7 +70,7 @@ namespace TufMonitor.Views
             if (_busy) return;
             _busy = true;
             RefreshButton.IsEnabled = ReportButton.IsEnabled = false;
-            SummaryStatus.Text = "Analyse en cours…";
+            SummaryStatus.Text = L.T("Analyse en cours…");
             try
             {
                 _data = await Task.Run(() =>
@@ -89,7 +89,7 @@ namespace TufMonitor.Views
                 });
                 _findings = DiagnosticAnalyzer.Analyze(_data);
                 Render();
-                SummaryStatus.Text = "Analyse du " + Formatting.DateTimeFr(DateTime.Now) + ", sur les " + _data.Recent.Length + " dernières mesures.";
+                SummaryStatus.Text = L.T("Analyse du ") + Formatting.DateTimeFr(DateTime.Now) + L.T(", sur les ") + _data.Recent.Length + L.T(" dernières mesures.");
             }
             catch (Exception ex) { SummaryStatus.Text = "Analyse interrompue : " + ex.Message; AppLog.Error("Diagnostic", ex); }
             finally { _busy = false; RefreshButton.IsEnabled = true; ReportButton.IsEnabled = _data != null; }
@@ -112,50 +112,50 @@ namespace TufMonitor.Views
                 Line(FindingList, f.Title, f.Detail, f.Level == Severity.Critical ? "AccentDangerBrush" : f.Level == Severity.Warning ? "AccentAmberBrush" : f.Level == Severity.Good ? "AccentGreenBrush" : "TextPrimaryBrush");
 
             DriveList.Children.Clear();
-            if (_data.Drives.Count == 0) Line(DriveList, "Disques", "Aucun disque interrogeable");
+            if (_data.Drives.Count == 0) Line(DriveList, "Disques", L.T("Aucun disque interrogeable"));
             foreach (DriveHealth d in _data.Drives)
             {
-                Line(DriveList, string.IsNullOrEmpty(d.Model) ? "Disque " + d.Index : d.Model, d.Bus + " · Windows : " + (d.WindowsStatus ?? "non communiqué"), "AccentCyanBrush");
-                if (!d.NvmeLogAvailable) { Line(DriveList, "SMART", "Non exposé sans droits administrateur"); continue; }
-                Line(DriveList, "Vie estimée", Formatting.Percent(d.RemainingLife) + " · réserve " + Formatting.Percent(d.AvailableSpare));
-                Line(DriveList, "Température", Formatting.Temperature(d.TemperatureC));
-                Line(DriveList, "Données écrites", Formatting.Number(d.WrittenTb, 1) + " To");
-                Line(DriveList, "Utilisation", d.PowerOnHours + " h · " + d.PowerCycles + " démarrages · " + d.UnsafeShutdowns + " arrêts brutaux");
-                Line(DriveList, "Erreurs", d.MediaErrors.ToString());
+                Line(DriveList, string.IsNullOrEmpty(d.Model) ? L.T("Disque ") + d.Index : d.Model, d.Bus + " · Windows : " + (d.WindowsStatus ?? L.T("non communiqué")), "AccentCyanBrush");
+                if (!d.NvmeLogAvailable) { Line(DriveList, "SMART", L.T("Non exposé sans droits administrateur")); continue; }
+                Line(DriveList, L.T("Vie estimée"), Formatting.Percent(d.RemainingLife) + L.T(" · réserve ") + Formatting.Percent(d.AvailableSpare));
+                Line(DriveList, L.T("Température"), Formatting.Temperature(d.TemperatureC));
+                Line(DriveList, L.T("Données écrites"), Formatting.Number(d.WrittenTb, 1) + " To");
+                Line(DriveList, L.T("Utilisation"), d.PowerOnHours + " h · " + d.PowerCycles + L.T(" démarrages · ") + d.UnsafeShutdowns + L.T(" arrêts brutaux"));
+                Line(DriveList, L.T("Erreurs"), d.MediaErrors.ToString());
             }
 
             ThrottleList.Children.Clear();
             SystemSnapshot last = _data.Recent.LastOrDefault() ?? new SystemSnapshot();
             string cpu = Throttling.Cpu(_data.Recent, _data.BaseMhz);
-            Line(ThrottleList, "Processeur", cpu == null ? "Capteurs insuffisants pour conclure" : cpu.Length == 0 ? "Aucune limitation observée" : cpu);
-            Line(ThrottleList, "Fréquence", Formatting.Frequency(last.Cpu.FrequencyMhz) + " · base " + Formatting.Frequency(_data.BaseMhz));
+            Line(ThrottleList, L.T("Processeur"), cpu == null ? L.T("Capteurs insuffisants pour conclure") : cpu.Length == 0 ? L.T("Aucune limitation observée") : cpu);
+            Line(ThrottleList, L.T("Fréquence"), Formatting.Frequency(last.Cpu.FrequencyMhz) + " · base " + Formatting.Frequency(_data.BaseMhz));
             List<string> gpu = Throttling.Gpu(last.Gpu.ThrottleReasons);
-            Line(ThrottleList, "Carte graphique", gpu == null ? "Non communiqué par le pilote" : gpu.Count == 0 ? "Aucune limitation actuelle" : "Limitée par : " + string.Join(", ", gpu));
+            Line(ThrottleList, L.T("Carte graphique"), gpu == null ? L.T("Non communiqué par le pilote") : gpu.Count == 0 ? L.T("Aucune limitation actuelle") : L.T("Limitée par : ") + string.Join(", ", gpu));
 
             EnergyList.Children.Clear();
             BatteryState b = _data.Battery;
-            Line(EnergyList, "Charge", Formatting.Percent(b.Percent) + (b.OnAc == true ? " · sur secteur" : b.OnAc == false ? " · sur batterie" : ""));
-            Line(EnergyList, "Santé estimée", Formatting.Percent(b.HealthPercent, 1));
-            Line(EnergyList, "Capacité", b.FullMwh.HasValue && b.DesignMwh.HasValue ? Formatting.Number(b.FullMwh / 1000.0, 1) + " Wh sur " + Formatting.Number(b.DesignMwh / 1000.0, 1) + " d'origine" : "—");
-            Line(EnergyList, "Cycles", b.CycleCount.HasValue ? b.CycleCount.ToString() : "—");
-            Line(EnergyList, "Consommation du PC", b.OnAc == false && b.RateMw < 0 ? Formatting.Number(-b.RateMw / 1000.0, 1) + " W" : "Mesurable uniquement sur batterie");
-            Line(EnergyList, "Autonomie estimée", b.RemainingSeconds.HasValue ? Formatting.Uptime(TimeSpan.FromSeconds(b.RemainingSeconds.Value)) : "—");
+            Line(EnergyList, L.T("Charge"), Formatting.Percent(b.Percent) + (b.OnAc == true ? L.T(" · sur secteur") : b.OnAc == false ? L.T(" · sur batterie") : ""));
+            Line(EnergyList, L.T("Santé estimée"), Formatting.Percent(b.HealthPercent, 1));
+            Line(EnergyList, L.T("Capacité"), b.FullMwh.HasValue && b.DesignMwh.HasValue ? Formatting.Number(b.FullMwh / 1000.0, 1) + L.T(" Wh sur ") + Formatting.Number(b.DesignMwh / 1000.0, 1) + " d'origine" : "—");
+            Line(EnergyList, L.T("Cycles"), b.CycleCount.HasValue ? b.CycleCount.ToString() : "—");
+            Line(EnergyList, L.T("Consommation du PC"), b.OnAc == false && b.RateMw < 0 ? Formatting.Number(-b.RateMw / 1000.0, 1) + " W" : L.T("Mesurable uniquement sur batterie"));
+            Line(EnergyList, L.T("Autonomie estimée"), b.RemainingSeconds.HasValue ? Formatting.Uptime(TimeSpan.FromSeconds(b.RemainingSeconds.Value)) : "—");
             Line(EnergyList, "Puissance GPU", last.Gpu.PowerWatts.HasValue ? Formatting.Number(last.Gpu.PowerWatts, 1) + " W" : "—");
             List<BatteryPoint> history = _data.BatteryHistory;
-            Line(EnergyList, "Évolution", history.Count < 2 ? history.Count == 0 ? "Aucun relevé possible" : "Premier relevé enregistré ; un relevé par jour d'utilisation"
-                : Formatting.Number(history.Last().FullWh - history.First().FullWh, 1) + " Wh depuis le " + history.First().Date.ToString("dd/MM/yyyy") + " (" + history.Count + " relevés)");
+            Line(EnergyList, L.T("Évolution"), history.Count < 2 ? history.Count == 0 ? L.T("Aucun relevé possible") : L.T("Premier relevé enregistré ; un relevé par jour d'utilisation")
+                : Formatting.Number(history.Last().FullWh - history.First().FullWh, 1) + L.T(" Wh depuis le ") + history.First().Date.ToString("dd/MM/yyyy") + " (" + history.Count + L.T(" relevés)"));
 
             StartupList.Children.Clear();
-            if (_data.Startup.Count == 0) StartupList.Children.Add(new TextBlock { Text = "Aucun programme au démarrage.", Style = Look("PanelText") });
+            if (_data.Startup.Count == 0) StartupList.Children.Add(new TextBlock { Text = L.T("Aucun programme au démarrage."), Style = Look("PanelText") });
             foreach (StartupEntry entry in _data.Startup)
             {
                 StartupEntry x = entry;
                 var row = new DockPanel { Margin = new Thickness(0, 3, 0, 6) };
-                var toggle = new CheckBox { IsChecked = x.Enabled, IsEnabled = x.CanChange, Style = Look("Switch"), VerticalAlignment = VerticalAlignment.Center, ToolTip = x.CanChange ? null : "Droits administrateur requis : utilisez le Gestionnaire des tâches." };
+                var toggle = new CheckBox { IsChecked = x.Enabled, IsEnabled = x.CanChange, Style = Look("Switch"), VerticalAlignment = VerticalAlignment.Center, ToolTip = x.CanChange ? null : L.T("Droits administrateur requis : utilisez le Gestionnaire des tâches.") };
                 System.Windows.Automation.AutomationProperties.SetName(toggle, x.Name);
                 toggle.Click += (o, e) =>
                 {
-                    try { StartupManager.SetEnabled(x, toggle.IsChecked == true); StartupStatus.Text = x.Name + (x.Enabled ? " réactivé." : " désactivé au démarrage. Vous pouvez le réactiver ici."); }
+                    try { StartupManager.SetEnabled(x, toggle.IsChecked == true); StartupStatus.Text = x.Name + (x.Enabled ? L.T(" réactivé.") : L.T(" désactivé au démarrage. Vous pouvez le réactiver ici.")); }
                     catch (Exception ex) { toggle.IsChecked = x.Enabled; StartupStatus.Text = ex.Message; }
                 };
                 var text = new StackPanel();
@@ -173,12 +173,12 @@ namespace TufMonitor.Views
             {
                 var r = await Task.Run(() => Tuple.Create(_network.Read(), NetworkProbe.Connections()));
                 InterfaceList.Children.Clear();
-                if (r.Item1.Count == 0) Line(InterfaceList, "Réseau", "Aucune interface active");
+                if (r.Item1.Count == 0) Line(InterfaceList, L.T("Réseau"), L.T("Aucune interface active"));
                 foreach (InterfaceInfo i in r.Item1)
                 {
-                    Line(InterfaceList, i.Kind + " · " + i.Name, (i.Address ?? "sans adresse IPv4") + (i.Gateway == null ? "" : " · passerelle " + i.Gateway) + (i.SpeedMbps.HasValue ? " · lien " + i.SpeedMbps + " Mbit/s" : ""), "AccentCyanBrush");
-                    Line(InterfaceList, "Téléchargement", Formatting.DiskRate(i.DownBytesPerSecond));
-                    Line(InterfaceList, "Envoi", Formatting.DiskRate(i.UpBytesPerSecond));
+                    Line(InterfaceList, i.Kind + " · " + i.Name, (i.Address ?? L.T("sans adresse IPv4")) + (i.Gateway == null ? "" : " · passerelle " + i.Gateway) + (i.SpeedMbps.HasValue ? " · lien " + i.SpeedMbps + " Mbit/s" : ""), "AccentCyanBrush");
+                    Line(InterfaceList, L.T("Téléchargement"), Formatting.DiskRate(i.DownBytesPerSecond));
+                    Line(InterfaceList, L.T("Envoi"), Formatting.DiskRate(i.UpBytesPerSecond));
                 }
                 ConnectionGrid.ItemsSource = r.Item2;
             }
@@ -190,7 +190,7 @@ namespace TufMonitor.Views
             if (_pinging) return;
             _pinging = true;
             PingButton.IsEnabled = false;
-            PingText.Text = "Mesure en cours…";
+            PingText.Text = L.T("Mesure en cours…");
             try
             {
                 var lines = await Task.Run(() =>
@@ -199,26 +199,26 @@ namespace TufMonitor.Views
                     var results = new List<PingResult>();
                     if (main != null) results.Add(NetworkProbe.Ping(main.Gateway));
                     results.Add(NetworkProbe.Ping("1.1.1.1"));
-                    return results.Select((r, i) => (main != null && i == 0 ? "Box (" + r.Target + ")" : "Internet (" + r.Target + ")") + " : " + (r.Received == 0 ? "aucune réponse"
-                        : Formatting.Number(r.AverageMs, 0) + " ms en moyenne, " + Formatting.Number(r.MaximumMs, 0) + " ms au plus, variation " + Formatting.Number(r.JitterMs, 1) + " ms, pertes " + Formatting.Percent(r.LossPercent)));
+                    return results.Select((r, i) => (main != null && i == 0 ? "Box (" + r.Target + ")" : L.T("Internet (") + r.Target + ")") + " : " + (r.Received == 0 ? L.T("aucune réponse")
+                        : Formatting.Number(r.AverageMs, 0) + L.T(" ms en moyenne, ") + Formatting.Number(r.MaximumMs, 0) + L.T(" ms au plus, variation ") + Formatting.Number(r.JitterMs, 1) + " ms, pertes " + Formatting.Percent(r.LossPercent)));
                 });
                 PingText.Text = string.Join(Environment.NewLine, lines);
             }
-            catch (Exception ex) { PingText.Text = "Test impossible : " + ex.Message; }
+            catch (Exception ex) { PingText.Text = L.T("Test impossible : ") + ex.Message; }
             finally { _pinging = false; PingButton.IsEnabled = true; }
         }
 
         private async void Report_Click(object sender, RoutedEventArgs e)
         {
-            var dialog = new SaveFileDialog { Title = "Enregistrer le rapport", Filter = "Page web (*.html)|*.html", FileName = "diagnostic-tuf-monitor-" + DateTime.Now.ToString("yyyyMMdd-HHmm") + ".html" };
+            var dialog = new SaveFileDialog { Title = L.T("Enregistrer le rapport"), Filter = "Page web (*.html)|*.html", FileName = "diagnostic-tuf-monitor-" + DateTime.Now.ToString("yyyyMMdd-HHmm") + ".html" };
             if (dialog.ShowDialog(Window.GetWindow(this)) != true) return;
             try
             {
                 HardwareInfo hw = await Task.Run(() => new HardwareInfoProvider().LoadBase());
                 File.WriteAllText(dialog.FileName, DiagnosticReport.Html(_data, _findings, hw, DateTime.Now), new UTF8Encoding(true));
-                SummaryStatus.Text = "Rapport enregistré : " + dialog.FileName;
+                SummaryStatus.Text = L.T("Rapport enregistré : ") + dialog.FileName;
             }
-            catch (Exception ex) { SummaryStatus.Text = "Rapport non enregistré : " + ex.Message; }
+            catch (Exception ex) { SummaryStatus.Text = L.T("Rapport non enregistré : ") + ex.Message; }
         }
     }
 }

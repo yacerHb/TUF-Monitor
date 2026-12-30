@@ -117,8 +117,8 @@ namespace TufMonitor.Automation
         public Task<string> RunScene(string id)
         {
             Scene scene = FindScene(id);
-            if (scene == null) throw new ArgumentException("Profil d'usage inconnu.");
-            return Execute("Profil " + scene.Name, new[] { new RuleAction(Actions.Scene, id) });
+            if (scene == null) throw new ArgumentException(L.T("Profil d'usage inconnu."));
+            return Execute(L.T("Profil ") + scene.Name, new[] { new RuleAction(Actions.Scene, id) });
         }
 
         // ---- IActionTarget : mêmes contrôles que l'interface ----
@@ -126,12 +126,12 @@ namespace TufMonitor.Automation
         public string SetProfile(int value)
         {
             AsusChangeResult r = _services.Asus.SetProfile(value, BatteryReader.ReadQuick().OnAc == true);
-            return Describe(r, "Profil", value == 1 ? "Turbo exige le secteur" : null);
+            return Describe(r, L.T("Profil"), value == 1 ? L.T("Turbo exige le secteur") : null);
         }
-        public string SetKeyboard(int level) { return Describe(_services.Asus.SetKeyboard(level), "Clavier", null); }
+        public string SetKeyboard(int level) { return Describe(_services.Asus.SetKeyboard(level), L.T("Clavier"), null); }
         private static string Describe(AsusChangeResult r, string subject, string refused)
         {
-            return r == AsusChangeResult.Confirmed ? null : subject + (r == AsusChangeResult.Unsupported ? " non exposé par le firmware" : r == AsusChangeResult.Refused ? " refusé" + (refused == null ? "" : " : " + refused) : " non confirmé");
+            return r == AsusChangeResult.Confirmed ? null : subject + (r == AsusChangeResult.Unsupported ? L.T(" non exposé par le firmware") : r == AsusChangeResult.Refused ? L.T(" refusé") + (refused == null ? "" : " : " + refused) : L.T(" non confirmé"));
         }
         public int? ReadBrightness() { return _services.Windows.ReadBrightness().Percent; }
         public void SetBrightness(int percent) { _services.Windows.SetBrightness(percent); }

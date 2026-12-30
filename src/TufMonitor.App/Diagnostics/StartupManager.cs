@@ -1,4 +1,5 @@
 using System;
+using TufMonitor.Services;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -41,11 +42,11 @@ namespace TufMonitor.Diagnostics
         public static List<StartupEntry> Read()
         {
             var list = new List<StartupEntry>();
-            FromRegistry(list, Registry.CurrentUser, Run, "Run", "Utilisateur", true);
-            FromRegistry(list, Registry.LocalMachine, Run, "Run", "Ordinateur", false);
-            FromRegistry(list, Registry.LocalMachine, Run32, "Run32", "Ordinateur (32 bits)", false);
-            FromFolder(list, Registry.CurrentUser, Environment.SpecialFolder.Startup, "Dossier Démarrage", true);
-            FromFolder(list, Registry.LocalMachine, Environment.SpecialFolder.CommonStartup, "Dossier commun", false);
+            FromRegistry(list, Registry.CurrentUser, Run, "Run", L.T("Utilisateur"), true);
+            FromRegistry(list, Registry.LocalMachine, Run, "Run", L.T("Ordinateur"), false);
+            FromRegistry(list, Registry.LocalMachine, Run32, "Run32", L.T("Ordinateur (32 bits)"), false);
+            FromFolder(list, Registry.CurrentUser, Environment.SpecialFolder.Startup, L.T("Dossier Démarrage"), true);
+            FromFolder(list, Registry.LocalMachine, Environment.SpecialFolder.CommonStartup, L.T("Dossier commun"), false);
             return list.OrderBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
         }
 
@@ -91,7 +92,7 @@ namespace TufMonitor.Diagnostics
 
         public static void SetEnabled(StartupEntry entry, bool enabled)
         {
-            if (!entry.CanChange) throw new InvalidOperationException("Cette entrée concerne tout l'ordinateur : utilisez le Gestionnaire des tâches.");
+            if (!entry.CanChange) throw new InvalidOperationException(L.T("Cette entrée concerne tout l'ordinateur : utilisez le Gestionnaire des tâches."));
             using (RegistryKey key = Registry.CurrentUser.CreateSubKey(Approved + entry.ApprovedKey))
                 key.SetValue(entry.Name, ApprovedValue(enabled, DateTime.UtcNow), RegistryValueKind.Binary);
             entry.Enabled = enabled;

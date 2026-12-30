@@ -38,7 +38,7 @@
                     <Border Style="{StaticResource PanelCard}">
                         <StackPanel>
                             <TextBlock Text="Fenêtre et démarrage" Style="{StaticResource PanelTitle}"/>
-                            <CheckBox x:Name="AutoStartSwitch" Content="Lancer avec Windows, réduit dans la zone de notification" Style="{StaticResource Switch}" Click="AutoStart_Click"/>
+                            <CheckBox x:Name="AutoStartSwitch" Content="Lancer avec Windows, en icône" Style="{StaticResource Switch}" Click="AutoStart_Click"/>
                             <CheckBox x:Name="TraySwitch" Content="Icône dans la zone de notification" Style="{StaticResource Switch}" Click="Behaviour_Changed"/>
                             <CheckBox x:Name="CloseSwitch" Content="Fermer la fenêtre garde TUF Monitor actif" Style="{StaticResource Switch}" Click="Behaviour_Changed"/>
                             <CheckBox x:Name="TopmostSwitch" Content="Mode compact toujours visible" Style="{StaticResource Switch}" Click="Behaviour_Changed"/>

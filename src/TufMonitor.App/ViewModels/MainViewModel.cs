@@ -152,8 +152,8 @@ namespace TufMonitor.ViewModels
                     case Page.Asus: return L.T("Contrôle ASUS");
                     case Page.Gaming: return "Gaming";
                     case Page.Remote: return "iPhone";
-                    case Page.Automation: return "Automatisation";
-                    case Page.Diagnostics: return "Diagnostic";
+                    case Page.Automation: return L.T("Automatisation");
+                    case Page.Diagnostics: return L.T("Diagnostic");
                     case Page.Settings: return L.T("Paramètres");
                     default: return L.T("Tableau de bord");
                 }
@@ -548,7 +548,7 @@ namespace TufMonitor.ViewModels
         {
             get
             {
-                string source = _gpuSeriesSource ?? L.T("en attente de mesure");
+                string source = L.T(_gpuSeriesSource) ?? L.T("en attente de mesure");
                 return L.T("Utilisation GPU · ") + source + L.T(" · 120 derniers échantillons");
             }
         }

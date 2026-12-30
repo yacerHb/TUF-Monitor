@@ -13,7 +13,7 @@ Ce fichier est tenu à jour à chaque version pour qu'une autre personne ou un a
 | 1.4 iPhone | `v1.4-remote` | 1.3 | terminé | oui, navigateur mobile émulé | à faire (iPhone réel) |
 | 1.5 Automatisation | `v1.5-automation` | 1.4 | terminé | oui | à faire |
 | 1.6 Diagnostic | `v1.6-diagnostics` | 1.5 | terminé | oui | à faire |
-| 1.7 Personnalisation | `v1.7-personalization` | 1.6 | à faire | | |
+| 1.7 Personnalisation | `v1.7-personalization` | 1.6 | terminé | oui, trois thèmes et anglais compris | à faire |
 | 2.0 Distribution | `v2.0-release` | 1.7 | à faire | | |
 
 Les branches sont empilées : chaque Pull Request vise la branche précédente. Fusionner dans l'ordre, après accord de Yacer.

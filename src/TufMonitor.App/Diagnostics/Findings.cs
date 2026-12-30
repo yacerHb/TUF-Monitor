@@ -149,12 +149,12 @@ namespace TufMonitor.Diagnostics
                 Metric(head, L.T("Température CPU"), d.Recent.Select(x => x.CpuTemperatureC), " °C");
                 Metric(head, L.T("Carte graphique"), d.Recent.Select(x => x.Gpu.UsagePercent), " %");
                 Metric(head, L.T("Température GPU"), d.Recent.Select(x => x.Gpu.TemperatureC), " °C");
-                Metric(head, "Puissance GPU", d.Recent.Select(x => x.Gpu.PowerWatts), " W");
+                Metric(head, L.T("Puissance GPU"), d.Recent.Select(x => x.Gpu.PowerWatts), " W");
                 Metric(head, L.T("Mémoire"), d.Recent.Select(x => x.Memory.IsAvailable ? (double?)x.Memory.UsagePercent : null), " %");
                 s.Append("</table>");
             }
             Row drives = Table(s, L.T("Stockage"), L.T("Disque"), L.T("État Windows"), L.T("Température"), L.T("Vie estimée"), L.T("Écrit"), "Heures");
-            foreach (DriveHealth x in d.Drives) drives(x.Model + " (" + x.Bus + ")", x.WindowsStatus, Formatting.Temperature(x.TemperatureC), Formatting.Percent(x.RemainingLife), x.WrittenTb.HasValue ? Formatting.Number(x.WrittenTb, 1) + " To" : "—", x.PowerOnHours.HasValue ? x.PowerOnHours.ToString() : "—");
+            foreach (DriveHealth x in d.Drives) drives(x.Model + " (" + x.Bus + ")", L.T(x.WindowsStatus), Formatting.Temperature(x.TemperatureC), Formatting.Percent(x.RemainingLife), x.WrittenTb.HasValue ? Formatting.Number(x.WrittenTb, 1) + " To" : "—", x.PowerOnHours.HasValue ? x.PowerOnHours.ToString() : "—");
             s.Append("</table>");
             if (d.Battery != null)
             {

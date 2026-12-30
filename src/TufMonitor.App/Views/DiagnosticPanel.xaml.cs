@@ -115,7 +115,7 @@ namespace TufMonitor.Views
             if (_data.Drives.Count == 0) Line(DriveList, "Disques", L.T("Aucun disque interrogeable"));
             foreach (DriveHealth d in _data.Drives)
             {
-                Line(DriveList, string.IsNullOrEmpty(d.Model) ? L.T("Disque ") + d.Index : d.Model, d.Bus + " · Windows : " + (d.WindowsStatus ?? L.T("non communiqué")), "AccentCyanBrush");
+                Line(DriveList, string.IsNullOrEmpty(d.Model) ? L.T("Disque ") + d.Index : d.Model, d.Bus + " · Windows : " + (L.T(d.WindowsStatus) ?? L.T("non communiqué")), "AccentCyanBrush");
                 if (!d.NvmeLogAvailable) { Line(DriveList, "SMART", L.T("Non exposé sans droits administrateur")); continue; }
                 Line(DriveList, L.T("Vie estimée"), Formatting.Percent(d.RemainingLife) + L.T(" · réserve ") + Formatting.Percent(d.AvailableSpare));
                 Line(DriveList, L.T("Température"), Formatting.Temperature(d.TemperatureC));
@@ -140,7 +140,7 @@ namespace TufMonitor.Views
             Line(EnergyList, L.T("Cycles"), b.CycleCount.HasValue ? b.CycleCount.ToString() : "—");
             Line(EnergyList, L.T("Consommation du PC"), b.OnAc == false && b.RateMw < 0 ? Formatting.Number(-b.RateMw / 1000.0, 1) + " W" : L.T("Mesurable uniquement sur batterie"));
             Line(EnergyList, L.T("Autonomie estimée"), b.RemainingSeconds.HasValue ? Formatting.Uptime(TimeSpan.FromSeconds(b.RemainingSeconds.Value)) : "—");
-            Line(EnergyList, "Puissance GPU", last.Gpu.PowerWatts.HasValue ? Formatting.Number(last.Gpu.PowerWatts, 1) + " W" : "—");
+            Line(EnergyList, L.T("Puissance GPU"), last.Gpu.PowerWatts.HasValue ? Formatting.Number(last.Gpu.PowerWatts, 1) + " W" : "—");
             List<BatteryPoint> history = _data.BatteryHistory;
             Line(EnergyList, L.T("Évolution"), history.Count < 2 ? history.Count == 0 ? L.T("Aucun relevé possible") : L.T("Premier relevé enregistré ; un relevé par jour d'utilisation")
                 : Formatting.Number(history.Last().FullWh - history.First().FullWh, 1) + L.T(" Wh depuis le ") + history.First().Date.ToString("dd/MM/yyyy") + " (" + history.Count + L.T(" relevés)"));

@@ -640,7 +640,7 @@ pilotes installés, hors pilotes génériques Microsoft.	drivers installed, excl
 Inventaire indisponible :	Inventory unavailable:
 Analyse en cours…	Analysing…
 Analyse du	Analysed on
-, sur les	, over the last
+, sur les	, over the
 Aucun disque interrogeable	No disk could be queried
 non communiqué	not reported
 Non exposé sans droits administrateur	Not exposed without administrator rights
@@ -809,3 +809,10 @@ Inactivité prolongée	Extended idle
 Reprise d'activité	Activity resumed
 Température élevée	High temperature
 Heure de coucher	Bedtime
+Puissance GPU	GPU power
+Sain	Healthy
+Avertissement	Warning
+Défaillant	Failing
+Inconnu	Unknown
+PDH (tous GPU)	PDH (all GPUs)
+Diagnostic TUF Monitor	TUF Monitor diagnostics

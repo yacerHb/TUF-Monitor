@@ -34,12 +34,17 @@ namespace TufMonitor.Tests
                 }
 
                 Assert.NotNull(window.FindName("PcControlsPage"));
+                Assert.NotNull(window.FindName("AsusControlsPage"));
                 var vm = (MainViewModel)window.DataContext;
                 Assert.True(vm.IsDashboardVisible);
                 vm.Navigate("controls");
                 Assert.True(vm.IsControlsVisible);
                 Assert.False(vm.IsDashboardVisible);
+                vm.Navigate("asus");
+                Assert.True(vm.IsAsusVisible);
+                Assert.False(vm.IsControlsVisible);
                 vm.Navigate("dashboard");
+                Assert.False(vm.IsAsusVisible);
                 Assert.True(vm.IsDashboardVisible);
                 Assert.False(vm.IsControlsVisible);
             }

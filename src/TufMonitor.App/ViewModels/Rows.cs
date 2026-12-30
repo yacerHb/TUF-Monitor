@@ -42,6 +42,7 @@ namespace TufMonitor.ViewModels
             CpuTempText = Formatting.Temperature(s.CpuTemperatureC);
             RamText = s.Memory != null && s.Memory.IsAvailable ? Formatting.MemoryCompact(s.Memory.UsedBytes) : Formatting.Missing;
             GpuText = s.Gpu != null && s.Gpu.IsAvailable ? Formatting.Percent(s.Gpu.UsagePercent, 0) : Formatting.Missing;
+            if (s.Gpu != null && s.Gpu.UsagePercent.HasValue && s.Gpu.UsageSource == "PDH (tous GPU)") GpuText += " *";
             VramText = s.Gpu != null && s.Gpu.IsAvailable && s.Gpu.MemoryUsedBytes.HasValue && s.Gpu.MemoryTotalBytes.HasValue
                 ? Formatting.MemoryCompact(s.Gpu.MemoryUsedBytes.Value) + " / " + Formatting.MemoryCompact(s.Gpu.MemoryTotalBytes.Value)
                 : Formatting.Missing;

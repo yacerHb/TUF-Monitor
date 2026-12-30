@@ -2,7 +2,7 @@ name: Windows build
 
 on:
   push:
-    branches: [main, v1.1-windows-controls]
+    branches: [main, 'v[0-9]*']
   pull_request:
     branches: [main]
   workflow_dispatch:

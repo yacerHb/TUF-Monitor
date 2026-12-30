@@ -47,6 +47,7 @@ namespace TufMonitor.Models
         public string Name { get; set; }
         public string Source { get; set; }
         public string DriverVersion { get; set; }
+        public string UsageSource { get; set; }
         public double? UsagePercent { get; set; }
         public ulong? MemoryUsedBytes { get; set; }
         public ulong? MemoryTotalBytes { get; set; }

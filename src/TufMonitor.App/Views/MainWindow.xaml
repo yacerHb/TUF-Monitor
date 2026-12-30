@@ -106,6 +106,12 @@
                             <TextBlock Text="Contrôle du PC" Margin="10,0,0,0" VerticalAlignment="Center"/>
                         </StackPanel>
                     </RadioButton>
+                    <RadioButton x:Name="NavAsus" Style="{StaticResource NavRadioStyle}" GroupName="Nav" Tag="asus" Click="NavButton_Click" AutomationProperties.Name="Contrôle ASUS">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource IconHardware}" Width="16" Height="16" Stretch="Uniform" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type RadioButton}}}" VerticalAlignment="Center"/>
+                            <TextBlock Text="Contrôle ASUS" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </RadioButton>
                     <RadioButton x:Name="NavProcesses" Style="{StaticResource NavRadioStyle}" GroupName="Nav" Tag="processes" Click="NavButton_Click" AutomationProperties.Name="Processus">
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource IconProcesses}" Width="16" Height="16" Stretch="Uniform" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type RadioButton}}}" VerticalAlignment="Center"/>
@@ -149,7 +155,7 @@
                             <Ellipse Width="6" Height="6" Fill="{StaticResource AccentGreenBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
                             <TextBlock Text="Surveillance locale" FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}"/>
                         </StackPanel>
-                        <TextBlock Grid.Column="1" Text="v1.1.0" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}"/>
+                        <TextBlock Grid.Column="1" Text="v1.2.0" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}"/>
                     </Grid>
                 </Border>
             </Grid>
@@ -427,6 +433,7 @@
 
                 <!-- ================= PAGE : CONTRÔLE ================= -->
                 <views:PcControlPanel x:Name="PcControlsPage" Visibility="{Binding IsControlsVisible, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
+                <views:AsusControlPanel x:Name="AsusControlsPage" Visibility="{Binding IsAsusVisible, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
 
                 <!-- ================= PAGE : MATÉRIEL ================= -->
                 <Grid Visibility="{Binding IsHardwareVisible, Converter={StaticResource BoolToVis}}">
@@ -489,7 +496,7 @@
                                 <DataGridTextColumn Header="CPU" Binding="{Binding CpuText}" Width="0.7*" ElementStyle="{StaticResource RightCellTextStyle}" HeaderStyle="{StaticResource DarkColumnHeaderRightStyle}"/>
                                 <DataGridTextColumn Header="TEMP. CPU" Binding="{Binding CpuTempText}" Width="0.85*" ElementStyle="{StaticResource RightCellTextStyle}" HeaderStyle="{StaticResource DarkColumnHeaderRightStyle}"/>
                                 <DataGridTextColumn Header="RAM" Binding="{Binding RamText}" Width="0.8*" ElementStyle="{StaticResource RightCellTextStyle}" HeaderStyle="{StaticResource DarkColumnHeaderRightStyle}"/>
-                                <DataGridTextColumn Header="GPU" Binding="{Binding GpuText}" Width="0.7*" ElementStyle="{StaticResource RightCellTextStyle}" HeaderStyle="{StaticResource DarkColumnHeaderRightStyle}"/>
+                                <DataGridTextColumn Header="GPU *" Binding="{Binding GpuText}" Width="0.7*" ElementStyle="{StaticResource RightCellTextStyle}" HeaderStyle="{StaticResource DarkColumnHeaderRightStyle}"/>
                                 <DataGridTextColumn Header="VRAM" Binding="{Binding VramText}" Width="1.25*" ElementStyle="{StaticResource RightCellTextStyle}" HeaderStyle="{StaticResource DarkColumnHeaderRightStyle}"/>
                                 <DataGridTextColumn Header="TEMP. GPU" Binding="{Binding GpuTempText}" Width="0.85*" ElementStyle="{StaticResource RightCellTextStyle}" HeaderStyle="{StaticResource DarkColumnHeaderRightStyle}"/>
                                 <DataGridTextColumn Header="DISQUE" Binding="{Binding DiskText}" Width="0.8*" ElementStyle="{StaticResource RightCellTextStyle}" HeaderStyle="{StaticResource DarkColumnHeaderRightStyle}"/>

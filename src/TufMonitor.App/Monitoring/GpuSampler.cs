@@ -10,6 +10,8 @@ namespace TufMonitor.Monitoring
         private readonly NvmlGpuSampler _nvml;
         private PdhQuery _fallbackQuery;
         private bool _fallbackAvailable;
+        private bool _fallbackAttempted;
+        public const string GlobalUsageSource = "PDH (tous GPU)";
         private readonly string _fallbackName;
         private readonly string _initializationNote;
 
@@ -23,9 +25,15 @@ namespace TufMonitor.Monitoring
         {
             string reason;
             _nvml = NvmlGpuSampler.TryCreate(out reason);
-            if (_nvml != null) return;
+            _fallbackName = "GPU (tous adaptateurs)";
+            if (_nvml == null) InitializeFallback();
+            _initializationNote = _nvml != null ? "NVML ; repli PDH si la charge manque" : (_fallbackAvailable ? GlobalUsageSource : reason ?? "Capteur GPU indisponible");
+        }
 
-            _fallbackName = HardwareInfoProvider.TryReadPrimaryGpuName() ?? "GPU";
+        private void InitializeFallback()
+        {
+            if (_fallbackAttempted) return;
+            _fallbackAttempted = true;
             try
             {
                 _fallbackQuery = PdhQuery.TryOpen();
@@ -40,46 +48,55 @@ namespace TufMonitor.Monitoring
                 _fallbackAvailable = false;
             }
 
-            if (_fallbackAvailable)
+            if (!_fallbackAvailable && _fallbackQuery != null)
             {
-                _initializationNote = "PDH GPU Engine (repli : " + (reason ?? "NVML indisponible") + ")";
-            }
-            else
-            {
-                if (_fallbackQuery != null) _fallbackQuery.Dispose();
+                _fallbackQuery.Dispose();
                 _fallbackQuery = null;
-                _initializationNote = reason ?? "Capteur GPU indisponible";
             }
         }
 
         public GpuMetrics Sample()
         {
-            if (_nvml != null) return _nvml.Sample();
-            if (_fallbackAvailable)
+            GpuMetrics metrics = _nvml == null ? null : _nvml.Sample();
+            if (metrics != null && metrics.IsAvailable && metrics.UsagePercent.HasValue)
             {
-                var metrics = new GpuMetrics
-                {
-                    IsAvailable = true,
-                    Name = _fallbackName,
-                    Source = "PDH GPU Engine"
-                };
-                try
-                {
-                    if (_fallbackQuery.Collect())
-                    {
-                        List<KeyValuePair<string, double>> values;
-                        if (_fallbackQuery.TryGetValues("gpu", out values))
-                        {
-                            metrics.UsagePercent = GpuEngineAggregator.ComputeOverall(values);
-                        }
-                    }
-                }
-                catch
-                {
-                }
+                metrics.UsageSource = "NVML";
                 return metrics;
             }
-            return GpuMetrics.Unavailable(_initializationNote);
+            InitializeFallback();
+            if (_fallbackAvailable)
+            {
+                double? usage = null;
+                try
+                {
+                    List<KeyValuePair<string, double>> values;
+                    if (_fallbackQuery.Collect() && _fallbackQuery.TryGetValues("gpu", out values))
+                        usage = GpuEngineAggregator.ComputeOverall(values);
+                }
+                catch { }
+                return WithFallback(metrics, usage);
+            }
+            return metrics ?? GpuMetrics.Unavailable(_initializationNote);
+        }
+
+        // PDH aggregates physical adapters; never label this charge as NVIDIA-only.
+        public static GpuMetrics WithFallback(GpuMetrics primary, double? globalUsage)
+        {
+            if (primary != null && primary.IsAvailable && primary.UsagePercent.HasValue)
+            {
+                primary.UsageSource = "NVML";
+                return primary;
+            }
+            var result = primary != null && primary.IsAvailable ? primary : new GpuMetrics
+            {
+                IsAvailable = true, Name = "GPU (tous adaptateurs)", Source = "PDH GPU Engine"
+            };
+            if (globalUsage.HasValue)
+            {
+                result.UsagePercent = globalUsage;
+                result.UsageSource = GlobalUsageSource;
+            }
+            return result;
         }
 
         public void Dispose()

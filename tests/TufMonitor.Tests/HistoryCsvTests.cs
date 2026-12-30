@@ -51,12 +51,13 @@ namespace TufMonitor.Tests
         [Test]
         public void Headers_AreStableAndUnitBearing()
         {
-            Assert.Equal(15, CsvExporter.Headers.Length);
+            Assert.Equal(16, CsvExporter.Headers.Length);
             Assert.Equal("Horodatage", CsvExporter.Headers[0]);
             Assert.Equal("CPU (%)", CsvExporter.Headers[1]);
             Assert.Equal("Température CPU (°C)", CsvExporter.Headers[3]);
             Assert.Equal("GPU (%)", CsvExporter.Headers[7]);
             Assert.Equal("Écriture disque (Mo/s)", CsvExporter.Headers[14]);
+            Assert.Equal("Source charge GPU", CsvExporter.Headers[15]);
         }
 
         [Test]
@@ -73,7 +74,7 @@ namespace TufMonitor.Tests
             string[] lines = csv.Split(new[] { "\r\n" }, StringSplitOptions.RemoveEmptyEntries);
             Assert.Equal(2, lines.Length);
             string[] fields = lines[1].Split(';');
-            Assert.Equal(15, fields.Length);
+            Assert.Equal(16, fields.Length);
             Assert.Equal(timestamp.ToString("yyyy-MM-ddTHH:mm:sszzz", CultureInfo.InvariantCulture), fields[0]);
             Assert.Equal("23,5", fields[1]);
             Assert.Equal("2500", fields[2]);
@@ -89,6 +90,7 @@ namespace TufMonitor.Tests
             Assert.Equal("12,3", fields[12]);
             Assert.Equal("2,00", fields[13]);
             Assert.Equal("1,50", fields[14]);
+            Assert.Equal("NVML", fields[15]);
         }
 
         [Test]
@@ -106,7 +108,7 @@ namespace TufMonitor.Tests
             string csv = CsvExporter.ToCsv(new[] { snapshot });
             string[] lines = csv.Split(new[] { "\r\n" }, StringSplitOptions.RemoveEmptyEntries);
             string[] fields = lines[1].Split(';');
-            Assert.Equal(15, fields.Length);
+            Assert.Equal(16, fields.Length);
             Assert.True(fields[0].Length > 0);
             for (int i = 1; i < fields.Length; i++)
             {
@@ -159,8 +161,8 @@ namespace TufMonitor.Tests
                 string[] lines = text.Split(new[] { "\r\n" }, StringSplitOptions.RemoveEmptyEntries);
                 Assert.Equal(3, lines.Length);
                 Assert.True(text.EndsWith("\r\n", StringComparison.Ordinal));
-                Assert.Equal(15, lines[1].Split(';').Length);
-                Assert.Equal(15, lines[2].Split(';').Length);
+                Assert.Equal(16, lines[1].Split(';').Length);
+                Assert.Equal(16, lines[2].Split(';').Length);
             }
             finally
             {

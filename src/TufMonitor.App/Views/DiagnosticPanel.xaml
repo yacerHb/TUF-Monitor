@@ -1,0 +1,109 @@
+<UserControl x:Class="TufMonitor.Views.DiagnosticPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             IsVisibleChanged="Panel_IsVisibleChanged">
+    <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <DockPanel Margin="0,0,0,10">
+            <Button DockPanel.Dock="Right" x:Name="ReportButton" Content="Exporter un rapport" Style="{StaticResource AccentButtonStyle}" Click="Report_Click"/>
+            <Button DockPanel.Dock="Right" x:Name="RefreshButton" Content="Analyser" Style="{StaticResource GhostButton}" Margin="0,0,8,0" Click="Refresh_Click"/>
+            <StackPanel x:Name="Tabs" Orientation="Horizontal">
+                <RadioButton Content="Résumé" Tag="Summary" IsChecked="True" Style="{StaticResource IntervalChipStyle}" FontSize="12" Padding="10,7" GroupName="Diag" Click="Tab_Click"/>
+                <RadioButton Content="Démarrage" Tag="Startup" Style="{StaticResource IntervalChipStyle}" FontSize="12" GroupName="Diag" Click="Tab_Click"/>
+                <RadioButton Content="Services" Tag="Services" Style="{StaticResource IntervalChipStyle}" FontSize="12" GroupName="Diag" Click="Tab_Click"/>
+                <RadioButton Content="Réseau" Tag="Network" Style="{StaticResource IntervalChipStyle}" FontSize="12" GroupName="Diag" Click="Tab_Click"/>
+                <RadioButton Content="Pilotes" Tag="Drivers" Style="{StaticResource IntervalChipStyle}" FontSize="12" GroupName="Diag" Click="Tab_Click"/>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Résumé -->
+        <ScrollViewer x:Name="SummaryTab" Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="0,0,8,8">
+                <Border Style="{StaticResource PanelCard}">
+                    <StackPanel>
+                        <TextBlock Text="Constats" Style="{StaticResource PanelTitle}"/>
+                        <StackPanel x:Name="FindingList"/>
+                        <TextBlock x:Name="SummaryStatus" Style="{StaticResource PanelText}" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <Border Style="{StaticResource PanelCard}"><StackPanel><TextBlock Text="Stockage" Style="{StaticResource PanelTitle}"/><StackPanel x:Name="DriveList"/></StackPanel></Border>
+                        <Border Style="{StaticResource PanelCard}"><StackPanel><TextBlock Text="Limitations de performances" Style="{StaticResource PanelTitle}"/><StackPanel x:Name="ThrottleList"/></StackPanel></Border>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <Border Style="{StaticResource PanelCard}"><StackPanel><TextBlock Text="Batterie et énergie" Style="{StaticResource PanelTitle}"/><StackPanel x:Name="EnergyList"/></StackPanel></Border>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Démarrage -->
+        <Border x:Name="StartupTab" Grid.Row="1" Style="{StaticResource PanelCard}" Margin="0" Visibility="Collapsed">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" x:Name="StartupStatus" Style="{StaticResource PanelText}" Text="Désactiver un programme l'empêche de se lancer à l'ouverture de session. Il n'est pas désinstallé et peut être réactivé ici ou dans le Gestionnaire des tâches."/>
+                <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="StartupList" Margin="0,0,8,0"/></ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <!-- Services -->
+        <Border x:Name="ServicesTab" Grid.Row="1" Style="{StaticResource PanelCard}" Margin="0" Visibility="Collapsed">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Style="{StaticResource PanelText}" Text="Consultation seule : TUF Monitor n'arrête et ne désactive aucun service. Un service marqué « Nécessaire » ne doit pas être désactivé."/>
+                <DataGrid x:Name="ServiceGrid" Style="{StaticResource DarkDataGridStyle}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="SERVICE" Binding="{Binding DisplayName}" Width="1.6*" ElementStyle="{StaticResource LeftCellTextStyle}"/>
+                        <DataGridTextColumn Header="ÉTAT" Binding="{Binding Status}" Width="90" ElementStyle="{StaticResource LeftCellTextStyle}"/>
+                        <DataGridTextColumn Header="DÉMARRAGE" Binding="{Binding StartMode}" Width="130" ElementStyle="{StaticResource LeftCellTextStyle}"/>
+                        <DataGridTextColumn Header="RÔLE" Binding="{Binding Role}" Width="2.4*" ElementStyle="{StaticResource LeftCellTextStyle}"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+
+        <!-- Réseau -->
+        <ScrollViewer x:Name="NetworkTab" Grid.Row="1" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+            <StackPanel Margin="0,0,8,8">
+                <Border Style="{StaticResource PanelCard}"><StackPanel><TextBlock Text="Interfaces" Style="{StaticResource PanelTitle}"/><StackPanel x:Name="InterfaceList"/></StackPanel></Border>
+                <Border Style="{StaticResource PanelCard}">
+                    <StackPanel>
+                        <DockPanel>
+                            <Button x:Name="PingButton" DockPanel.Dock="Right" Content="Tester la connexion" Style="{StaticResource GhostButton}" Margin="0,0,0,8" Click="Ping_Click"/>
+                            <TextBlock Text="Qualité de connexion" Style="{StaticResource PanelTitle}" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <TextBlock x:Name="PingText" Style="{StaticResource PanelText}" Text="Dix mesures vers votre box, puis vers 1.1.1.1 (Cloudflare). Rien n'est envoyé tant que vous ne lancez pas le test."/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource PanelCard}" Margin="0">
+                    <StackPanel>
+                        <TextBlock Text="Applications connectées" Style="{StaticResource PanelTitle}"/>
+                        <TextBlock Text="Connexions TCP établies. Le débit par application exige des droits administrateur : il n'est pas affiché." Style="{StaticResource PanelText}"/>
+                        <DataGrid x:Name="ConnectionGrid" Style="{StaticResource DarkDataGridStyle}" MaxHeight="300">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="APPLICATION" Binding="{Binding Name}" Width="*" ElementStyle="{StaticResource LeftCellTextStyle}"/>
+                                <DataGridTextColumn Header="CONNEXIONS" Binding="{Binding Count}" Width="120" ElementStyle="{StaticResource RightCellTextStyle}" HeaderStyle="{StaticResource DarkColumnHeaderRightStyle}"/>
+                                <DataGridTextColumn Header="DESTINATIONS" Binding="{Binding RemoteHosts}" Width="130" ElementStyle="{StaticResource RightCellTextStyle}" HeaderStyle="{StaticResource DarkColumnHeaderRightStyle}"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Pilotes -->
+        <Border x:Name="DriversTab" Grid.Row="1" Style="{StaticResource PanelCard}" Margin="0" Visibility="Collapsed">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" x:Name="DriverStatus" Style="{StaticResource PanelText}"/>
+                <DataGrid x:Name="DriverGrid" Style="{StaticResource DarkDataGridStyle}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="PÉRIPHÉRIQUE" Binding="{Binding Device}" Width="2*" ElementStyle="{StaticResource LeftCellTextStyle}"/>
+                        <DataGridTextColumn Header="ÉDITEUR" Binding="{Binding Provider}" Width="1.2*" ElementStyle="{StaticResource LeftCellTextStyle}"/>
+                        <DataGridTextColumn Header="VERSION" Binding="{Binding Version}" Width="140" ElementStyle="{StaticResource LeftMonoCellTextStyle}"/>
+                        <DataGridTextColumn Header="DATE" Binding="{Binding Date}" Width="100" ElementStyle="{StaticResource LeftMonoCellTextStyle}"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

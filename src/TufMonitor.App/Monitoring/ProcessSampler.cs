@@ -31,6 +31,21 @@ namespace TufMonitor.Monitoring
         private long _lastTimestamp;
         private bool _hasLastTimestamp;
 
+        private PdhQuery _gpu;
+        private bool _gpuTried;
+
+        private Dictionary<int, double> SampleGpu()
+        {
+            if (!_gpuTried)
+            {
+                _gpuTried = true;
+                _gpu = PdhQuery.TryOpen();
+                if (_gpu != null && !_gpu.TryAddCounter("gpu", "\\GPU Engine(*)\\Utilization Percentage")) { _gpu.Dispose(); _gpu = null; }
+            }
+            List<KeyValuePair<string, double>> values;
+            return _gpu != null && _gpu.Collect() && _gpu.TryGetValues("gpu", out values) ? GpuProcessAggregator.ByProcess(values) : null;
+        }
+
         public ProcessSampler()
         {
             _logicalProcessors = Math.Max(1, Environment.ProcessorCount);
@@ -105,6 +120,10 @@ namespace TufMonitor.Monitoring
                     NativeMethods.CloseHandle(handle);
                 }
             }
+
+            Dictionary<int, double> gpu = SampleGpu();
+            if (gpu != null)
+                foreach (ProcessSample p in result) { double value; p.GpuPercent = gpu.TryGetValue(p.Pid, out value) ? value : 0.0; }
 
             _states.Clear();
             foreach (var pair in nextStates) _states[pair.Key] = pair.Value;

@@ -38,3 +38,12 @@ Fermer Armoury Crate et G-Helper avant les essais. Noter OK, KO ou « indisponib
 3. Raccourci Ctrl+Alt+Haut → « Volume +5 % » : fonctionne-t-il dans une autre application ?
 4. « Suspendre toutes les automatisations », rebrancher puis débrancher : rien ne doit se produire.
 5. « Mode d'alimentation absent de ce PC » peut s'afficher : Windows 11 masque parfois ce mode. Pour l'ajouter : `powercfg -duplicatescheme a1841308-3541-4fab-bc81-f71556f20b4a`.
+
+## V1.6 — Diagnostic
+1. **Diagnostic** : les constats correspondent-ils à l'état réel du PC ? Attendre quelques secondes au premier affichage.
+2. SSD : le journal SMART est-il lu, ou « Non exposé sans droits administrateur » ?
+3. Débrancher, « Analyser » : la consommation en watts apparaît-elle ?
+4. Démarrage : désactiver un programme sans importance, vérifier dans le Gestionnaire des tâches, le réactiver.
+5. Réseau : comparer les débits pendant un téléchargement ; lancer « Tester la connexion ».
+6. Exporter un rapport et l'ouvrir.
+7. Processus : ouvrir le Bloc-notes, le fermer depuis TUF Monitor.

@@ -31,6 +31,7 @@ namespace TufMonitor.Monitoring
         [DllImport("nvml.dll")] internal static extern int nvmlDeviceGetUtilizationRates(IntPtr device, out NvmlUtilization utilization);
         [DllImport("nvml.dll")] internal static extern int nvmlDeviceGetMemoryInfo(IntPtr device, out NvmlMemory memory);
         [DllImport("nvml.dll")] internal static extern int nvmlDeviceGetPowerUsage(IntPtr device, out uint powerMilliwatts);
+        [DllImport("nvml.dll")] internal static extern int nvmlDeviceGetCurrentClocksThrottleReasons(IntPtr device, out ulong reasons);
         [DllImport("nvml.dll")] internal static extern int nvmlSystemGetDriverVersion(StringBuilder version, uint length);
     }
 
@@ -141,6 +142,8 @@ namespace TufMonitor.Monitoring
                 {
                     metrics.PowerWatts = power / 1000.0;
                 }
+                ulong reasons;
+                if (NvmlNative.nvmlDeviceGetCurrentClocksThrottleReasons(_device, out reasons) == 0) metrics.ThrottleReasons = reasons;
             }
             catch
             {

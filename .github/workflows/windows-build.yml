@@ -1,0 +1,54 @@
+name: Windows build
+
+on:
+  push:
+    branches: [main, v1.1-windows-controls]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tuf-monitor-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build Release
+        shell: pwsh
+        run: dotnet build tests/TufMonitor.Tests/TufMonitor.Tests.csproj -c Release --nologo
+      - name: Run automated tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $testTemp = Join-Path $env:GITHUB_WORKSPACE '.test-temp'
+          New-Item -ItemType Directory -Force -Path $testTemp | Out-Null
+          $env:TEMP = $testTemp
+          $env:TMP = $testTemp
+          Push-Location tests/TufMonitor.Tests/bin/Release/net48
+          try {
+            & .\TUF-Monitor.Tests.exe
+            if ($LASTEXITCODE -ne 0) { throw "Tests failed (exit $LASTEXITCODE)" }
+          } finally {
+            Pop-Location
+          }
+      - name: Upload Windows x64 application
+        uses: actions/upload-artifact@v6
+        with:
+          name: TUF-Monitor-windows-x64
+          path: src/TufMonitor.App/bin/Release/net48/
+          if-no-files-found: error
+          retention-days: 14

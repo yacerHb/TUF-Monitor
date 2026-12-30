@@ -43,7 +43,7 @@ namespace TufMonitor.Views
         }
 
         private AutomationConfig Config { get { return _services.Config.Value.Automation; } }
-        private string SceneName(string id) { Scene s = Config.Scenes.FirstOrDefault(x => x.Id == id); return s == null ? null : s.Name; }
+        private string SceneName(string id) { Scene s = Config.Scenes.FirstOrDefault(x => x.Id == id); return s == null ? null : L.T(s.Name); }
         private string Label(RuleAction a) { return ActionRunner.Label(a, SceneName); }
 
         private void Panel_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
@@ -66,7 +66,7 @@ namespace TufMonitor.Views
             {
                 Scene s = scene;
                 var card = new StackPanel { Margin = new Thickness(5, 0, 5, 0) };
-                var run = new Button { Content = s.Name, Style = Look("GhostButton"), Margin = new Thickness(0, 0, 0, 4), Padding = new Thickness(10, 12, 10, 12), FontSize = 13.5, FontWeight = FontWeights.SemiBold, ToolTip = string.Join(Environment.NewLine, s.Actions.Select(Label)) };
+                var run = new Button { Content = L.T(s.Name), Style = Look("GhostButton"), Margin = new Thickness(0, 0, 0, 4), Padding = new Thickness(10, 12, 10, 12), FontSize = 13.5, FontWeight = FontWeights.SemiBold, ToolTip = string.Join(Environment.NewLine, s.Actions.Select(Label)) };
                 run.Click += async (o, e) => { StatusText.Text = L.T("Application du profil ") + s.Name + "…"; StatusText.Text = await _services.Automation.RunScene(s.Id); };
                 var edit = new Button { Content = L.T("Modifier"), Style = Look("GhostButton"), Margin = new Thickness(0), Padding = new Thickness(8, 4, 8, 4), FontSize = 11 };
                 edit.Click += (o, e) => OpenScene(s);
@@ -89,7 +89,7 @@ namespace TufMonitor.Views
                 System.Windows.Automation.AutomationProperties.SetName(enabled, r.Name);
                 enabled.Click += (o, e) => { r.Enabled = enabled.IsChecked == true; _services.Config.Save(); };
                 var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-                text.Children.Add(new TextBlock { Text = r.Name, Style = Look("PanelLabel") });
+                text.Children.Add(new TextBlock { Text = L.T(r.Name), Style = Look("PanelLabel") });
                 text.Children.Add(new TextBlock { Text = Describe(r), Style = Look("PanelText"), Margin = new Thickness(0, 2, 0, 0), FontSize = 11.5 });
                 row.Children.Add(delete); row.Children.Add(edit); row.Children.Add(enabled); row.Children.Add(text);
                 RuleList.Children.Add(row);

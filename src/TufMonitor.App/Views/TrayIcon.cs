@@ -34,7 +34,7 @@ namespace TufMonitor.Views
             foreach (Scene scene in _services.Config.Value.Automation.Scenes)
             {
                 string id = scene.Id;
-                items.Add(L.T("Profil d'usage") + " " + scene.Name, null, (s, e) => _services.Automation.RunScene(id));
+                items.Add(L.T("Profil d'usage") + " " + L.T(scene.Name), null, (s, e) => _services.Automation.RunScene(id));
             }
             var pause = new ToolStripMenuItem(L.T("Suspendre les automatisations")) { Checked = _services.Config.Value.Automation.Paused };
             pause.Click += (s, e) => _services.Automation.TogglePause();

@@ -60,7 +60,7 @@ namespace TufMonitor.Remote
                     power = config.AllowPower,
                     apps = BuiltIn().Concat(config.Apps.ToArray().Select(a => new RemoteItem { id = a.Id, name = a.Name })).ToList(),
                     games = _services.Config.Value.Gaming.Games.ToArray().OrderBy(g => g.Name).Select(g => new RemoteItem { id = g.Id, name = g.Name }).ToList(),
-                    scenes = _services.Config.Value.Automation.Scenes.ToArray().Select(x => new RemoteItem { id = x.Id, name = x.Name }).ToList()
+                    scenes = _services.Config.Value.Automation.Scenes.ToArray().Select(x => new RemoteItem { id = x.Id, name = L.T(x.Name) }).ToList()
                 };
             }
         }

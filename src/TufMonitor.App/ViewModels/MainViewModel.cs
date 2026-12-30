@@ -401,7 +401,7 @@ namespace TufMonitor.ViewModels
                 string freq = _cpuFrequencyMhz.HasValue && _cpuFrequencyMhz.Value > 0 ? Formatting.Frequency(_cpuFrequencyMhz) : null;
                 string temp = _cpuTemp.HasValue ? Formatting.Temperature(_cpuTemp) : null;
                 if (freq != null && temp != null) return freq + " · " + temp;
-                if (freq != null) return freq + " · Temp. indisponible";
+                if (freq != null) return freq + " · Temp. —";
                 if (temp != null) return "Fréq. — · " + temp;
                 return _tickCount < 2 ? "En cours de mesure…" : "Fréquence et température indisponibles";
             }

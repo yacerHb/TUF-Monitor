@@ -38,6 +38,35 @@ namespace TufMonitor.Tests
             }
         }
 
+        [Test]
+        public void HelperProcess_StreamsPresentsOverPipeAndStops()
+        {
+            if (Environment.OSVersion.Platform != PlatformID.Win32NT) throw new SkipException("Windows requis.");
+            string name = "TUFMonitor-" + Guid.NewGuid().ToString("N");
+            int self = Process.GetCurrentProcess().Id, received = 0;
+            using (var pipe = new System.IO.Pipes.NamedPipeServerStream(name, System.IO.Pipes.PipeDirection.In, 1, System.IO.Pipes.PipeTransmissionMode.Byte, System.IO.Pipes.PipeOptions.Asynchronous))
+            using (Process helper = Process.Start(new ProcessStartInfo(typeof(PresentFeed).Assembly.Location, PresentFeed.HelperArgument + " " + name + " " + self) { UseShellExecute = false }))
+            {
+                IAsyncResult wait = pipe.BeginWaitForConnection(null, null);
+                if (!wait.AsyncWaitHandle.WaitOne(15000)) { try { helper.Kill(); } catch { } throw new Exception("Le module ne s'est pas connecté."); }
+                pipe.EndWaitForConnection(wait);
+                var reader = new Thread(() =>
+                {
+                    try { using (var r = new System.IO.BinaryReader(pipe)) while (true) if (PresentFeed.ReadRecord(r).Pid == self) Interlocked.Increment(ref received); }
+                    catch { }
+                }) { IsBackground = true };
+                reader.Start();
+                Thread.Sleep(1000);
+                if (helper.HasExited) throw new SkipException("Droits ETW absents.");
+                using (var chain = SwapChain.Create()) for (int i = 0; i < 100; i++) { chain.Present(); Thread.Sleep(10); }
+                Thread.Sleep(2500);
+                Console.WriteLine("  MESURE  module auxiliaire : " + received + " événements reçus pour 100 images");
+                Assert.True(received >= 98, "Événements reçus : " + received);
+                pipe.Dispose(); // l'application se ferme : le module doit s'arrêter seul
+                Assert.True(helper.WaitForExit(8000), "Le module auxiliaire ne s'arrête pas.");
+            }
+        }
+
         private sealed class SwapChain : IDisposable
         {
             [UnmanagedFunctionPointer(CallingConvention.StdCall)]

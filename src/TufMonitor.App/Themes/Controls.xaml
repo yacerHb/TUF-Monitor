@@ -166,7 +166,7 @@
                                 <RepeatButton Command="Slider.DecreaseLarge" Focusable="False">
                                     <RepeatButton.Template>
                                         <ControlTemplate TargetType="RepeatButton">
-                                            <Grid Background="Transparent" Height="20"><Border Height="4" CornerRadius="2" Background="{DynamicResource AccentCyanBrush}"/></Grid>
+                                            <Grid Background="Transparent"><Border VerticalAlignment="Center" Height="4" CornerRadius="2" Background="{DynamicResource AccentCyanBrush}"/></Grid>
                                         </ControlTemplate>
                                     </RepeatButton.Template>
                                 </RepeatButton>

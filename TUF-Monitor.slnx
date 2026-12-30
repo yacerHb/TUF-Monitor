@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/TufMonitor.App/TufMonitor.App.csproj" />
+  <Project Path="tests/TufMonitor.Tests/TufMonitor.Tests.csproj" />
+</Solution>

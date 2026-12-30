@@ -1,0 +1,26 @@
+bin/
+obj/
+.vs/
+.probe*/
+*.user
+docs/screenshots/tmp-*
+
+# Fichiers de compilation et fichiers temporaires
+bin/
+obj/
+dist/
+.probe/
+.probe48/
+.test-temp/
+.vs/
+*.log
+*.binlog
+*.bak
+*.orig
+*.user
+*.suo
+.env
+.env.*
+/diag-build.cmd
+/exitcode.txt
+/msbuild-exit.txt

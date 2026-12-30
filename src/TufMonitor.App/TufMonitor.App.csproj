@@ -21,6 +21,10 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" Version="1.0.3" PrivateAssets="all" />
     <Reference Include="System.Management" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Security" />
+    <EmbeddedResource Include="Remote\remote.html" LogicalName="TufMonitor.remote.html" />
+    <EmbeddedResource Include="Remote\remote-icon.png" LogicalName="TufMonitor.remote-icon.png" />
   </ItemGroup>
 
 </Project>

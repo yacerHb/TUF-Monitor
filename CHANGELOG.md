@@ -2,6 +2,19 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Une version n'est « validée » qu'après essai sur le FX506LH.
 
+## [1.4.0] — en attente de validation matérielle
+
+### Ajouté
+- Page iPhone et serveur local intégré, désactivé par défaut, sans service ni droits administrateur.
+- Interface Safari compatible iOS 12 (iPhone 6 Plus) : suivi, graphiques, volume, luminosité, multimédia, profils ASUS, clavier, applications, jeux, alimentation.
+- Association par QR code ou code de 16 caractères, à usage unique, valable cinq minutes.
+- Requêtes et réponses signées HMAC-SHA256, protection contre le rejeu, blocage après échecs répétés, révocation par appareil.
+- Veille, arrêt et redémarrage : deux requêtes signées et confirmation sur le téléphone.
+- Raccourci sur l'écran d'accueil et reconnexion automatique.
+
+### Limites
+- Le trafic est authentifié mais pas chiffré : un certificat local serait refusé par iOS en mode écran d'accueil. À éviter sur un Wi-Fi partagé.
+
 ## [1.3.0] — en attente de validation matérielle
 
 ### Ajouté

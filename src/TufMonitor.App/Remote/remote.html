@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>TUF Control</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TUF Control">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0B1016">
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="icon" href="/icon.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#0B1016;color:#F0F5FA;font:15px/1.4 -apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+body{padding:env(safe-area-inset-top) 0 calc(70px + env(safe-area-inset-bottom))}
+header{padding:16px 18px 10px}
+h1{margin:0;font-size:21px;color:#22D3EE;letter-spacing:.4px}
+#state{font-size:13px;color:#94A3B8}
+#state.on{color:#34D399}#state.off{color:#F87171}
+main{padding:0 14px;max-width:640px;margin:0 auto}
+.card{background:#111923;border:1px solid #1D2A39;border-radius:14px;padding:14px 15px;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:14px;font-weight:600}
+.tiles{display:flex;flex-wrap:wrap;margin:0 -5px 2px}
+.tile{width:50%;padding:0 5px 10px}
+.tile>div{background:#111923;border:1px solid #1D2A39;border-radius:14px;padding:12px 14px}
+.tile span{font-size:12px;color:#94A3B8}
+.tile b{display:block;font-size:27px;line-height:1.25;font-weight:600}
+.bar{height:4px;border-radius:2px;background:#1B2838;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:2px;transition:width .4s}
+canvas{width:100%;height:130px;display:block}
+.legend{font-size:12px;color:#94A3B8;margin-top:8px}.legend i{display:inline-block;width:9px;height:9px;border-radius:5px;margin:0 5px 0 0}.legend span{margin-right:14px}
+.row{display:flex;align-items:center;justify-content:space-between}
+button{font:inherit;color:#F0F5FA;background:#0E1620;border:1px solid #1D2A39;border-radius:10px;padding:0 10px;min-height:46px;width:100%;-webkit-appearance:none}
+button:active{background:#16212E}
+button.on{background:#123240;border-color:#22D3EE}
+button.primary{background:#22D3EE;border-color:#22D3EE;color:#05222B;font-weight:600}
+button.warn{color:#FBBF24}button.danger{color:#F87171}
+button:disabled,input:disabled{opacity:.35}
+.grid{display:flex;flex-wrap:wrap;margin:0 -4px -8px}
+.grid>*{flex:1 1 30%;padding:0 4px 8px}.grid.two>*{flex-basis:45%}
+input[type=range]{-webkit-appearance:none;width:100%;height:34px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:#24364A}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:13px;background:#22D3EE;border:3px solid #111923}
+input[type=text]{font:inherit;width:100%;min-height:48px;border-radius:10px;border:1px solid #1D2A39;background:#0E1620;color:#F0F5FA;padding:0 13px;margin-bottom:10px;text-transform:uppercase}
+nav{position:fixed;left:0;right:0;bottom:0;background:#0D141D;border-top:1px solid #1D2A39;display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;border:0;border-radius:0;color:#94A3B8;font-size:13px;min-height:56px}
+nav button.on{color:#22D3EE;background:none}
+.muted{color:#94A3B8;font-size:13px}
+#toast{position:fixed;left:18px;right:18px;bottom:calc(74px + env(safe-area-inset-bottom));background:#16212E;border:1px solid #2A3D52;border-radius:12px;padding:12px 15px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center}
+#toast.show{opacity:1}
+#modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(3,7,12,.75);display:none;align-items:center;justify-content:center;padding:24px}
+#modal.show{display:flex}
+#modal .card{width:100%;max-width:340px;margin:0}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>TUF CONTROL</h1><div id="state">Connexion…</div></header>
+<main>
+  <section id="pair" class="hidden">
+    <div class="card">
+      <h2>Associer ce téléphone</h2>
+      <p class="muted">Sur le PC : TUF Monitor, page iPhone, « Associer un appareil ». Scannez le QR code, ou saisissez ici le code de 16 caractères.</p>
+      <input id="code" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX XXXX XXXX XXXX" aria-label="Code d'association">
+      <button class="primary" id="pairButton">Associer</button>
+    </div>
+  </section>
+
+  <section id="tab-monitor" class="hidden">
+    <div class="tiles">
+      <div class="tile"><div><span>CPU <em id="cpuTemp"></em></span><b id="cpu">—</b><div class="bar"><i id="cpuBar" style="background:#22D3EE"></i></div></div></div>
+      <div class="tile"><div><span>GPU <em id="gpuTemp"></em></span><b id="gpu">—</b><div class="bar"><i id="gpuBar" style="background:#34D399"></i></div></div></div>
+      <div class="tile"><div><span id="ramText">RAM</span><b id="ram">—</b><div class="bar"><i id="ramBar" style="background:#A78BFA"></i></div></div></div>
+      <div class="tile"><div><span id="batteryText">Batterie</span><b id="battery">—</b><div class="bar"><i id="batteryBar" style="background:#FBBF24"></i></div></div></div>
+    </div>
+    <div class="card"><h2>Activité</h2><canvas id="usage"></canvas><div class="legend"><span><i style="background:#22D3EE"></i>CPU</span><span><i style="background:#34D399"></i>GPU</span><span><i style="background:#A78BFA"></i>RAM</span></div></div>
+    <div class="card"><h2>Températures</h2><canvas id="temps"></canvas><div class="legend"><span><i style="background:#22D3EE"></i>CPU</span><span><i style="background:#34D399"></i>GPU</span></div></div>
+    <div class="card row"><span class="muted">Stockage</span><span id="disk">—</span></div>
+    <div class="card row"><span class="muted">Jeu en cours</span><span id="game">—</span></div>
+  </section>
+
+  <section id="tab-control" class="hidden">
+    <div class="card"><div class="row"><h2>Volume</h2><span id="volumeText">—</span></div><input type="range" id="volume" min="0" max="100" aria-label="Volume"><button id="mute">Couper le son</button></div>
+    <div class="card"><div class="row"><h2>Luminosité</h2><span id="brightnessText">—</span></div><input type="range" id="brightness" min="5" max="100" aria-label="Luminosité"></div>
+    <div class="card"><h2>Multimédia</h2><div class="grid"><div><button data-a="media" data-v="previous">Précédent</button></div><div><button data-a="media" data-v="playpause">Lecture / pause</button></div><div><button data-a="media" data-v="next">Suivant</button></div></div></div>
+    <div class="card"><h2>Profil ASUS</h2><div class="grid" id="profiles"><div><button data-a="profile" data-v="2">Silencieux</button></div><div><button data-a="profile" data-v="0">Performance</button></div><div><button data-a="profile" data-v="1">Turbo</button></div></div><p class="muted hidden" id="profileNote">Profil non exposé par le firmware.</p></div>
+    <div class="card"><h2>Clavier</h2><div class="grid two" id="keyboard"><div><button data-a="keyboard" data-v="0">Éteint</button></div><div><button data-a="keyboard" data-v="1">Faible</button></div><div><button data-a="keyboard" data-v="2">Moyen</button></div><div><button data-a="keyboard" data-v="3">Fort</button></div></div></div>
+  </section>
+
+  <section id="tab-apps" class="hidden">
+    <div class="card"><h2>Applications</h2><div class="grid two" id="apps"></div></div>
+    <div class="card"><h2>Jeux</h2><div class="grid two" id="games"></div></div>
+  </section>
+
+  <section id="tab-system" class="hidden">
+    <div class="card" id="powerCard"><h2>Alimentation</h2><div class="grid two"><div><button data-a="power" data-v="lock">Verrouiller</button></div><div><button data-p="sleep">Mettre en veille</button></div><div><button class="warn" data-p="restart">Redémarrer</button></div><div><button class="danger" data-p="shutdown">Arrêter</button></div></div></div>
+    <div class="card"><h2>Accès rapide</h2><p class="muted" style="margin:0">Dans Safari : Partager, puis « Sur l'écran d'accueil ». L'association est conservée et la connexion reprend seule après un redémarrage du PC.</p></div>
+    <div class="card"><h2>Ce téléphone</h2><button id="forget">Oublier ce PC</button></div>
+  </section>
+</main>
+<nav id="nav" class="hidden"><button data-t="monitor">Suivi</button><button data-t="control">Contrôle</button><button data-t="apps">Applis</button><button data-t="system">Système</button></nav>
+<div id="toast" role="status"></div>
+<div id="modal"><div class="card"><h2 id="modalTitle"></h2><p class="muted" id="modalText"></p><div class="grid two"><div><button id="modalNo">Annuler</button></div><div><button id="modalYes" class="danger"></button></div></div></div></div>
+<script>
+// JavaScript ES5 volontaire : iOS 12 (iPhone 6 Plus). WebCrypto est absent en HTTP, d'où le SHA-256 intégré.
+(function(){
+'use strict';
+var K=[],H0=[];
+(function(){var n=2,c=0;function f(x){return((x-Math.floor(x))*4294967296)|0;}
+  while(c<64){var p=true;for(var i=2;i*i<=n;i++)if(n%i===0){p=false;break;}
+    if(p){if(c<8)H0[c]=f(Math.pow(n,1/2));K[c]=f(Math.pow(n,1/3));c++;}n++;}})();
+function utf8(s){var b=unescape(encodeURIComponent(s)),r=[];for(var i=0;i<b.length;i++)r.push(b.charCodeAt(i));return r;}
+function sha(bytes){var m=bytes.slice(),l=m.length*8,h=H0.slice(),w=[],i,j;
+  m.push(128);while(m.length%64!==56)m.push(0);
+  m.push(0,0,0,Math.floor(l/4294967296)&255,(l>>>24)&255,(l>>>16)&255,(l>>>8)&255,l&255);
+  for(i=0;i<m.length;i+=64){for(j=0;j<16;j++)w[j]=(m[i+j*4]<<24)|(m[i+j*4+1]<<16)|(m[i+j*4+2]<<8)|m[i+j*4+3];
+    for(j=16;j<64;j++){var x=w[j-15],y=w[j-2];w[j]=(((x>>>7|x<<25)^(x>>>18|x<<14)^(x>>>3))+w[j-16]+((y>>>17|y<<15)^(y>>>19|y<<13)^(y>>>10))+w[j-7])|0;}
+    var a=h[0],b=h[1],c=h[2],d=h[3],e=h[4],f=h[5],g=h[6],k=h[7];
+    for(j=0;j<64;j++){var t1=(k+((e>>>6|e<<26)^(e>>>11|e<<21)^(e>>>25|e<<7))+((e&f)^(~e&g))+K[j]+w[j])|0,t2=(((a>>>2|a<<30)^(a>>>13|a<<19)^(a>>>22|a<<10))+((a&b)^(a&c)^(b&c)))|0;
+      k=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0;}
+    h=[(h[0]+a)|0,(h[1]+b)|0,(h[2]+c)|0,(h[3]+d)|0,(h[4]+e)|0,(h[5]+f)|0,(h[6]+g)|0,(h[7]+k)|0];}
+  var r=[];for(i=0;i<8;i++)r.push((h[i]>>>24)&255,(h[i]>>>16)&255,(h[i]>>>8)&255,h[i]&255);return r;}
+function hex(b){var s='';for(var i=0;i<b.length;i++)s+=('0'+b[i].toString(16)).slice(-2);return s;}
+function hmac(key,msg){var k=utf8(key),i,a=[],b=[];if(k.length>64)k=sha(k);while(k.length<64)k.push(0);
+  for(i=0;i<64;i++){a.push(k[i]^54);b.push(k[i]^92);}return hex(sha(b.concat(sha(a.concat(utf8(msg))))));}
+window.TUF={sha256:function(s){return hex(sha(utf8(s)));},hmac:hmac};
+
+function $(id){return document.getElementById(id);}
+function nonce(){var b,s='',i;if(window.crypto&&crypto.getRandomValues){b=new Uint8Array(16);crypto.getRandomValues(b);for(i=0;i<16;i++)s+=('0'+b[i].toString(16)).slice(-2);return s;}
+  while(s.length<32)s+=Math.floor(Math.random()*16).toString(16);return s;}
+var device=null,offset=0,status=null,tab='monitor',busy=false,failures=0,timer=null,dragging=null,toastTimer=null;
+function load(){try{device=JSON.parse(localStorage.getItem('tuf')||'null');}catch(e){}}
+function save(){try{localStorage.setItem('tuf',JSON.stringify(device));}catch(e){}
+  // L'écran d'accueil iOS a son propre stockage : l'association voyage dans le fragment, jamais envoyé au serveur.
+  try{history.replaceState(null,'','/'+(device?'#d='+device.id+'.'+device.key:''));}catch(e){}}
+function raw(method,path,body,headers,done){var x=new XMLHttpRequest();x.open(method,path,true);x.timeout=7000;
+  for(var h in headers)x.setRequestHeader(h,headers[h]);
+  x.onload=function(){done(x.status,x.responseText,x);};x.onerror=x.ontimeout=function(){done(0,'',x);};x.send(body||null);}
+function call(method,path,body,done){var n=nonce(),t=String(Date.now()+offset),b=body||'',key=device.key;
+  raw(method,path,b,{'X-TUF-Device':device.id,'X-TUF-Time':t,'X-TUF-Nonce':n,'X-TUF-Sign':hmac(key,[method,path,t,n,hex(sha(utf8(b)))].join('\n'))},function(s,text,x){
+    if(s===200&&x.getResponseHeader('X-TUF-Sign')!==hmac(key,n+'\n'+hex(sha(utf8(text)))))s=-1;
+    var o=null;try{o=JSON.parse(text);}catch(e){}done(s,o);});}
+function toast(t){$('toast').textContent=t;$('toast').className='show';clearTimeout(toastTimer);toastTimer=setTimeout(function(){$('toast').className='';},2600);}
+function setState(t,c){$('state').textContent=t;$('state').className=c||'';}
+function hello(done){raw('GET','/api/hello','',{},function(s,text){if(s!==200)return done(false);try{offset=JSON.parse(text).time-Date.now();}catch(e){}done(true);});}
+function show(){$('pair').className=device?'hidden':'';$('nav').className=device?'':'hidden';
+  ['monitor','control','apps','system'].forEach(function(t){$('tab-'+t).className=device&&t===tab?'':'hidden';});
+  var b=$('nav').children;for(var i=0;i<b.length;i++)b[i].className=b[i].getAttribute('data-t')===tab?'on':'';}
+function pair(code){code=code.toUpperCase().replace(/[^0-9A-Z]/g,'');if(code.length!==16){toast('Le code comporte 16 caractères.');return;}
+  setState('Association…');var n=nonce(),ua=navigator.userAgent,name=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)?'iPad':/Android/.test(ua)?'Android':'Navigateur';
+  hello(function(ok){if(!ok){setState('PC injoignable','off');return;}
+    raw('POST','/api/pair',JSON.stringify({nonce:n,name:name,proof:hmac(code,'pair\n'+n)}),{'Content-Type':'application/json'},function(s,text){
+      var r=null;try{r=JSON.parse(text);}catch(e){}
+      if(s!==200||!r){setState('Non associé','off');toast(r&&r.message||'Association impossible.');return;}
+      var key=hmac(code,'key\n'+n+'\n'+r.nonce);
+      if(hmac(key,'paired\n'+r.id)!==r.proof){setState('PC non reconnu','off');return;}
+      device={id:r.id,key:key};save();show();toast('Téléphone associé.');poll();});});}
+function pct(v){return v===null||v===undefined?'—':Math.round(v)+' %';}
+function num(v){return v.toFixed(1).replace('.',',');}
+function bar(id,v){$(id).style.width=(v===null||v===undefined?0:Math.max(0,Math.min(100,v)))+'%';}
+function deg(v){return v===null||v===undefined?'':'· '+Math.round(v)+' °C';}
+function mark(box,v){var b=$(box).getElementsByTagName('button');for(var i=0;i<b.length;i++){b[i].disabled=v===null||v===undefined;b[i].className=String(v)===b[i].getAttribute('data-v')?'on':'';}}
+function slider(id,v){var e=$(id);e.disabled=v===null||v===undefined;if(dragging!==id){if(!e.disabled)e.value=v;$(id+'Text').textContent=pct(v);}}
+function list(id,items,action){var box=$(id),sig=JSON.stringify(items||[]);if(box.getAttribute('data-s')===sig)return;box.setAttribute('data-s',sig);box.innerHTML='';
+  if(!items||!items.length){var p=document.createElement('p');p.className='muted';p.textContent='Aucun élément. Ajoutez-en depuis le PC.';box.appendChild(p);return;}
+  items.forEach(function(it){var d=document.createElement('div'),b=document.createElement('button');b.textContent=it.name;b.onclick=function(){command(action,it.id);};d.appendChild(b);box.appendChild(d);});}
+function render(){var s=status;if(!s)return;
+  $('cpu').textContent=pct(s.cpu);bar('cpuBar',s.cpu);$('cpuTemp').textContent=deg(s.cpuTemp);
+  $('gpu').textContent=pct(s.gpu);bar('gpuBar',s.gpu);$('gpuTemp').textContent=deg(s.gpuTemp);
+  $('ram').textContent=pct(s.ram);bar('ramBar',s.ram);$('ramText').textContent=s.ramTotal?'RAM · '+num(s.ramUsed)+' / '+num(s.ramTotal)+' Go':'RAM';
+  $('battery').textContent=pct(s.battery);bar('batteryBar',s.battery);$('batteryText').textContent='Batterie'+(s.ac===true?(s.charging?' · en charge':' · secteur'):s.ac===false?' · autonome':'');
+  $('disk').textContent=(s.disk===null||s.disk===undefined?'—':pct(s.disk)+' actif')+(s.diskUsed?' · '+pct(s.diskUsed)+' occupé':'');
+  $('game').textContent=s.game?s.game+(s.fps?' · '+Math.round(s.fps)+' FPS':''):'Aucun';
+  slider('volume',s.volume);slider('brightness',s.brightness);$('mute').disabled=s.muted===null||s.muted===undefined;$('mute').textContent=s.muted?'Rétablir le son':'Couper le son';
+  mark('profiles',s.profile);$('profileNote').className=s.profile===null||s.profile===undefined?'muted':'muted hidden';mark('keyboard',s.keyboard);
+  $('powerCard').className=s.power?'card':'card hidden';list('apps',s.apps,'app');list('games',s.games,'game');}
+function draw(id,series,colors){var c=$(id),r=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(!w)return;c.width=w*r;c.height=h*r;var g=c.getContext('2d');g.scale(r,r);
+  g.strokeStyle='#1B2838';g.lineWidth=1;for(var i=0;i<=4;i++){var y=2+(h-4)*i/4;g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();}
+  series.forEach(function(v,n){if(!v)return;g.strokeStyle=colors[n];g.lineWidth=2;g.lineJoin='round';g.beginPath();var pen=false,m=Math.max(2,v.length);
+    for(var i=0;i<v.length;i++){if(v[i]===null){pen=false;continue;}var x=w*i/(m-1),y=2+(h-4)*(1-Math.max(0,Math.min(100,v[i]))/100);if(pen)g.lineTo(x,y);else g.moveTo(x,y);pen=true;}g.stroke();});}
+function charts(){if(tab!=='monitor')return;call('GET','/api/history','',function(s,o){if(s!==200||!o)return;draw('usage',[o.cpu,o.gpu,o.ram],['#22D3EE','#34D399','#A78BFA']);draw('temps',[o.cpuTemp,o.gpuTemp],['#22D3EE','#34D399']);});}
+var ticks=0;
+function poll(){clearTimeout(timer);if(!device||document.hidden)return;if(busy)return;busy=true;
+  call('GET','/api/status','',function(s,o){busy=false;
+    if(s===200&&o){failures=0;status=o;setState('Connecté à '+o.pc,'on');render();if(ticks++%3===0)charts();}
+    else if(s===401){failures++;if(failures<3)hello(function(){});else{setState('Association révoquée','off');}}
+    else{failures++;setState(s===-1?'Réponse non authentifiée':'PC injoignable, nouvel essai…','off');if(failures%3===0)hello(function(){});}
+    timer=setTimeout(poll,failures?Math.min(15000,2000*failures):2000);});}
+function command(a,v,confirmToken,quiet){call('POST','/api/command',JSON.stringify({action:a,value:String(v),confirm:confirmToken||null}),function(s,o){
+    if(s!==200||!o){toast('Commande non transmise.');return;}
+    if(o.confirm){ask(v,function(){command(a,v,o.confirm);});return;}
+    if(!quiet||!o.ok)toast(o.message);setTimeout(poll,300);});}
+var texts={sleep:['Mettre le PC en veille ?','Mettre en veille'],restart:['Redémarrer le PC ?','Redémarrer'],shutdown:['Arrêter le PC ?','Arrêter']};
+function ask(what,yes){$('modalTitle').textContent=texts[what][0];$('modalText').textContent='Le travail non enregistré peut être perdu.';$('modalYes').textContent=texts[what][1];$('modal').className='show';
+  $('modalYes').onclick=function(){$('modal').className='';yes();};$('modalNo').onclick=function(){$('modal').className='';};}
+document.addEventListener('click',function(e){var b=e.target;if(b.tagName!=='BUTTON')return;var a=b.getAttribute('data-a'),p=b.getAttribute('data-p'),t=b.getAttribute('data-t');
+  if(a)command(a,b.getAttribute('data-v'));else if(p)command('power',p);else if(t){tab=t;show();render();if(t==='monitor')charts();window.scrollTo(0,0);}});
+['volume','brightness'].forEach(function(id){var e=$(id);e.addEventListener('input',function(){dragging=id;$(id+'Text').textContent=e.value+' %';});e.addEventListener('change',function(){command(id,e.value,null,true);setTimeout(function(){dragging=null;},1500);});});
+$('mute').onclick=function(){command('mute',status&&status.muted?'0':'1');};
+$('pairButton').onclick=function(){pair($('code').value);};
+$('forget').onclick=function(){device=null;save();show();setState('Non associé');};
+document.addEventListener('visibilitychange',function(){if(!document.hidden)poll();});
+window.addEventListener('orientationchange',function(){setTimeout(charts,300);});
+load();var m=/^#d=([0-9A-Z]+)\.([0-9a-f]{64})$/.exec(location.hash),q=/^#p=([0-9A-Z]{16})$/.exec(location.hash);
+if(m){device={id:m[1],key:m[2]};save();}
+if(q){device=null;show();pair(q[1]);}
+else{show();if(device){save();hello(function(){poll();});}else setState('Non associé');}
+})();
+</script>
+</body>
+</html>

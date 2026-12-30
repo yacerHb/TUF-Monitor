@@ -1,0 +1,70 @@
+<UserControl x:Class="TufMonitor.Views.RemotePanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             IsVisibleChanged="Panel_IsVisibleChanged">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="0,0,8,8">
+            <Border Style="{StaticResource PanelCard}">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,18,0">
+                        <CheckBox x:Name="EnableSwitch" Content="Activer le contrôle depuis le téléphone" Style="{StaticResource Switch}" FontSize="14.5" FontWeight="SemiBold" Click="Enable_Click"/>
+                        <TextBlock x:Name="StatusText" Style="{StaticResource PanelText}" Margin="0,6,0,10"/>
+                        <WrapPanel>
+                            <TextBlock Text="Port" Style="{StaticResource PanelLabel}"/>
+                            <TextBox x:Name="PortBox" Style="{StaticResource SearchTextBoxStyle}" Width="76" MaxLength="5"/>
+                            <Button Content="Appliquer" Style="{StaticResource GhostButton}" Margin="8,0,18,0" Click="Port_Click"/>
+                            <CheckBox x:Name="PowerSwitch" Content="Autoriser veille, arrêt et redémarrage" Style="{StaticResource Switch}" Click="Power_Click"/>
+                        </WrapPanel>
+                    </StackPanel>
+                    <Button x:Name="PairButton" Grid.Column="1" Content="Associer un appareil" Style="{StaticResource AccentButtonStyle}" VerticalAlignment="Top" Click="Pair_Click"/>
+                </Grid>
+            </Border>
+
+            <Border x:Name="PairCard" Style="{StaticResource PanelCard}" Visibility="Collapsed">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Border Background="White" CornerRadius="10" Padding="12" Width="204" Height="204">
+                        <Image x:Name="QrImage" Stretch="Uniform" RenderOptions.BitmapScalingMode="NearestNeighbor" AutomationProperties.Name="QR code d'association"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="22,2,0,0">
+                        <TextBlock Text="Scannez avec l'appareil photo de l'iPhone" Style="{StaticResource PanelTitle}"/>
+                        <TextBlock Style="{StaticResource PanelText}" Text="Le téléphone doit être sur le même Wi-Fi que le PC. Au premier essai, Windows peut demander d'autoriser TUF Monitor sur les réseaux privés."/>
+                        <TextBlock Text="Sans appareil photo, ouvrez cette adresse dans Safari puis saisissez le code :" Style="{StaticResource PanelText}"/>
+                        <TextBox x:Name="UrlText" IsReadOnly="True" BorderThickness="0" Background="Transparent" Foreground="{DynamicResource AccentCyanBrush}" FontSize="14" FontFamily="Consolas" Margin="-2,0,0,6"/>
+                        <TextBox x:Name="CodeText" IsReadOnly="True" BorderThickness="0" Background="Transparent" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="21" FontWeight="SemiBold" FontFamily="Consolas" Margin="-2,0,0,8"/>
+                        <TextBlock x:Name="PairHint" Style="{StaticResource PanelText}" Margin="0"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <Border Style="{StaticResource PanelCard}">
+                    <StackPanel>
+                        <TextBlock Text="Appareils associés" Style="{StaticResource PanelTitle}"/>
+                        <StackPanel x:Name="DeviceList"/>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource PanelCard}">
+                    <StackPanel>
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Ajouter…" Style="{StaticResource GhostButton}" Margin="0,0,0,6" Click="AddApp_Click"/>
+                            <TextBlock Text="Applications proposées" Style="{StaticResource PanelTitle}" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <TextBlock Text="Chrome, Explorateur, Calculatrice et Bloc-notes sont toujours présents. Les jeux viennent de la page Gaming." Style="{StaticResource PanelText}"/>
+                        <StackPanel x:Name="AppList"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Border Style="{StaticResource PanelCard}" Margin="0">
+                <StackPanel>
+                    <TextBlock Text="Sécurité et activité" Style="{StaticResource PanelTitle}"/>
+                    <TextBlock Style="{StaticResource PanelText}" Text="Seuls les appareils du même réseau local sont acceptés. Chaque commande est signée, ne peut pas être rejouée, et l'arrêt exige une confirmation. Les mesures affichées ne sont pas chiffrées : sur un Wi-Fi partagé (résidence, université), préférez le partage de connexion du téléphone ou votre propre box."/>
+                    <TextBlock x:Name="ActivityText" Style="{StaticResource PanelText}" FontFamily="Consolas" Margin="0"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

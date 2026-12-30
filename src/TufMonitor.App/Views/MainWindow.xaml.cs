@@ -32,6 +32,7 @@ namespace TufMonitor.Views
             switch (key)
             {
                 case "gaming": return new GamingPanel();
+                case "remote": return new RemotePanel();
                 default: return null;
             }
         }
@@ -72,6 +73,7 @@ namespace TufMonitor.Views
                 _overlay = new GamingOverlay();
                 AppServices.Current.Notification += OnNotification;
                 _viewModel.Start();
+                AppServices.Current.Remote.Apply();
             }
         }
 

@@ -9,12 +9,40 @@ namespace TufMonitor.Services
     public sealed class AppConfig
     {
         public GamingConfig Gaming { get; set; }
+        public RemoteConfig Remote { get; set; }
 
-        public AppConfig() { Gaming = new GamingConfig(); }
+        public AppConfig()
+        {
+            Gaming = new GamingConfig();
+            Remote = new RemoteConfig();
+        }
 
         public AppConfig Normalize()
         {
             Gaming = (Gaming ?? new GamingConfig()).Normalize();
+            Remote = (Remote ?? new RemoteConfig()).Normalize();
+            return this;
+        }
+    }
+
+    public sealed class RemoteApp { public string Id { get; set; } public string Name { get; set; } public string Path { get; set; } }
+
+    /// <summary>Contrôle distant : désactivé par défaut. Les clés des téléphones sont stockées à part, dans devices.json.</summary>
+    public sealed class RemoteConfig
+    {
+        public const int DefaultPort = 8765;
+        public bool Enabled { get; set; }
+        public int Port { get; set; }
+        public bool AllowPower { get; set; }
+        public List<RemoteApp> Apps { get; set; }
+
+        public RemoteConfig() { Port = DefaultPort; AllowPower = true; Apps = new List<RemoteApp>(); }
+
+        public RemoteConfig Normalize()
+        {
+            if (Port < 1024 || Port > 65535) Port = DefaultPort;
+            Apps = Apps ?? new List<RemoteApp>();
+            Apps.RemoveAll(a => a == null || string.IsNullOrWhiteSpace(a.Name) || string.IsNullOrWhiteSpace(a.Path));
             return this;
         }
     }

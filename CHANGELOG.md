@@ -2,6 +2,21 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Une version n'est « validée » qu'après essai sur le FX506LH.
 
+## [1.6.0] — en attente de validation matérielle
+
+### Ajouté
+- Page Diagnostic : constats classés par gravité et rapport HTML autonome, sans donnée personnelle.
+- SSD : état Windows et journal SMART NVMe (vie, température, écritures, erreurs) lorsque Windows l'autorise.
+- Batterie : consommation, cycles, relevé quotidien de capacité.
+- Détection des limitations CPU (plafond Windows, fréquence sous la base) et GPU (motifs NVML).
+- Programmes au démarrage : désactivation réversible, compatible avec le Gestionnaire des tâches.
+- Services Windows et ASUS avec leur rôle, en lecture seule.
+- Réseau : débits, adresses, latence, pertes, applications connectées. Inventaire des pilotes.
+- Processus : colonne et tri GPU, fermeture normale ou forcée après confirmation ; processus vitaux protégés.
+
+### Limites
+- Débit réseau par application non affiché : Windows le réserve aux administrateurs.
+
 ## [1.5.0] — en attente de validation matérielle
 
 ### Ajouté

@@ -11,7 +11,7 @@ namespace TufMonitor.Services
     {
         public const int DefaultMaxCount = 400;
 
-        public static List<ProcessSample> Apply(IEnumerable<ProcessSample> samples, string query, int maxCount = DefaultMaxCount)
+        public static List<ProcessSample> Apply(IEnumerable<ProcessSample> samples, string query, int maxCount = DefaultMaxCount, string sort = "cpu")
         {
             var result = new List<ProcessSample>();
             if (samples == null) return result;
@@ -26,8 +26,10 @@ namespace TufMonitor.Services
                     s.Pid.ToString(CultureInfo.InvariantCulture).IndexOf(q, StringComparison.Ordinal) >= 0);
             }
 
-            IEnumerable<ProcessSample> ordered = filtered
-                .OrderByDescending(s => s.CpuPercent.HasValue ? 1 : 0)
+            IOrderedEnumerable<ProcessSample> first = sort == "ram" ? filtered.OrderByDescending(s => (double)s.WorkingSetBytes)
+                : sort == "gpu" ? filtered.OrderByDescending(s => s.GpuPercent ?? -1.0) : filtered.OrderBy(s => 0);
+            IEnumerable<ProcessSample> ordered = first
+                .ThenByDescending(s => s.CpuPercent.HasValue ? 1 : 0)
                 .ThenByDescending(s => s.CpuPercent ?? 0.0)
                 .ThenByDescending(s => s.WorkingSetBytes)
                 .ThenBy(s => s.Name ?? string.Empty, StringComparer.OrdinalIgnoreCase)

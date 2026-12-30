@@ -11,6 +11,7 @@ namespace TufMonitor.ViewModels
         public string PidText { get; private set; }
         public string CpuText { get; private set; }
         public string MemoryText { get; private set; }
+        public string GpuText { get; private set; }
 
         public ProcessRow(ProcessSample sample)
         {
@@ -19,6 +20,7 @@ namespace TufMonitor.ViewModels
             PidText = sample.Pid.ToString(System.Globalization.CultureInfo.InvariantCulture);
             CpuText = Formatting.Percent(sample.CpuPercent, 1);
             MemoryText = Formatting.MemoryCompact(sample.WorkingSetBytes);
+            GpuText = Formatting.Percent(sample.GpuPercent, 1);
         }
     }
 

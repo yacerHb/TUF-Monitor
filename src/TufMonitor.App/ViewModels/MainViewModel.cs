@@ -24,7 +24,7 @@ namespace TufMonitor.ViewModels
         public const int HistoryDisplayRows = 300;
         private const int DefaultMaxProcesses = ProcessListFilter.DefaultMaxCount;
 
-        private enum Page { Dashboard, Processes, Hardware, History, Controls, Asus, Gaming, Remote, Automation }
+        private enum Page { Dashboard, Processes, Hardware, History, Controls, Asus, Gaming, Remote, Automation, Diagnostics }
 
         private static readonly Brush StatusNeutralBrush = Freeze(0x94, 0xA3, 0xB8);
         private static readonly Brush StatusSuccessBrush = Freeze(0x34, 0xD3, 0x99);
@@ -82,6 +82,9 @@ namespace TufMonitor.ViewModels
         private string _lastUpdateText = "En attente de la première mesure…";
 
         private string _processSearch = string.Empty;
+        private string _processSort = "cpu";
+        public void SetProcessSort(string sort) { _processSort = sort; ApplyProcessView(); }
+        private string SortText { get { return _processSort == "ram" ? " · tri par mémoire" : _processSort == "gpu" ? " · tri par GPU" : " · tri par CPU"; } }
         private IReadOnlyList<ProcessRow> _processRows = new List<ProcessRow>();
         private string _processSummary = "Lecture des processus…";
         private List<ProcessSample> _lastProcessSamples = new List<ProcessSample>();
@@ -150,6 +153,7 @@ namespace TufMonitor.ViewModels
                     case Page.Gaming: return "Gaming";
                     case Page.Remote: return "iPhone";
                     case Page.Automation: return "Automatisation";
+                    case Page.Diagnostics: return "Diagnostic";
                     default: return "Tableau de bord";
                 }
             }
@@ -169,6 +173,7 @@ namespace TufMonitor.ViewModels
                     case Page.Gaming: return "FPS, overlay, bibliothèque et sessions";
                     case Page.Remote: return "Contrôle à distance sur le réseau local";
                     case Page.Automation: return "Règles, profils d’usage, raccourcis et journal";
+                    case Page.Diagnostics: return "Santé du PC, démarrage, services, réseau et pilotes";
                     default: return "Vue d’ensemble en temps réel de votre poste";
                 }
             }
@@ -197,6 +202,7 @@ namespace TufMonitor.ViewModels
                 case "gaming": next = Page.Gaming; break;
                 case "remote": next = Page.Remote; break;
                 case "automation": next = Page.Automation; break;
+                case "diagnostics": next = Page.Diagnostics; break;
                 default: next = Page.Dashboard; break;
             }
             if (next == _currentPage) return;
@@ -308,6 +314,7 @@ namespace TufMonitor.ViewModels
             snapshot.Memory = _memorySampler.Sample();
             snapshot.Gpu = _gpuSampler.Sample();
             PdhSample pdh = _pdh.Sample();
+            snapshot.Cpu.PerformanceLimitPercent = pdh.PerformanceLimitPercent;
             snapshot.Cpu.FrequencyMhz = CpuSampler.EffectiveFrequencyMhz(_nominalMhz, pdh.ProcessorPerformancePercent) ?? CpuSampler.SampleFrequencyMhz();
             snapshot.Disk.ActivePercent = pdh.DiskActivePercent;
             snapshot.Disk.ReadBytesPerSec = pdh.DiskReadBytesPerSec;
@@ -568,7 +575,7 @@ namespace TufMonitor.ViewModels
 
         private void ApplyProcessView()
         {
-            List<ProcessSample> filtered = ProcessListFilter.Apply(_lastProcessSamples, _processSearch, DefaultMaxProcesses);
+            List<ProcessSample> filtered = ProcessListFilter.Apply(_lastProcessSamples, _processSearch, DefaultMaxProcesses, _processSort);
             var rows = new List<ProcessRow>(filtered.Count);
             for (int i = 0; i < filtered.Count; i++) rows.Add(new ProcessRow(filtered[i]));
             ProcessRows = rows;
@@ -583,11 +590,11 @@ namespace TufMonitor.ViewModels
             else if (query.Length == 0)
             {
                 ProcessSummary = shown.ToString(System.Globalization.CultureInfo.InvariantCulture) + (shown > 1 ? " processus affichés" : " processus affiché") +
-                    (total > shown ? " (top " + shown + " sur " + total + ")" : " sur " + total) + " · tri CPU décroissant";
+                    (total > shown ? " (top " + shown + " sur " + total + ")" : " sur " + total) + SortText;
             }
             else
             {
-                ProcessSummary = shown + (shown > 1 ? " résultats" : " résultat") + " pour « " + query + " » sur " + total + " processus · tri CPU décroissant";
+                ProcessSummary = shown + (shown > 1 ? " résultats" : " résultat") + " pour « " + query + " » sur " + total + " processus" + SortText;
             }
         }
 

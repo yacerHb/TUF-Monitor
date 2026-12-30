@@ -36,6 +36,7 @@ namespace TufMonitor.Views
                 case "gaming": return new GamingPanel();
                 case "remote": return new RemotePanel();
                 case "automation": return new AutomationPanel();
+                case "diagnostics": return new DiagnosticPanel();
                 default: return null;
             }
         }
@@ -114,6 +115,29 @@ namespace TufMonitor.Views
             if (element == null) return;
             int milliseconds;
             if (int.TryParse(Convert.ToString(element.Tag), out milliseconds)) _viewModel.SetRefreshInterval(milliseconds);
+        }
+
+        private void Sort_Click(object sender, RoutedEventArgs e) { _viewModel.SetProcessSort((string)((FrameworkElement)sender).Tag); }
+
+        // La liste est remplacée à chaque cycle : la sélection est mémorisée par PID.
+        private ProcessRow _selectedProcess;
+        private void ProcessGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            var row = ProcessGrid.SelectedItem as ProcessRow;
+            if (row == null) return;
+            _selectedProcess = row;
+            ProcessActionText.Text = "Sélection : " + row.Name + " (PID " + row.PidText + ")";
+        }
+
+        private async void CloseProcess_Click(object sender, RoutedEventArgs e)
+        {
+            ProcessRow row = _selectedProcess;
+            if (row == null) { ProcessActionText.Text = "Sélectionnez d'abord un processus."; return; }
+            bool force = (string)((FrameworkElement)sender).Tag == "kill";
+            string question = force ? "Forcer l'arrêt de " + row.Name + " ?\n\nLe travail non enregistré dans cette application sera perdu." : "Demander à " + row.Name + " de se fermer ?";
+            if (MessageBox.Show(this, question, "Processus", MessageBoxButton.YesNo, force ? MessageBoxImage.Warning : MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            try { ProcessActionText.Text = await System.Threading.Tasks.Task.Run(() => Diagnostics.ProcessControl.Close(row.Pid, row.Name, force)); }
+            catch (Exception ex) { ProcessActionText.Text = ex.Message; }
         }
 
         private void ExportButton_Click(object sender, RoutedEventArgs e)

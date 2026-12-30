@@ -89,6 +89,25 @@ namespace TufMonitor.Monitoring
         }
     }
 
+    public static class GpuProcessAggregator
+    {
+        /// <summary>Charge GPU par PID : maximum des moteurs de chaque processus, et non leur somme.</summary>
+        public static Dictionary<int, double> ByProcess(IEnumerable<KeyValuePair<string, double>> instances)
+        {
+            var result = new Dictionary<int, double>();
+            foreach (var item in instances)
+            {
+                if (item.Key == null || !item.Key.StartsWith("pid_", StringComparison.OrdinalIgnoreCase) || double.IsNaN(item.Value) || item.Value < 0) continue;
+                int end = item.Key.IndexOf('_', 4), pid;
+                if (end < 0 || !int.TryParse(item.Key.Substring(4, end - 4), NumberStyles.None, CultureInfo.InvariantCulture, out pid)) continue;
+                double current;
+                result.TryGetValue(pid, out current);
+                result[pid] = Math.Min(100.0, Math.Max(current, item.Value));
+            }
+            return result;
+        }
+    }
+
     public static class SensorMath
     {
         public static double? FromDeciKelvin(double value)

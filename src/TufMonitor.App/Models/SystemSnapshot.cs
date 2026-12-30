@@ -29,6 +29,8 @@ namespace TufMonitor.Models
         public double? UsagePercent { get; set; }
         public double? FrequencyMhz { get; set; }
         public int LogicalProcessors { get; set; }
+        /// <summary>Plafond imposé par Windows ou le firmware ; 100 = aucune limite.</summary>
+        public double? PerformanceLimitPercent { get; set; }
     }
 
     public sealed class MemoryMetrics
@@ -53,6 +55,8 @@ namespace TufMonitor.Models
         public ulong? MemoryTotalBytes { get; set; }
         public double? TemperatureC { get; set; }
         public double? PowerWatts { get; set; }
+        /// <summary>Masque NVML des motifs de limitation, ou null si le pilote ne le fournit pas.</summary>
+        public ulong? ThrottleReasons { get; set; }
 
         public static GpuMetrics Unavailable(string reason)
         {

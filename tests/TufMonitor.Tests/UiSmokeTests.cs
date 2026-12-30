@@ -135,12 +135,26 @@ namespace TufMonitor.Tests
                 Console.WriteLine("  MESURE  premier échantillon après " + watch.ElapsedMilliseconds + " ms");
                 Assert.True(vm.HasHistory, "Aucun échantillon (IsLoaded=" + window.IsLoaded + ", IsVisible=" + window.IsVisible + ", ActualWidth=" + window.ActualWidth + ", " + vm.LastUpdateText + ", matériel=" + vm.IsHardwareLoaded + ") : " + string.Join(" | ", TufMonitor.Services.AppLog.Tail()));
                 UiHost.Pump(4000);
-                foreach (string page in new[] { "dashboard", "controls", "asus", "gaming", "processes", "hardware", "history", "remote", "automation" })
+                foreach (string page in new[] { "dashboard", "controls", "asus", "gaming", "processes", "hardware", "history", "remote", "automation", "diagnostics" })
                 {
                     vm.Navigate(page);
                     UiHost.Pump(page == "asus" ? 2500 : 1300);
                     if (page == "remote") ShowPairing(window);
                     UiHost.Capture((FrameworkElement)window.Content, page);
+                }
+
+                vm.Navigate("diagnostics");
+                var diagnostics = (DiagnosticPanel)((Panel)window.FindName("PageHost")).Children[3];
+                var found = (Panel)diagnostics.FindName("FindingList");
+                for (int i = 0; i < 80 && found.Children.Count == 0; i++) UiHost.Pump(250);
+                Assert.True(found.Children.Count > 0, "Le diagnostic n'a rien produit.");
+                UiHost.Pump(300);
+                UiHost.Capture((FrameworkElement)window.Content, "diagnostics");
+                foreach (string tab in new[] { "Services", "Network" })
+                {
+                    diagnostics.Select(tab);
+                    UiHost.Pump(1500);
+                    UiHost.Capture((FrameworkElement)window.Content, "diagnostics-" + tab.ToLowerInvariant());
                 }
 
                 // Éditeur de règle ouvert, puis un raccourci global enregistré et libéré.

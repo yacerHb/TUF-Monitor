@@ -377,9 +377,8 @@ namespace TufMonitor.ViewModels
             while (HistoryRows.Count > HistoryDisplayRows) HistoryRows.RemoveAt(HistoryRows.Count - 1);
             _lastUpdateText = L.T("Dernière mesure : ") + Formatting.TimeFr(snapshot.Timestamp);
 
-            for (int i = 0; i < DashboardPropertyNames.Length; i++) OnPropertyChanged(DashboardPropertyNames[i]);
-            OnPropertyChanged("HistoryCountText");
-            OnPropertyChanged("HasHistory");
+            // Fenêtre masquée ou réduite : les mesures continuent, l'affichage attend.
+            if (IsDisplayed) RefreshDisplay();
 
             if (processes != null) ApplyProcesses(processes);
             if (_hardware != null && _sensorsRefreshTicksRemaining > 0)
@@ -387,6 +386,20 @@ namespace TufMonitor.ViewModels
                 _sensorsRefreshTicksRemaining--;
                 RefreshHardwareCards();
             }
+        }
+
+        private bool _displayed = true;
+        public bool IsDisplayed
+        {
+            get { return _displayed; }
+            set { if (_displayed == value) return; _displayed = value; if (value) RefreshDisplay(); }
+        }
+
+        private void RefreshDisplay()
+        {
+            for (int i = 0; i < DashboardPropertyNames.Length; i++) OnPropertyChanged(DashboardPropertyNames[i]);
+            OnPropertyChanged("HistoryCountText");
+            OnPropertyChanged("HasHistory");
         }
 
         private static double?[] Append(double?[] series, double? value)

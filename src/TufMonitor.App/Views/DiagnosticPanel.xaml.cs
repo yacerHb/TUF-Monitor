@@ -119,7 +119,7 @@ namespace TufMonitor.Views
                 if (!d.NvmeLogAvailable) { Line(DriveList, "SMART", L.T("Non exposé sans droits administrateur")); continue; }
                 Line(DriveList, L.T("Vie estimée"), Formatting.Percent(d.RemainingLife) + L.T(" · réserve ") + Formatting.Percent(d.AvailableSpare));
                 Line(DriveList, L.T("Température"), Formatting.Temperature(d.TemperatureC));
-                Line(DriveList, L.T("Données écrites"), Formatting.Number(d.WrittenTb, 1) + " To");
+                Line(DriveList, L.T("Données écrites"), Formatting.Bytes(d.WrittenTb * 1099511627776.0, 1));
                 Line(DriveList, L.T("Utilisation"), d.PowerOnHours + " h · " + d.PowerCycles + L.T(" démarrages · ") + d.UnsafeShutdowns + L.T(" arrêts brutaux"));
                 Line(DriveList, L.T("Erreurs"), d.MediaErrors.ToString());
             }

@@ -29,10 +29,14 @@ namespace TufMonitor.Views
             InitializeComponent();
             DataContext = _viewModel;
             _viewModel.PropertyChanged += (s, e) => { if (e.PropertyName == "CurrentPage") ShowPage(_viewModel.CurrentPage); };
+            IsVisibleChanged += (s, e) => UpdateDisplayed();
+            StateChanged += (s, e) => UpdateDisplayed();
             UiTranslator.Apply(this);
             ApplyAppearance();
             VersionText.Text = "v" + typeof(MainWindow).Assembly.GetName().Version.ToString(3);
         }
+
+        private void UpdateDisplayed() { _viewModel.IsDisplayed = IsVisible && WindowState != WindowState.Minimized; }
 
         private static FrameworkElement CreatePage(string key)
         {
@@ -87,6 +91,7 @@ namespace TufMonitor.Views
                 _viewModel.Start();
                 AppServices.Current.Remote.Apply();
                 ApplyAppearance();
+                CheckUpdates();
             }
         }
 
@@ -101,6 +106,21 @@ namespace TufMonitor.Views
             if (!IsVisible) Show();
             if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
             Activate();
+        }
+
+        private async void CheckUpdates()
+        {
+            AppearanceConfig look = AppServices.Current.Config.Value.Appearance;
+            if (!look.WeeklyUpdateCheck || DateTime.Now - look.LastUpdateCheck < TimeSpan.FromDays(7)) return;
+            try
+            {
+                Version current = typeof(MainWindow).Assembly.GetName().Version;
+                UpdateInfo info = await System.Threading.Tasks.Task.Run(() => UpdateChecker.Check(current));
+                look.LastUpdateCheck = DateTime.Now;
+                AppServices.Current.Config.Save();
+                if (info != null && info.IsNewer) AppServices.Current.Notify(L.T("Mise à jour disponible"), "TUF Monitor " + info.Version + " · " + L.T("voir Paramètres"), "info");
+            }
+            catch (Exception ex) { AppLog.Error("Mise à jour", ex); }
         }
 
         private void Window_Closed(object sender, EventArgs e)

@@ -61,12 +61,26 @@ namespace TufMonitor.Monitoring
         public uint? FanModeRaw { get; set; }
         public uint? CpuFanRaw { get; set; }
         public uint? GpuFanRaw { get; set; }
+        public uint? MidFanRaw { get; set; }
         public uint? ChargeRaw { get; set; }
         public uint? KeyboardRaw { get; set; }
         public int? Profile { get { return AsusHardware.ProfileValue(ProfileRaw); } }
         public int? FanMode { get { return AsusHardware.ProfileValue(FanModeRaw); } }
         public int? CpuRpm { get { return AsusHardware.FanRpm(CpuFanRaw); } }
         public int? GpuRpm { get { return AsusHardware.FanRpm(GpuFanRaw); } }
+        public int? MidRpm { get { return AsusHardware.FanRpm(MidFanRaw); } }
+        /// <summary>Fonctions réellement exposées par ce modèle.</summary>
+        public List<string> Capabilities()
+        {
+            var list = new List<string>();
+            if (Profile.HasValue) list.Add("Profils"); else if (FanMode.HasValue) list.Add("Mode de ventilation");
+            if (CpuRpm.HasValue) list.Add("Ventilateur CPU");
+            if (GpuRpm.HasValue) list.Add("Ventilateur GPU");
+            if (MidRpm.HasValue) list.Add("Ventilateur central");
+            if (ChargeLimit.HasValue) list.Add("Limite de charge");
+            if (Keyboard.HasValue) list.Add("Rétroéclairage du clavier");
+            return list;
+        }
         public int? ChargeLimit { get { return AsusHardware.ChargeValue(ChargeRaw); } }
         public int? Keyboard { get { return AsusHardware.KeyboardValue(KeyboardRaw); } }
         /// <summary>Vrai si seul l'ancien point d'entrée « fan boost mode » (0x00110018) expose un état lisible.</summary>
@@ -83,6 +97,7 @@ namespace TufMonitor.Monitoring
         public const uint FanModeDevice = 0x00110018;
         public const uint CpuFanDevice = 0x00110013;
         public const uint GpuFanDevice = 0x00110014;
+        public const uint MidFanDevice = 0x00110031;
         public const uint ChargeDevice = 0x00120057;
         public const uint KeyboardDevice = 0x00050021;
         public const uint CpuTemperatureDevice = 0x00120094;
@@ -126,7 +141,7 @@ namespace TufMonitor.Monitoring
             return new AsusState {
                 ProfileRaw = _firmware.Read(ProfileDevice), FanModeRaw = _firmware.Read(FanModeDevice),
                 CpuFanRaw = _firmware.Read(CpuFanDevice), GpuFanRaw = _firmware.Read(GpuFanDevice),
-                ChargeRaw = _firmware.Read(ChargeDevice), KeyboardRaw = _firmware.Read(KeyboardDevice)
+                MidFanRaw = _firmware.Read(MidFanDevice), ChargeRaw = _firmware.Read(ChargeDevice), KeyboardRaw = _firmware.Read(KeyboardDevice)
             };
         }
         private AsusChangeResult Apply(uint id, int value, uint payload, Func<uint?, int?> decode)

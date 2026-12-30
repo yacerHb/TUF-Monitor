@@ -39,6 +39,8 @@ namespace TufMonitor.Views
             HexBox.Text = Look.Accent ?? "";
             TraySwitch.IsChecked = Look.TrayIcon; CloseSwitch.IsChecked = Look.CloseToTray; TopmostSwitch.IsChecked = Look.CompactTopmost; ChartsSwitch.IsChecked = Look.ShowCharts;
             CloseSwitch.IsEnabled = Look.TrayIcon;
+            WeeklySwitch.IsChecked = Look.WeeklyUpdateCheck;
+            AboutText.Text = "TUF Monitor " + typeof(App).Assembly.GetName().Version.ToString(3) + (ConfigStore.Portable ? " · " + L.T("version portable") : "");
             NotifySwitch.IsChecked = Alerts.Enabled; QuietSwitch.IsChecked = Alerts.QuietInGame;
             try { AutoStartSwitch.IsChecked = AutoStart.Enabled; } catch { AutoStartSwitch.IsEnabled = false; }
             _loading = false;
@@ -105,6 +107,31 @@ namespace TufMonitor.Views
                 if (AutoStartSwitch.IsChecked == true && !Look.TrayIcon) { TraySwitch.IsChecked = true; Behaviour_Changed(null, null); }
             }
             catch (Exception ex) { StatusText.Text = ex.Message; }
+        }
+
+        private void Weekly_Click(object sender, RoutedEventArgs e) { Look.WeeklyUpdateCheck = WeeklySwitch.IsChecked == true; _services.Config.Save(); }
+
+        private string _updateUrl;
+        private async void Update_Click(object sender, RoutedEventArgs e)
+        {
+            if (_updateUrl != null) { using (Process.Start(new ProcessStartInfo(_updateUrl) { UseShellExecute = true })) { } return; }
+            UpdateButton.IsEnabled = false;
+            UpdateText.Text = L.T("Vérification en cours…");
+            try
+            {
+                Version current = typeof(App).Assembly.GetName().Version;
+                UpdateInfo info = await System.Threading.Tasks.Task.Run(() => UpdateChecker.Check(current));
+                if (info == null) UpdateText.Text = L.T("Aucune version publiée pour le moment.");
+                else if (!info.IsNewer) UpdateText.Text = L.T("TUF Monitor est à jour.");
+                else
+                {
+                    _updateUrl = info.Url;
+                    UpdateText.Text = L.T("Nouvelle version disponible :") + " " + info.Version;
+                    UpdateButton.Content = L.T("Ouvrir la page de téléchargement");
+                }
+            }
+            catch (Exception ex) { UpdateText.Text = L.T("Vérification impossible :") + " " + ex.Message; }
+            finally { UpdateButton.IsEnabled = true; }
         }
 
         private void Compact_Click(object sender, RoutedEventArgs e) { if (Main != null) Main.ShowCompact(); }

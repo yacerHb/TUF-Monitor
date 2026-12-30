@@ -48,8 +48,7 @@ namespace TufMonitor.Services
             }
             else
             {
-                string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-                SettingsPath = Path.Combine(local, DefaultFolderName, DefaultFileName);
+                SettingsPath = Path.Combine(ConfigStore.DataFolder, DefaultFileName);
             }
         }
 

@@ -61,6 +61,16 @@
                 <StackPanel Grid.Column="2">
                     <Border Style="{StaticResource PanelCard}">
                         <StackPanel>
+                            <DockPanel>
+                                <Button x:Name="UpdateButton" DockPanel.Dock="Right" Content="Rechercher une mise à jour" Style="{StaticResource GhostButton}" Margin="0,0,0,6" Click="Update_Click"/>
+                                <TextBlock x:Name="AboutText" Style="{StaticResource PanelTitle}" VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <TextBlock x:Name="UpdateText" Style="{StaticResource PanelText}" Text="La vérification interroge GitHub. Rien n'est téléchargé ni installé automatiquement."/>
+                            <CheckBox x:Name="WeeklySwitch" Content="Vérifier une fois par semaine" Style="{StaticResource Switch}" Click="Weekly_Click"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource PanelCard}">
+                        <StackPanel>
                             <TextBlock Text="Tableau de bord" Style="{StaticResource PanelTitle}"/>
                             <StackPanel x:Name="CardList"/>
                             <CheckBox x:Name="ChartsSwitch" Content="Afficher les graphiques" Style="{StaticResource Switch}" Click="Behaviour_Changed"/>

@@ -93,6 +93,8 @@ namespace TufMonitor.Views
             BatteryHealthText.Text = _battery.HealthPercent.HasValue
                 ? string.Format(L.T("Santé estimée : {0:F1} % · {1:F1} / {2:F1} Wh"), _battery.HealthPercent.Value, _battery.FullMwh.Value / 1000.0, _battery.DesignMwh.Value / 1000.0)
                 : L.T("Santé : indisponible (capacités non exposées ou batterie non identifiée)");
+            var detected = _state.Capabilities();
+            CapabilityText.Text = detected.Count == 0 ? L.T("Aucune fonction ASUS détectée sur cet ordinateur.") : L.T("Fonctions détectées :") + " " + string.Join(", ", System.Linq.Enumerable.Select(detected, L.T)) + (_state.MidRpm.HasValue ? " (" + Rpm(_state.MidRpm) + L.T(" tr/min au centre)") : "");
             RawText.Text = L.T("Accès : ") + AppServices.Current.Firmware.Transport + "\nProfil : " + Raw(_state.ProfileRaw) + "  |  Ventilation : " + Raw(_state.FanModeRaw) +
                 "\nCPU : " + Raw(_state.CpuFanRaw) + "  |  GPU : " + Raw(_state.GpuFanRaw) +
                 "\nCharge : " + Raw(_state.ChargeRaw) + L.T("  |  Clavier : ") + Raw(_state.KeyboardRaw);

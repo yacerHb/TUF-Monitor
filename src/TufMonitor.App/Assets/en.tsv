@@ -816,3 +816,32 @@ Défaillant	Failing
 Inconnu	Unknown
 PDH (tous GPU)	PDH (all GPUs)
 Diagnostic TUF Monitor	TUF Monitor diagnostics
+Mise à jour disponible	Update available
+voir Paramètres	see Settings
+Rechercher une mise à jour	Check for updates
+La vérification interroge GitHub. Rien n'est téléchargé ni installé automatiquement.	The check contacts GitHub. Nothing is downloaded or installed automatically.
+Vérifier une fois par semaine	Check once a week
+version portable	portable version
+Vérification en cours…	Checking…
+Aucune version publiée pour le moment.	No version published yet.
+TUF Monitor est à jour.	TUF Monitor is up to date.
+Nouvelle version disponible :	New version available:
+Ouvrir la page de téléchargement	Open the download page
+Vérification impossible :	Check failed:
+Aucune fonction ASUS détectée sur cet ordinateur.	No ASUS function detected on this computer.
+Fonctions détectées :	Functions detected:
+tr/min au centre)	rpm in the middle)
+Profils	Profiles
+Mode de ventilation	Fan mode
+Ventilateur central	Middle fan
+Limite de charge	Charge limit
+SSD en alerte	SSD alert
+SSD chaud	Hot SSD
+Services ASUS actifs	Active ASUS services
+signale un problème. Sauvegardez vos données.	reports a problem. Back up your data.
+Mesures	Readings
+Mesure	Reading
+Actuelle	Current
+Programme	Program
+Emplacement	Location
+Heures	Hours

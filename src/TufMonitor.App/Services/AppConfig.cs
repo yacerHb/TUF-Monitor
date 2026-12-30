@@ -108,6 +108,8 @@ namespace TufMonitor.Services
         public bool TrayIcon { get; set; }
         public bool CloseToTray { get; set; }
         public bool CompactTopmost { get; set; }
+        public bool WeeklyUpdateCheck { get; set; }
+        public DateTime LastUpdateCheck { get; set; }
         public List<WidgetConfig> Widgets { get; set; }
 
         public AppearanceConfig() { Theme = "dark"; Language = "fr"; Cards = new List<string> { "cpu", "ram", "gpu", "disk" }; ShowCharts = true; TrayIcon = true; CompactTopmost = true; Widgets = new List<WidgetConfig>(); }
@@ -188,9 +190,21 @@ namespace TufMonitor.Services
         public event Action Changed;
 
         /// <summary>Dossier des données : %LOCALAPPDATA%\TUFMonitor.</summary>
-        public static string DataFolder
+        public static string DataFolder { get { return Folder.Value; } }
+        public static bool Portable { get { return File.Exists(Marker(ProgramFolder)); } }
+        private static readonly Lazy<string> Folder = new Lazy<string>(() => ResolveFolder(ProgramFolder));
+        private static string ProgramFolder { get { return Path.GetDirectoryName(typeof(ConfigStore).Assembly.Location); } }
+        private static string Marker(string program) { return Path.Combine(program, "portable.txt"); }
+
+        /// <summary>Un fichier portable.txt à côté de l'exécutable place les données dans son sous-dossier « data ».</summary>
+        public static string ResolveFolder(string program)
         {
-            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), SettingsStore.DefaultFolderName); }
+            if (File.Exists(Marker(program)))
+            {
+                string data = Path.Combine(program, "data");
+                try { Directory.CreateDirectory(data); return data; } catch { /* support protégé en écriture : dossier habituel */ }
+            }
+            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), SettingsStore.DefaultFolderName);
         }
 
         public ConfigStore(string path = null)

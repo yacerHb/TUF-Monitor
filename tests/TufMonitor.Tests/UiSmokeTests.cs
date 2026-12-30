@@ -21,8 +21,10 @@ namespace TufMonitor.Tests
         public static void EnsureApp()
         {
             if (_app != null) return;
-            _app = new TufMonitor.App { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+            TufMonitor.App.HostedByTests = true;
+            _app = new TufMonitor.App();
             _app.InitializeComponent();
+            _app.ShutdownMode = ShutdownMode.OnExplicitShutdown; // après InitializeComponent, qui applique App.xaml
         }
 
         public static void Pump(int milliseconds)

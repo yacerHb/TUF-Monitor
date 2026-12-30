@@ -44,6 +44,13 @@ namespace TufMonitor.Views
             }
         }
 
+        public void BringToFront()
+        {
+            if (!IsVisible) Show();
+            if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+            Activate();
+        }
+
         private void Window_Closed(object sender, EventArgs e)
         {
             _viewModel.Dispose();

@@ -1,0 +1,27 @@
+<Window x:Class="TufMonitor.Views.GamingOverlay"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="TUF Monitor Overlay" Width="232" SizeToContent="Height" WindowStyle="None" AllowsTransparency="True"
+        Background="Transparent" ShowInTaskbar="False" ShowActivated="False" Topmost="True" Focusable="False"
+        ResizeMode="NoResize" FontFamily="Segoe UI" IsHitTestVisible="False" SourceInitialized="Overlay_SourceInitialized">
+    <Border x:Name="Card" CornerRadius="11" BorderBrush="#33475569" BorderThickness="1" Padding="15,11,15,12">
+        <Border.Background><SolidColorBrush x:Name="CardBackground" Color="#0B111C"/></Border.Background>
+        <StackPanel>
+            <TextBlock Text="TUF MONITOR" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentCyanBrush}"/>
+            <TextBlock x:Name="FpsText" Text="— FPS" FontSize="29" FontWeight="Bold" Foreground="#34D399" LineHeight="35"/>
+            <TextBlock x:Name="LowText" Text="1 % low : —" FontSize="11.5" Foreground="#94A3B8" Margin="0,0,0,7"/>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="20"/><RowDefinition Height="20"/><RowDefinition Height="20"/><RowDefinition Height="20"/></Grid.RowDefinitions>
+                <TextBlock Text="CPU" Foreground="#22D3EE" FontWeight="SemiBold" FontSize="12"/>
+                <TextBlock Grid.Row="1" Text="GPU" Foreground="#34D399" FontWeight="SemiBold" FontSize="12"/>
+                <TextBlock Grid.Row="2" Text="RAM" Foreground="#A78BFA" FontWeight="SemiBold" FontSize="12"/>
+                <TextBlock Grid.Row="3" Text="VRAM" Foreground="#FBBF24" FontWeight="SemiBold" FontSize="12"/>
+                <TextBlock x:Name="CpuText" Grid.Column="1" Text="—" Foreground="#F0F5FA" HorizontalAlignment="Right" FontSize="12"/>
+                <TextBlock x:Name="GpuText" Grid.Column="1" Grid.Row="1" Text="—" Foreground="#F0F5FA" HorizontalAlignment="Right" FontSize="12"/>
+                <TextBlock x:Name="RamText" Grid.Column="1" Grid.Row="2" Text="—" Foreground="#F0F5FA" HorizontalAlignment="Right" FontSize="12"/>
+                <TextBlock x:Name="VramText" Grid.Column="1" Grid.Row="3" Text="—" Foreground="#F0F5FA" HorizontalAlignment="Right" FontSize="12"/>
+            </Grid>
+        </StackPanel>
+    </Border>
+</Window>

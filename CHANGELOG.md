@@ -2,6 +2,21 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Une version n'est « validée » qu'après essai sur le FX506LH.
 
+## [1.3.0] — en attente de validation matérielle
+
+### Ajouté
+- FPS, frametime, moyenne, minimum, maximum et 1 % low par ETW, la méthode de PresentMon. Rien n'est injecté dans les jeux.
+- Module de mesure élevé, lancé uniquement à la demande (UAC). Il n'accepte aucune commande et s'arrête avec l'application.
+- Overlay transparent aux clics : FPS, CPU, GPU, RAM, VRAM ; position et opacité réglables.
+- Bibliothèque Steam, Epic et manuelle ; détection du jeu au premier plan ; lancement rapide.
+- Profil ASUS par jeu, restauré à la fermeture sauf changement manuel.
+- Historique et comparaison de sessions ; alertes thermiques avec délai.
+- Pages créées à la première visite, instance unique, journal de diagnostic local.
+
+### Limites
+- Overlay invisible en plein écran exclusif.
+- Vulkan et OpenGL : comptage par le noyau graphique, à confirmer sur le PC.
+
 ## [1.2.0] — en attente de validation matérielle
 
 ### Ajouté

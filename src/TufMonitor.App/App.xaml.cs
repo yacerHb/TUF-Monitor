@@ -2,6 +2,7 @@ using System;
 using System.Threading;
 using System.Windows;
 using System.Windows.Threading;
+using TufMonitor.Gaming;
 using TufMonitor.Services;
 using TufMonitor.Views;
 
@@ -19,6 +20,14 @@ namespace TufMonitor
         {
             base.OnStartup(e);
             if (HostedByTests) return;
+            if (e.Args.Length == 3 && e.Args[0] == PresentFeed.HelperArgument)
+            {
+                int code = 1, parent;
+                try { if (int.TryParse(e.Args[2], out parent)) code = PresentFeed.RunHelper(e.Args[1], parent); }
+                catch (Exception ex) { AppLog.Error("Module FPS", ex); }
+                Shutdown(code);
+                return;
+            }
             DispatcherUnhandledException += OnDispatcherUnhandledException;
 
             bool first;
@@ -36,6 +45,12 @@ namespace TufMonitor
             ThreadPool.RegisterWaitForSingleObject(_show, (state, timeout) =>
                 Dispatcher.BeginInvoke(new Action(window.BringToFront)), null, Timeout.Infinite, false);
             window.Show();
+        }
+
+        protected override void OnExit(ExitEventArgs e)
+        {
+            if (MainWindow != null && !HostedByTests) AppServices.Current.Dispose();
+            base.OnExit(e);
         }
 
         private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)

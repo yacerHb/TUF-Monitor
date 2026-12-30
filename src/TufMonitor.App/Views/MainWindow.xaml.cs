@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
@@ -6,6 +7,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
 using Microsoft.Win32;
+using TufMonitor.Services;
 using TufMonitor.ViewModels;
 
 namespace TufMonitor.Views
@@ -13,13 +15,40 @@ namespace TufMonitor.Views
     public partial class MainWindow : Window
     {
         private readonly MainViewModel _viewModel = new MainViewModel();
+        private readonly Dictionary<string, FrameworkElement> _pages = new Dictionary<string, FrameworkElement>();
+        private GamingOverlay _overlay;
         private bool _started;
 
         public MainWindow()
         {
             InitializeComponent();
             DataContext = _viewModel;
+            _viewModel.PropertyChanged += (s, e) => { if (e.PropertyName == "CurrentPage") ShowPage(_viewModel.CurrentPage); };
             VersionText.Text = "v" + typeof(MainWindow).Assembly.GetName().Version.ToString(3);
+        }
+
+        private static FrameworkElement CreatePage(string key)
+        {
+            switch (key)
+            {
+                case "gaming": return new GamingPanel();
+                default: return null;
+            }
+        }
+
+        private void ShowPage(string key)
+        {
+            foreach (RadioButton item in NavPanel.Children.OfType<RadioButton>()) item.IsChecked = (string)item.Tag == key;
+            foreach (FrameworkElement page in _pages.Values) page.Visibility = Visibility.Collapsed;
+            FrameworkElement current;
+            if (!_pages.TryGetValue(key, out current))
+            {
+                current = CreatePage(key);
+                if (current == null) return;
+                _pages[key] = current;
+                PageHost.Children.Add(current);
+            }
+            current.Visibility = Visibility.Visible;
         }
 
         private void Window_SourceInitialized(object sender, EventArgs e)
@@ -40,8 +69,15 @@ namespace TufMonitor.Views
             if (!_started)
             {
                 _started = true;
+                _overlay = new GamingOverlay();
+                AppServices.Current.Notification += OnNotification;
                 _viewModel.Start();
             }
+        }
+
+        private void OnNotification(string title, string text, string category)
+        {
+            Dispatcher.BeginInvoke(new Action(() => ToastWindow.Show(title, text, category)));
         }
 
         public void BringToFront()
@@ -53,6 +89,8 @@ namespace TufMonitor.Views
 
         private void Window_Closed(object sender, EventArgs e)
         {
+            AppServices.Current.Notification -= OnNotification;
+            if (_overlay != null) _overlay.Close();
             _viewModel.Dispose();
         }
 

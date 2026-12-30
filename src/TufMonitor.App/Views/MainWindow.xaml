@@ -17,6 +17,7 @@
         <Geometry x:Key="IconProcesses">M3,6H7V10H3V6M9,6H21V8H9V6M3,11H7V15H3V11M9,11H21V13H9V11M3,16H7V20H3V16M9,16H21V18H9V16Z</Geometry>
         <Geometry x:Key="IconHardware">M15,9H9V15H15V9M13,13H11V11H13V13M21,11V9H19V7C19,5.89 18.1,5 17,5H15V3H13V5H11V3H9V5H7C5.89,5 5,5.9 5,7V9H3V11H5V13H3V15H5V17C5,18.11 5.9,19 7,19H9V21H11V19H13V21H15V19H17C18.11,19 19,18.11 19,17V15H21V13H19V11H21M17,17H7V7H17V17Z</Geometry>
         <Geometry x:Key="IconHistory">M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4M12.5,7V12.25L17,14.92L16.25,16.15L11,13V7H12.5Z</Geometry>
+        <Geometry x:Key="IconGaming">M7,6H17A5,5 0 0,1 22,11V15.5A3.5,3.5 0 0,1 18.5,19C17.4,19 16.4,18.5 15.8,17.7L14,15.5H10L8.2,17.7C7.6,18.5 6.6,19 5.5,19A3.5,3.5 0 0,1 2,15.5V11A5,5 0 0,1 7,6M6,9V11H4.5V12.5H6V14.5H7.5V12.5H9V11H7.5V9H6M16,9A1,1 0 0,0 16,11A1,1 0 0,0 16,9M18,12A1,1 0 0,0 18,14A1,1 0 0,0 18,12Z</Geometry>
         <Geometry x:Key="IconCpu">M15,9H9V15H15V9M13,13H11V11H13V13M21,11V9H19V7C19,5.89 18.1,5 17,5H15V3H13V5H11V3H9V5H7C5.89,5 5,5.9 5,7V9H3V11H5V13H3V15H5V17C5,18.11 5.9,19 7,19H9V21H11V19H13V21H15V19H17C18.11,19 19,18.11 19,17V15H21V13H19V11H21M17,17H7V7H17V17Z</Geometry>
         <Geometry x:Key="IconRam">M2,5H22V17H2V5M4,7V15H20V7H4M6,9H8V13H6V9M10,9H12V13H10V9M14,9H16V13H14V9M18,9H20V13H18V9M5,17V21H7V17M10,17V21H12V17M17,17V21H19V17Z</Geometry>
         <Geometry x:Key="IconGpu">M20.38,8.57L23,6L20.38,3.43L18.55,5.26C16.95,3.87 14.82,3 12.5,3A9.5,9.5 0 0,0 3,12.5A9.5,9.5 0 0,0 12.5,22A9.5,9.5 0 0,0 22,12.5C22,11.43 21.79,10.4 21.39,9.47L20.38,8.57M12.5,20A7.5,7.5 0 0,1 5,12.5A7.5,7.5 0 0,1 12.5,5C14.25,5 15.86,5.6 17.13,6.62L14.14,9.61C13.62,9.39 13.07,9.25 12.5,9.25A3.25,3.25 0 0,0 9.25,12.5A3.25,3.25 0 0,0 12.5,15.75A3.25,3.25 0 0,0 15.75,12.5C15.75,11.93 15.61,11.38 15.39,10.86L18.38,7.87C19.4,9.14 20,10.75 20,12.5A7.5,7.5 0 0,1 12.5,20Z</Geometry>
@@ -93,7 +94,7 @@
                 </Border>
 
                 <!-- Navigation -->
-                <StackPanel Grid.Row="2">
+                <StackPanel x:Name="NavPanel" Grid.Row="2">
                     <RadioButton x:Name="NavDashboard" Style="{StaticResource NavRadioStyle}" GroupName="Nav" IsChecked="True" Tag="dashboard" Click="NavButton_Click" AutomationProperties.Name="Tableau de bord">
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource IconDashboard}" Width="16" Height="16" Stretch="Uniform" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type RadioButton}}}" VerticalAlignment="Center"/>
@@ -110,6 +111,12 @@
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource IconHardware}" Width="16" Height="16" Stretch="Uniform" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type RadioButton}}}" VerticalAlignment="Center"/>
                             <TextBlock Text="Contrôle ASUS" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="NavGaming" Style="{StaticResource NavRadioStyle}" GroupName="Nav" Tag="gaming" Click="NavButton_Click" AutomationProperties.Name="Gaming">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource IconGaming}" Width="16" Height="16" Stretch="Uniform" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type RadioButton}}}" VerticalAlignment="Center"/>
+                            <TextBlock Text="Gaming" Margin="10,0,0,0" VerticalAlignment="Center"/>
                         </StackPanel>
                     </RadioButton>
                     <RadioButton x:Name="NavProcesses" Style="{StaticResource NavRadioStyle}" GroupName="Nav" Tag="processes" Click="NavButton_Click" AutomationProperties.Name="Processus">
@@ -434,6 +441,9 @@
                 <!-- ================= PAGE : CONTRÔLE ================= -->
                 <views:PcControlPanel x:Name="PcControlsPage" Visibility="{Binding IsControlsVisible, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
                 <views:AsusControlPanel x:Name="AsusControlsPage" Visibility="{Binding IsAsusVisible, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
+
+                <!-- Pages créées à la première visite -->
+                <Grid x:Name="PageHost"/>
 
                 <!-- ================= PAGE : MATÉRIEL ================= -->
                 <Grid Visibility="{Binding IsHardwareVisible, Converter={StaticResource BoolToVis}}">

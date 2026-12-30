@@ -113,12 +113,18 @@ namespace TufMonitor.Tests
                 Console.WriteLine("  MESURE  premier échantillon après " + watch.ElapsedMilliseconds + " ms");
                 Assert.True(vm.HasHistory, "Aucun échantillon (IsLoaded=" + window.IsLoaded + ", IsVisible=" + window.IsVisible + ", ActualWidth=" + window.ActualWidth + ", " + vm.LastUpdateText + ", matériel=" + vm.IsHardwareLoaded + ") : " + string.Join(" | ", TufMonitor.Services.AppLog.Tail()));
                 UiHost.Pump(4000);
-                foreach (string page in new[] { "dashboard", "controls", "asus", "processes", "hardware", "history" })
+                foreach (string page in new[] { "dashboard", "controls", "asus", "gaming", "processes", "hardware", "history" })
                 {
                     vm.Navigate(page);
                     UiHost.Pump(page == "asus" ? 2500 : 1300);
                     UiHost.Capture((FrameworkElement)window.Content, page);
                 }
+
+                GamingOverlay.Preview = true;
+                UiHost.Pump(1500);
+                foreach (Window other in Application.Current.Windows)
+                    if (other is GamingOverlay) { Assert.True(other.IsVisible, "Overlay absent en aperçu."); UiHost.Capture((FrameworkElement)other.Content, "overlay"); }
+                GamingOverlay.Preview = false;
             }
             finally { window.Close(); }
         }

@@ -1,0 +1,107 @@
+<UserControl x:Class="TufMonitor.Views.GamingPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             IsVisibleChanged="Panel_IsVisibleChanged">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="0,0,8,8">
+            <!-- Session en cours -->
+            <Border Style="{StaticResource PanelCard}">
+                <StackPanel>
+                    <DockPanel>
+                        <Button x:Name="ElevateButton" DockPanel.Dock="Right" Content="Autoriser la mesure des FPS" Style="{StaticResource AccentButtonStyle}" Click="Elevate_Click" Visibility="Collapsed" VerticalAlignment="Top"/>
+                        <TextBlock x:Name="GameTitle" Text="Aucun jeu en cours" Style="{StaticResource PanelTitle}" FontSize="17"/>
+                    </DockPanel>
+                    <TextBlock x:Name="FeedText" Style="{StaticResource PanelText}"/>
+                    <UniformGrid Columns="6" Margin="0,4,0,0">
+                        <StackPanel><TextBlock x:Name="FpsValue" Text="—" Style="{StaticResource MetricValue}" Foreground="{DynamicResource AccentGreenBrush}"/><TextBlock Text="FPS" Style="{StaticResource PanelText}" Margin="0"/></StackPanel>
+                        <StackPanel><TextBlock x:Name="FrametimeValue" Text="—" Style="{StaticResource MetricValue}"/><TextBlock Text="Frametime (ms)" Style="{StaticResource PanelText}" Margin="0"/></StackPanel>
+                        <StackPanel><TextBlock x:Name="AverageValue" Text="—" Style="{StaticResource MetricValue}"/><TextBlock Text="Moyenne" Style="{StaticResource PanelText}" Margin="0"/></StackPanel>
+                        <StackPanel><TextBlock x:Name="LowValue" Text="—" Style="{StaticResource MetricValue}"/><TextBlock Text="1 % low" Style="{StaticResource PanelText}" Margin="0"/></StackPanel>
+                        <StackPanel><TextBlock x:Name="MinimumValue" Text="—" Style="{StaticResource MetricValue}"/><TextBlock Text="Minimum" Style="{StaticResource PanelText}" Margin="0"/></StackPanel>
+                        <StackPanel><TextBlock x:Name="MaximumValue" Text="—" Style="{StaticResource MetricValue}"/><TextBlock Text="Maximum" Style="{StaticResource PanelText}" Margin="0"/></StackPanel>
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <Border Style="{StaticResource PanelCard}">
+                    <StackPanel>
+                        <TextBlock Text="Overlay" Style="{StaticResource PanelTitle}"/>
+                        <CheckBox x:Name="DetectSwitch" Content="Détecter automatiquement les jeux" Style="{StaticResource Switch}" Click="Option_Changed"/>
+                        <CheckBox x:Name="OverlaySwitch" Content="Afficher l'overlay pendant une partie" Style="{StaticResource Switch}" Click="Option_Changed"/>
+                        <CheckBox x:Name="PreviewSwitch" Content="Aperçu sur le bureau" Style="{StaticResource Switch}" Click="Preview_Click"/>
+                        <DockPanel Margin="0,8,0,0">
+                            <TextBlock Text="Position" Style="{StaticResource PanelLabel}" Width="80"/>
+                            <ComboBox x:Name="CornerBox" Style="{StaticResource Combo}" SelectionChanged="Option_Changed">
+                                <ComboBoxItem Tag="TopLeft" Content="En haut à gauche"/>
+                                <ComboBoxItem Tag="TopRight" Content="En haut à droite"/>
+                                <ComboBoxItem Tag="BottomLeft" Content="En bas à gauche"/>
+                                <ComboBoxItem Tag="BottomRight" Content="En bas à droite"/>
+                            </ComboBox>
+                        </DockPanel>
+                        <DockPanel Margin="0,10,0,4">
+                            <TextBlock Text="Opacité" Style="{StaticResource PanelLabel}" Width="80"/>
+                            <Slider x:Name="OpacitySlider" Minimum="30" Maximum="100" ValueChanged="Slider_Changed"/>
+                        </DockPanel>
+                        <TextBlock Text="Visible en mode fenêtré ou plein écran sans bordure. Rien n'est injecté dans le jeu." Style="{StaticResource PanelText}" Margin="0,6,0,0" FontSize="11"/>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource PanelCard}">
+                    <StackPanel>
+                        <TextBlock Text="Alertes thermiques" Style="{StaticResource PanelTitle}"/>
+                        <CheckBox x:Name="AlertSwitch" Content="Avertir en cas de température élevée" Style="{StaticResource Switch}" Click="Option_Changed"/>
+                        <DockPanel Margin="0,10,0,4">
+                            <TextBlock x:Name="CpuAlertText" DockPanel.Dock="Right" Style="{StaticResource PanelLabel}" Width="50" Margin="10,0,0,0"/>
+                            <TextBlock Text="CPU" Style="{StaticResource PanelLabel}" Width="50"/>
+                            <Slider x:Name="CpuAlertSlider" Minimum="60" Maximum="105" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="Slider_Changed"/>
+                        </DockPanel>
+                        <DockPanel Margin="0,6,0,4">
+                            <TextBlock x:Name="GpuAlertText" DockPanel.Dock="Right" Style="{StaticResource PanelLabel}" Width="50" Margin="10,0,0,0"/>
+                            <TextBlock Text="GPU" Style="{StaticResource PanelLabel}" Width="50"/>
+                            <Slider x:Name="GpuAlertSlider" Minimum="60" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="Slider_Changed"/>
+                        </DockPanel>
+                        <TextBlock Text="L'alerte part après trois mesures consécutives, puis se tait pendant cinq minutes. Un capteur absent ne déclenche rien." Style="{StaticResource PanelText}" Margin="0,6,0,0" FontSize="11"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Bibliothèque -->
+            <Border Style="{StaticResource PanelCard}">
+                <StackPanel>
+                    <DockPanel>
+                        <WrapPanel DockPanel.Dock="Right">
+                            <Button Content="Rechercher Steam et Epic" Style="{StaticResource GhostButton}" Click="Scan_Click"/>
+                            <Button Content="Ajouter un jeu…" Style="{StaticResource GhostButton}" Margin="0,0,0,8" Click="Add_Click"/>
+                        </WrapPanel>
+                        <TextBlock Text="Bibliothèque" Style="{StaticResource PanelTitle}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <TextBlock x:Name="LibraryStatus" Style="{StaticResource PanelText}"/>
+                    <StackPanel x:Name="GameList"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Sessions -->
+            <Border Style="{StaticResource PanelCard}" Margin="0">
+                <StackPanel>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Effacer l'historique" Style="{StaticResource GhostButton}" Margin="0,0,0,8" Click="ClearSessions_Click"/>
+                        <TextBlock Text="Sessions" Style="{StaticResource PanelTitle}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <TextBlock x:Name="CompareText" Style="{StaticResource PanelText}" Text="Sélectionnez deux sessions (Ctrl + clic) pour les comparer."/>
+                    <DataGrid x:Name="SessionGrid" Style="{StaticResource DarkDataGridStyle}" SelectionMode="Extended" MaxHeight="260" SelectionChanged="Session_SelectionChanged">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="DATE" Binding="{Binding Date}" Width="1.3*" ElementStyle="{StaticResource LeftMonoCellTextStyle}"/>
+                            <DataGridTextColumn Header="JEU" Binding="{Binding Game}" Width="1.8*" ElementStyle="{StaticResource LeftCellTextStyle}"/>
+                            <DataGridTextColumn Header="DURÉE" Binding="{Binding Duration}" Width="0.9*" ElementStyle="{StaticResource RightCellTextStyle}" HeaderStyle="{StaticResource DarkColumnHeaderRightStyle}"/>
+                            <DataGridTextColumn Header="FPS MOY." Binding="{Binding Average}" Width="0.8*" ElementStyle="{StaticResource RightCellTextStyle}" HeaderStyle="{StaticResource DarkColumnHeaderRightStyle}"/>
+                            <DataGridTextColumn Header="1 % LOW" Binding="{Binding Low}" Width="0.8*" ElementStyle="{StaticResource RightCellTextStyle}" HeaderStyle="{StaticResource DarkColumnHeaderRightStyle}"/>
+                            <DataGridTextColumn Header="CPU MAX" Binding="{Binding Cpu}" Width="0.8*" ElementStyle="{StaticResource RightCellTextStyle}" HeaderStyle="{StaticResource DarkColumnHeaderRightStyle}"/>
+                            <DataGridTextColumn Header="GPU MAX" Binding="{Binding Gpu}" Width="0.8*" ElementStyle="{StaticResource RightCellTextStyle}" HeaderStyle="{StaticResource DarkColumnHeaderRightStyle}"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

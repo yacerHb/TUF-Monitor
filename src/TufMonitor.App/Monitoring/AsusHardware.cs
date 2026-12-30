@@ -227,7 +227,8 @@ namespace TufMonitor.Monitoring
             return values;
         }
 
-        public static BatteryState Read()
+        /// <summary>Charge et alimentation uniquement (GetSystemPowerStatus) : assez léger pour chaque cycle.</summary>
+        public static BatteryState ReadQuick()
         {
             var state = new BatteryState();
             PowerStatus power;
@@ -241,6 +242,12 @@ namespace TufMonitor.Monitoring
                     if (power.Life != uint.MaxValue && state.OnAc == false) state.RemainingSeconds = power.Life;
                 }
             }
+            return state;
+        }
+
+        public static BatteryState Read()
+        {
+            BatteryState state = ReadQuick();
             BatteryDetails details = BatteryDevice.TryRead();
             if (details != null)
             {

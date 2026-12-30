@@ -24,7 +24,7 @@ namespace TufMonitor.ViewModels
         public const int HistoryDisplayRows = 300;
         private const int DefaultMaxProcesses = ProcessListFilter.DefaultMaxCount;
 
-        private enum Page { Dashboard, Processes, Hardware, History, Controls, Asus }
+        private enum Page { Dashboard, Processes, Hardware, History, Controls, Asus, Gaming }
 
         private static readonly Brush StatusNeutralBrush = Freeze(0x94, 0xA3, 0xB8);
         private static readonly Brush StatusSuccessBrush = Freeze(0x34, 0xD3, 0x99);
@@ -147,6 +147,7 @@ namespace TufMonitor.ViewModels
                     case Page.History: return "Historique";
                     case Page.Controls: return "Contrôle du PC";
                     case Page.Asus: return "Contrôle ASUS";
+                    case Page.Gaming: return "Gaming";
                     default: return "Tableau de bord";
                 }
             }
@@ -163,10 +164,14 @@ namespace TufMonitor.ViewModels
                     case Page.History: return "Historique des mesures · * GPU = charge globale de tous les adaptateurs";
                     case Page.Controls: return "Audio, écran, multimédia et alimentation";
                     case Page.Asus: return "Profils, ventilation, batterie et clavier";
+                    case Page.Gaming: return "FPS, overlay, bibliothèque et sessions";
                     default: return "Vue d’ensemble en temps réel de votre poste";
                 }
             }
         }
+
+        /// <summary>Clé de la page affichée ; les pages ajoutées depuis la V1.3 sont créées à la première visite.</summary>
+        public string CurrentPage { get { return _currentPage.ToString().ToLowerInvariant(); } }
 
         public bool IsDashboardVisible { get { return _currentPage == Page.Dashboard; } }
         public bool IsProcessesVisible { get { return _currentPage == Page.Processes; } }
@@ -185,11 +190,13 @@ namespace TufMonitor.ViewModels
                 case "history": next = Page.History; break;
                 case "controls": next = Page.Controls; break;
                 case "asus": next = Page.Asus; break;
+                case "gaming": next = Page.Gaming; break;
                 default: next = Page.Dashboard; break;
             }
             if (next == _currentPage) return;
             _currentPage = next;
             _includeProcesses = next == Page.Processes;
+            OnPropertyChanged("CurrentPage");
             OnPropertyChanged("PageTitle");
             OnPropertyChanged("PageSubtitle");
             OnPropertyChanged("IsDashboardVisible");
@@ -263,6 +270,7 @@ namespace TufMonitor.ViewModels
                         if (_includeProcesses) processes = _processSampler.Sample();
                     }
                     if (token.IsCancellationRequested || generation != _loopGeneration) break;
+                    AppServices.Current.Publish(snapshot);
                     Dispatcher dispatcher = Application.Current != null ? Application.Current.Dispatcher : null;
                     if (dispatcher == null) break;
                     await dispatcher.InvokeAsync(new Action(() =>
@@ -393,7 +401,7 @@ namespace TufMonitor.ViewModels
                 string freq = _cpuFrequencyMhz.HasValue && _cpuFrequencyMhz.Value > 0 ? Formatting.Frequency(_cpuFrequencyMhz) : null;
                 string temp = _cpuTemp.HasValue ? Formatting.Temperature(_cpuTemp) : null;
                 if (freq != null && temp != null) return freq + " · " + temp;
-                if (freq != null) return freq + " · Temp. indisponible";
+                if (freq != null) return freq + " · Temp. —";
                 if (temp != null) return "Fréq. — · " + temp;
                 return _tickCount < 2 ? "En cours de mesure…" : "Fréquence et température indisponibles";
             }

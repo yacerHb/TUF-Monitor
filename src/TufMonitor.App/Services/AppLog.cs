@@ -12,8 +12,7 @@ namespace TufMonitor.Services
         private static readonly object Gate = new object();
         private static readonly Queue<string> Recent = new Queue<string>();
         private static string _lastMessage;
-        public static string Folder = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TUFMonitor", "logs");
+        public static string Folder = Path.Combine(ConfigStore.DataFolder, "logs");
 
         public static void Error(string context, Exception ex) { Write("ERREUR", context + " : " + ex); }
         public static void Info(string message) { Write("INFO", message); }

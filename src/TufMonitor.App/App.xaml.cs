@@ -29,6 +29,8 @@ namespace TufMonitor
                 return;
             }
             DispatcherUnhandledException += OnDispatcherUnhandledException;
+            AppDomain.CurrentDomain.UnhandledException += (s, a) => AppLog.Error("Arrêt inattendu", a.ExceptionObject as Exception ?? new Exception("inconnu"));
+            System.Threading.Tasks.TaskScheduler.UnobservedTaskException += (s, a) => { AppLog.Error("Tâche", a.Exception); a.SetObserved(); };
 
             bool first;
             _instance = new Mutex(true, InstanceName, out first);

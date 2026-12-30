@@ -72,10 +72,10 @@ namespace TufMonitor.Diagnostics
             foreach (DriveHealth drive in d.Drives)
             {
                 string name = string.IsNullOrWhiteSpace(drive.Model) ? L.T("Disque ") + drive.Index : drive.Model;
-                if (drive.CriticalWarning > 0 || drive.WindowsStatus == "Défaillant") f.Add(new Finding(Severity.Critical, "SSD en alerte", name + " signale un problème. Sauvegardez vos données."));
+                if (drive.CriticalWarning > 0 || drive.WindowsStatus == "Défaillant") f.Add(new Finding(Severity.Critical, L.T("SSD en alerte"), name + " signale un problème. Sauvegardez vos données."));
                 else if (drive.MediaErrors > 0) f.Add(new Finding(Severity.Warning, L.T("Erreurs de support"), name + " : " + drive.MediaErrors + L.T(" erreur(s) enregistrée(s).")));
                 else if (drive.RemainingLife <= 10) f.Add(new Finding(Severity.Warning, L.T("SSD très usé"), name + " : " + drive.RemainingLife + L.T(" % de vie estimée.")));
-                if (drive.TemperatureC >= 70) f.Add(new Finding(Severity.Warning, "SSD chaud", name + " : " + drive.TemperatureC + " °C."));
+                if (drive.TemperatureC >= 70) f.Add(new Finding(Severity.Warning, L.T("SSD chaud"), name + " : " + drive.TemperatureC + " °C."));
             }
             if (last != null)
             {
@@ -99,7 +99,7 @@ namespace TufMonitor.Diagnostics
             int startup = d.Startup.Count(e => e.Enabled);
             if (startup >= 8) f.Add(new Finding(Severity.Info, L.T("Démarrage chargé"), startup + L.T(" programmes se lancent à l'ouverture de session.")));
             int asus = d.Services.Count(s => s.IsAsus && s.Running);
-            if (asus >= 4) f.Add(new Finding(Severity.Info, "Services ASUS actifs", asus + L.T(" services ASUS tournent en arrière-plan. Leur rôle est décrit dans l'onglet Services.")));
+            if (asus >= 4) f.Add(new Finding(Severity.Info, L.T("Services ASUS actifs"), asus + L.T(" services ASUS tournent en arrière-plan. Leur rôle est décrit dans l'onglet Services.")));
 
             if (f.Count == 0) f.Add(new Finding(Severity.Good, L.T("Rien à signaler"), L.T("Aucun problème détecté dans les données accessibles.")));
             return f.OrderByDescending(x => x.Level).ToList();
@@ -144,7 +144,7 @@ namespace TufMonitor.Diagnostics
             SystemSnapshot last = d.Recent.LastOrDefault();
             if (last != null)
             {
-                Row head = Table(s, "Mesures", "Mesure", "Actuelle", "Moyenne", "Maximum");
+                Row head = Table(s, L.T("Mesures"), L.T("Mesure"), L.T("Actuelle"), L.T("Moyenne"), L.T("Maximum"));
                 Metric(head, L.T("Processeur"), d.Recent.Select(x => x.Cpu.UsagePercent), " %");
                 Metric(head, L.T("Température CPU"), d.Recent.Select(x => x.CpuTemperatureC), " °C");
                 Metric(head, L.T("Carte graphique"), d.Recent.Select(x => x.Gpu.UsagePercent), " %");
@@ -153,7 +153,7 @@ namespace TufMonitor.Diagnostics
                 Metric(head, L.T("Mémoire"), d.Recent.Select(x => x.Memory.IsAvailable ? (double?)x.Memory.UsagePercent : null), " %");
                 s.Append("</table>");
             }
-            Row drives = Table(s, L.T("Stockage"), L.T("Disque"), L.T("État Windows"), L.T("Température"), L.T("Vie estimée"), L.T("Écrit"), "Heures");
+            Row drives = Table(s, L.T("Stockage"), L.T("Disque"), L.T("État Windows"), L.T("Température"), L.T("Vie estimée"), L.T("Écrit"), L.T("Heures"));
             foreach (DriveHealth x in d.Drives) drives(x.Model + " (" + x.Bus + ")", L.T(x.WindowsStatus), Formatting.Temperature(x.TemperatureC), Formatting.Percent(x.RemainingLife), x.WrittenTb.HasValue ? Formatting.Number(x.WrittenTb, 1) + " To" : "—", x.PowerOnHours.HasValue ? x.PowerOnHours.ToString() : "—");
             s.Append("</table>");
             if (d.Battery != null)
@@ -162,13 +162,13 @@ namespace TufMonitor.Diagnostics
                 battery(Formatting.Percent(d.Battery.Percent), Formatting.Percent(d.Battery.HealthPercent), d.Battery.FullMwh.HasValue && d.Battery.DesignMwh.HasValue ? Formatting.Number(d.Battery.FullMwh / 1000.0, 1) + " / " + Formatting.Number(d.Battery.DesignMwh / 1000.0, 1) + " Wh" : "—", d.Battery.CycleCount.HasValue ? d.Battery.CycleCount.ToString() : "—");
                 s.Append("</table>");
             }
-            Row processes = Table(s, L.T("Processus les plus actifs"), L.T("Nom"), "CPU", L.T("Mémoire"), "GPU");
+            Row processes = Table(s, L.T("Processus les plus actifs"), L.T("Nom"), "CPU", L.T("Mémoire"), L.T("GPU"));
             foreach (ProcessSample p in ProcessListFilter.Apply(d.Processes, "", 15)) processes(p.Name, Formatting.Percent(p.CpuPercent, 1), Formatting.MemoryCompact(p.WorkingSetBytes), Formatting.Percent(p.GpuPercent, 1));
             s.Append("</table>");
-            Row startup = Table(s, L.T("Démarrage"), "Programme", "Emplacement", L.T("État"));
+            Row startup = Table(s, L.T("Démarrage"), L.T("Programme"), L.T("Emplacement"), L.T("État"));
             foreach (StartupEntry x in d.Startup) startup(x.Name, x.Location, x.Enabled ? L.T("Activé") : L.T("Désactivé"));
             s.Append("</table>");
-            Row services = Table(s, L.T("Services ASUS et connus"), "Service", L.T("État"), L.T("Démarrage"), L.T("Rôle"));
+            Row services = Table(s, L.T("Services ASUS et connus"), L.T("Service"), L.T("État"), L.T("Démarrage"), L.T("Rôle"));
             foreach (ServiceEntry x in d.Services.Where(x => x.Role != "—")) services(x.DisplayName, x.Status, x.StartMode, x.Role);
             s.Append(L.T("</table><p>« — » : donnée non exposée par le matériel ou inaccessible sans droits administrateur.</p></html>"));
             return s.ToString();

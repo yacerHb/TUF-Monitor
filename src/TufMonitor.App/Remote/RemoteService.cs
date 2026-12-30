@@ -59,7 +59,8 @@ namespace TufMonitor.Remote
                     game = gaming.Game == null ? null : gaming.Game.Name, fps = gaming.Frames.Fps,
                     power = config.AllowPower,
                     apps = BuiltIn().Concat(config.Apps.ToArray().Select(a => new RemoteItem { id = a.Id, name = a.Name })).ToList(),
-                    games = _services.Config.Value.Gaming.Games.ToArray().OrderBy(g => g.Name).Select(g => new RemoteItem { id = g.Id, name = g.Name }).ToList()
+                    games = _services.Config.Value.Gaming.Games.ToArray().OrderBy(g => g.Name).Select(g => new RemoteItem { id = g.Id, name = g.Name }).ToList(),
+                    scenes = _services.Config.Value.Automation.Scenes.ToArray().Select(x => new RemoteItem { id = x.Id, name = x.Name }).ToList()
                 };
             }
         }
@@ -109,6 +110,7 @@ namespace TufMonitor.Remote
                         return "Commande multimédia envoyée";
                     case "profile": return Asus(_services.Asus.SetProfile(Number(value, 0, 2), BatteryReader.ReadQuick().OnAc == true), "Profil appliqué", value == "1" ? "Turbo exige le secteur." : null);
                     case "keyboard": return Asus(_services.Asus.SetKeyboard(Number(value, 0, 3)), "Clavier réglé", null);
+                    case "scene": return _services.Automation.RunScene(value).Result;
                     case "app": return LaunchApp(value);
                     case "game":
                         GameEntry game = _services.Config.Value.Gaming.Games.FirstOrDefault(g => g.Id == value);

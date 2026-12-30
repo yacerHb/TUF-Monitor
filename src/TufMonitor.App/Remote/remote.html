@@ -82,6 +82,7 @@ nav button.on{color:#22D3EE;background:none}
   </section>
 
   <section id="tab-control" class="hidden">
+    <div class="card"><h2>Profils d'usage</h2><div class="grid two" id="scenes"></div></div>
     <div class="card"><div class="row"><h2>Volume</h2><span id="volumeText">—</span></div><input type="range" id="volume" min="0" max="100" aria-label="Volume"><button id="mute">Couper le son</button></div>
     <div class="card"><div class="row"><h2>Luminosité</h2><span id="brightnessText">—</span></div><input type="range" id="brightness" min="5" max="100" aria-label="Luminosité"></div>
     <div class="card"><h2>Multimédia</h2><div class="grid"><div><button data-a="media" data-v="previous">Précédent</button></div><div><button data-a="media" data-v="playpause">Lecture / pause</button></div><div><button data-a="media" data-v="next">Suivant</button></div></div></div>
@@ -175,7 +176,7 @@ function render(){var s=status;if(!s)return;
   $('game').textContent=s.game?s.game+(s.fps?' · '+Math.round(s.fps)+' FPS':''):'Aucun';
   slider('volume',s.volume);slider('brightness',s.brightness);$('mute').disabled=s.muted===null||s.muted===undefined;$('mute').textContent=s.muted?'Rétablir le son':'Couper le son';
   mark('profiles',s.profile);$('profileNote').className=s.profile===null||s.profile===undefined?'muted':'muted hidden';mark('keyboard',s.keyboard);
-  $('powerCard').className=s.power?'card':'card hidden';list('apps',s.apps,'app');list('games',s.games,'game');}
+  $('powerCard').className=s.power?'card':'card hidden';list('apps',s.apps,'app');list('games',s.games,'game');list('scenes',s.scenes,'scene');}
 function draw(id,series,colors){var c=$(id),r=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(!w)return;c.width=w*r;c.height=h*r;var g=c.getContext('2d');g.scale(r,r);
   g.strokeStyle='#1B2838';g.lineWidth=1;for(var i=0;i<=4;i++){var y=2+(h-4)*i/4;g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();}
   series.forEach(function(v,n){if(!v)return;g.strokeStyle=colors[n];g.lineWidth=2;g.lineJoin='round';g.beginPath();var pen=false,m=Math.max(2,v.length);

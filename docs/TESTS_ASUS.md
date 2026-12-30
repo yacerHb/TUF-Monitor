@@ -31,3 +31,10 @@ Fermer Armoury Crate et G-Helper avant les essais. Noter OK, KO ou « indisponib
 6. Redémarrer le PC, rouvrir TUF Monitor : le téléphone se reconnecte-t-il seul ?
 7. Refaire 2 à 5 sur l'**iPhone 6 Plus**.
 8. « Révoquer » l'appareil sur le PC : le téléphone doit perdre l'accès.
+
+## V1.5 — Automatisation
+1. **Automatisation** > cliquer sur « Nuit », puis « Études » : luminosité, volume et clavier changent-ils ? Lire le journal en cas d'action ignorée.
+2. Activer « Chargeur débranché », débrancher : la règle apparaît-elle dans le journal ?
+3. Raccourci Ctrl+Alt+Haut → « Volume +5 % » : fonctionne-t-il dans une autre application ?
+4. « Suspendre toutes les automatisations », rebrancher puis débrancher : rien ne doit se produire.
+5. « Mode d'alimentation absent de ce PC » peut s'afficher : Windows 11 masque parfois ce mode. Pour l'ajouter : `powercfg -duplicatescheme a1841308-3541-4fab-bc81-f71556f20b4a`.

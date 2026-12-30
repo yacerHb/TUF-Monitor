@@ -135,13 +135,28 @@ namespace TufMonitor.Tests
                 Console.WriteLine("  MESURE  premier échantillon après " + watch.ElapsedMilliseconds + " ms");
                 Assert.True(vm.HasHistory, "Aucun échantillon (IsLoaded=" + window.IsLoaded + ", IsVisible=" + window.IsVisible + ", ActualWidth=" + window.ActualWidth + ", " + vm.LastUpdateText + ", matériel=" + vm.IsHardwareLoaded + ") : " + string.Join(" | ", TufMonitor.Services.AppLog.Tail()));
                 UiHost.Pump(4000);
-                foreach (string page in new[] { "dashboard", "controls", "asus", "gaming", "processes", "hardware", "history", "remote" })
+                foreach (string page in new[] { "dashboard", "controls", "asus", "gaming", "processes", "hardware", "history", "remote", "automation" })
                 {
                     vm.Navigate(page);
                     UiHost.Pump(page == "asus" ? 2500 : 1300);
                     if (page == "remote") ShowPairing(window);
                     UiHost.Capture((FrameworkElement)window.Content, page);
                 }
+
+                // Éditeur de règle ouvert, puis un raccourci global enregistré et libéré.
+                vm.Navigate("automation");
+                var automation = (UserControl)((Panel)window.FindName("PageHost")).Children[2];
+                foreach (string part in new[] { "NewRule_Click" })
+                    typeof(AutomationPanel).GetMethod(part, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(automation, new object[] { null, null });
+                UiHost.Pump(400);
+                UiHost.Capture((FrameworkElement)window.Content, "automation-editor");
+                var config = TufMonitor.Services.AppServices.Current.Config.Value.Automation;
+                config.Hotkeys.Add(new TufMonitor.Automation.Hotkey { Keys = "Ctrl+Alt+F9", Action = new TufMonitor.Automation.RuleAction("VolumeStep", "5") });
+                config.Hotkeys.Add(new TufMonitor.Automation.Hotkey { Keys = "Ctrl+Alt+F9", Action = new TufMonitor.Automation.RuleAction("VolumeStep", "-5") });
+                MainWindow.Hotkeys.Refresh();
+                Assert.Equal(1, MainWindow.Hotkeys.Conflicts.Count, "Un doublon doit être signalé comme conflit.");
+                config.Hotkeys.Clear();
+                MainWindow.Hotkeys.Refresh();
 
                 GamingOverlay.Preview = true;
                 UiHost.Pump(1500);

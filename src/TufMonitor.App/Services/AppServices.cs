@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TufMonitor.Automation;
 using TufMonitor.Gaming;
 using TufMonitor.Models;
 using TufMonitor.Monitoring;
@@ -19,6 +20,7 @@ namespace TufMonitor.Services
         public GamingService Gaming { get; private set; }
         public IWindowsControlService Windows { get; private set; }
         public RemoteService Remote { get; private set; }
+        public AutomationService Automation { get; private set; }
         public SystemSnapshot Latest { get; private set; }
 
         private readonly Queue<SystemSnapshot> _recent = new Queue<SystemSnapshot>();
@@ -37,6 +39,7 @@ namespace TufMonitor.Services
             Windows = new WindowsControlService();
             Gaming = new GamingService(this);
             Remote = new RemoteService(this);
+            Automation = new AutomationService(this);
         }
 
         /// <summary>Appelé par la boucle de mesure, hors du fil d'interface.</summary>
@@ -49,6 +52,7 @@ namespace TufMonitor.Services
                 while (_recent.Count > 120) _recent.Dequeue();
             }
             Gaming.OnSnapshot(snapshot);
+            try { Automation.OnSnapshot(snapshot); } catch (Exception ex) { AppLog.Error("Automatisation", ex); }
             Action<SystemSnapshot> handler = SnapshotTaken;
             if (handler != null) handler(snapshot);
         }

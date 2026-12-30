@@ -7,6 +7,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
 using Microsoft.Win32;
+using TufMonitor.Automation;
 using TufMonitor.Services;
 using TufMonitor.ViewModels;
 
@@ -17,6 +18,7 @@ namespace TufMonitor.Views
         private readonly MainViewModel _viewModel = new MainViewModel();
         private readonly Dictionary<string, FrameworkElement> _pages = new Dictionary<string, FrameworkElement>();
         private GamingOverlay _overlay;
+        public static HotkeyManager Hotkeys { get; private set; }
         private bool _started;
 
         public MainWindow()
@@ -33,6 +35,7 @@ namespace TufMonitor.Views
             {
                 case "gaming": return new GamingPanel();
                 case "remote": return new RemotePanel();
+                case "automation": return new AutomationPanel();
                 default: return null;
             }
         }
@@ -71,6 +74,7 @@ namespace TufMonitor.Views
             {
                 _started = true;
                 _overlay = new GamingOverlay();
+                Hotkeys = new HotkeyManager(AppServices.Current, new WindowInteropHelper(this).Handle);
                 AppServices.Current.Notification += OnNotification;
                 _viewModel.Start();
                 AppServices.Current.Remote.Apply();
@@ -93,6 +97,7 @@ namespace TufMonitor.Views
         {
             AppServices.Current.Notification -= OnNotification;
             if (_overlay != null) _overlay.Close();
+            if (Hotkeys != null) { Hotkeys.Dispose(); Hotkeys = null; }
             _viewModel.Dispose();
         }
 

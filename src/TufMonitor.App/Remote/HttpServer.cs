@@ -88,6 +88,11 @@ namespace TufMonitor.Remote
                 }
                 catch (InvalidDataException) { response = HttpResponse.Text(400, "{\"error\":\"requête invalide\"}"); }
                 Write(stream, response, request != null && request.Method == "HEAD");
+                // Vider ce qui reste avant de fermer : sinon Windows envoie un RST et le client perd la réponse.
+                client.Client.Shutdown(SocketShutdown.Send);
+                client.ReceiveTimeout = 500;
+                var rest = new byte[4096];
+                for (int i = 0; i < 16; i++) try { if (stream.Read(rest, 0, rest.Length) <= 0) break; } catch (IOException) { break; }
             }
         }
 

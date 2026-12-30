@@ -53,6 +53,8 @@ namespace TufMonitor.ViewModels
         private readonly HardwareInfoProvider _hardwareProvider = new HardwareInfoProvider();
         private readonly object _sampleLock = new object();
 
+        private readonly double? _nominalMhz = CpuSampler.SampleFrequencyMhz(true);
+        private int _asusTemperatureMisses;
         private CancellationTokenSource _loopCts;
         private int _loopGeneration;
         private bool _started;
@@ -288,17 +290,29 @@ namespace TufMonitor.ViewModels
         {
             var snapshot = new SystemSnapshot { Timestamp = DateTime.Now };
             snapshot.Cpu.UsagePercent = _cpu.Sample();
-            snapshot.Cpu.FrequencyMhz = CpuSampler.SampleFrequencyMhz();
             snapshot.Cpu.LogicalProcessors = Environment.ProcessorCount;
             snapshot.Memory = _memorySampler.Sample();
             snapshot.Gpu = _gpuSampler.Sample();
             PdhSample pdh = _pdh.Sample();
+            snapshot.Cpu.FrequencyMhz = CpuSampler.EffectiveFrequencyMhz(_nominalMhz, pdh.ProcessorPerformancePercent) ?? CpuSampler.SampleFrequencyMhz();
             snapshot.Disk.ActivePercent = pdh.DiskActivePercent;
             snapshot.Disk.ReadBytesPerSec = pdh.DiskReadBytesPerSec;
             snapshot.Disk.WriteBytesPerSec = pdh.DiskWriteBytesPerSec;
             snapshot.Disk.Volumes = VolumeReader.ReadVolumes();
             snapshot.CpuTemperatureC = pdh.Thermal != null ? pdh.Thermal.TemperatureC : null;
-            snapshot.CpuTemperatureSource = pdh.Thermal != null ? pdh.Thermal.Source : null;
+            snapshot.CpuTemperatureSource = pdh.Thermal != null && pdh.Thermal.TemperatureC.HasValue ? pdh.Thermal.Source + " via PDH (zone thermique ACPI)" : null;
+            // Le contrôleur ASUS expose la température CPU utilisée pour la ventilation : prioritaire si elle répond.
+            if (_asusTemperatureMisses < 3 && AppServices.Current.Firmware.IsNative)
+            {
+                int? asus = AppServices.Current.Asus.ReadCpuTemperature();
+                if (asus.HasValue)
+                {
+                    snapshot.CpuTemperatureC = asus;
+                    snapshot.CpuTemperatureSource = "Contrôleur ASUS (ATKACPI)";
+                    _asusTemperatureMisses = 0;
+                }
+                else _asusTemperatureMisses++;
+            }
             return snapshot;
         }
 
@@ -390,7 +404,7 @@ namespace TufMonitor.ViewModels
             get
             {
                 string temp = _cpuTemp.HasValue && !string.IsNullOrWhiteSpace(_cpuTempSource)
-                    ? "Température : " + _cpuTempSource + " via PDH (zone thermique ACPI)."
+                    ? "Température : " + _cpuTempSource + "."
                     : "Température CPU indisponible (aucune valeur ACPI exploitable).";
                 return "Charge globale du processeur (GetSystemTimes, " + Environment.ProcessorCount + " threads logiques). " + temp;
             }
@@ -868,9 +882,9 @@ namespace TufMonitor.ViewModels
         private List<InfoItem> BuildSensorItems(HardwareInfo hw)
         {
             var items = new List<InfoItem>();
-            items.Add(new InfoItem("Processeur", "GetSystemTimes + CallNtPowerInformation (Win32)"));
+            items.Add(new InfoItem("Processeur", "GetSystemTimes · fréquence effective via PDH Processor Information"));
             string cpuTemp;
-            if (_cpuTemp.HasValue && !string.IsNullOrWhiteSpace(_cpuTempSource)) cpuTemp = _cpuTempSource + " via PDH (zone thermique ACPI)";
+            if (_cpuTemp.HasValue && !string.IsNullOrWhiteSpace(_cpuTempSource)) cpuTemp = _cpuTempSource;
             else if (_pdh.ThermalCounterConfigured) cpuTemp = _tickCount < 3 ? "Lecture en cours (PDH / ACPI)" : "Indisponible — aucune valeur ACPI exploitable";
             else cpuTemp = "Indisponible — compteur ACPI non exposé";
             items.Add(new InfoItem("Température CPU", cpuTemp));

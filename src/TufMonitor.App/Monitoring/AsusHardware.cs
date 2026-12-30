@@ -69,6 +69,10 @@ namespace TufMonitor.Monitoring
         public int? GpuRpm { get { return AsusHardware.FanRpm(GpuFanRaw); } }
         public int? ChargeLimit { get { return AsusHardware.ChargeValue(ChargeRaw); } }
         public int? Keyboard { get { return AsusHardware.KeyboardValue(KeyboardRaw); } }
+        /// <summary>Vrai si seul l'ancien point d'entrée « fan boost mode » (0x00110018) expose un état lisible.</summary>
+        public bool LegacyProfileOnly { get { return !Profile.HasValue && FanMode.HasValue; } }
+        public int? EffectiveProfile { get { return Profile ?? FanMode; } }
+        public bool AnyDetected { get { return EffectiveProfile.HasValue || CpuRpm.HasValue || GpuRpm.HasValue || ChargeLimit.HasValue || Keyboard.HasValue; } }
     }
 
     public enum AsusChangeResult { Confirmed, Unsupported, Refused, Unverified }
@@ -81,6 +85,7 @@ namespace TufMonitor.Monitoring
         public const uint GpuFanDevice = 0x00110014;
         public const uint ChargeDevice = 0x00120057;
         public const uint KeyboardDevice = 0x00050021;
+        public const uint CpuTemperatureDevice = 0x00120094;
 
         private readonly IAsusFirmware _firmware;
         public AsusHardware(IAsusFirmware firmware)
@@ -103,8 +108,13 @@ namespace TufMonitor.Monitoring
         public static int? FanRpm(uint? raw)
         {
             int? speed = Range(raw, 0, 120);
+            // Certains firmwares TUF renvoient la vitesse sans le bit de présence ; zéro reste alors ambigu.
+            if (!speed.HasValue && raw.HasValue && raw.Value >= 1 && raw.Value <= 120) speed = (int)raw.Value;
             return speed.HasValue ? (int?)(speed.Value * 100) : null;
         }
+        /// <summary>Température CPU du contrôleur embarqué. Une valeur hors plage plausible est rejetée.</summary>
+        public static int? TemperatureValue(uint? raw) { return Range(raw, 10, 115); }
+        public int? ReadCpuTemperature() { return TemperatureValue(_firmware.Read(CpuTemperatureDevice)); }
         public static int? KeyboardValue(uint? raw)
         {
             if (!Present(raw) || (raw.Value & 0xF800u) != 0) return null;
@@ -135,8 +145,18 @@ namespace TufMonitor.Monitoring
         }
         public AsusChangeResult SetProfile(int mode, bool acConnected)
         {
+            return SetProfile(mode, acConnected, false);
+        }
+        /// <summary>
+        /// allowLegacy autorise l'ancien point d'entrée documenté par le noyau Linux (fan_boost_mode : 0 normal,
+        /// 1 boost, 2 silencieux), uniquement si le profil moderne est absent et si l'utilisateur l'a accepté.
+        /// </summary>
+        public AsusChangeResult SetProfile(int mode, bool acConnected, bool allowLegacy)
+        {
             if (mode < 0 || mode > 2 || (mode == 1 && !acConnected)) return AsusChangeResult.Refused;
-            return Apply(ProfileDevice, mode, (uint)mode, ProfileValue);
+            AsusChangeResult result = Apply(ProfileDevice, mode, (uint)mode, ProfileValue);
+            return result == AsusChangeResult.Unsupported && allowLegacy
+                ? Apply(FanModeDevice, mode, (uint)mode, ProfileValue) : result;
         }
         public AsusChangeResult SetChargeLimit(int limit)
         {
@@ -158,6 +178,9 @@ namespace TufMonitor.Monitoring
         public uint? RemainingSeconds { get; set; }
         public uint? DesignMwh { get; set; }
         public uint? FullMwh { get; set; }
+        public uint? CycleCount { get; set; }
+        public uint? VoltageMv { get; set; }
+        public int? RateMw { get; set; }
         public double? HealthPercent
         {
             get { return BatteryReader.Health(DesignMwh, FullMwh); }
@@ -217,6 +240,16 @@ namespace TufMonitor.Monitoring
                     state.Charging = (power.Flag & 8) != 0;
                     if (power.Life != uint.MaxValue && state.OnAc == false) state.RemainingSeconds = power.Life;
                 }
+            }
+            BatteryDetails details = BatteryDevice.TryRead();
+            if (details != null)
+            {
+                state.CycleCount = details.CycleCount;
+                state.VoltageMv = details.VoltageMv;
+                state.RateMw = details.RateMw;
+                state.DesignMwh = details.DesignMwh;
+                state.FullMwh = details.FullMwh;
+                if (state.DesignMwh.HasValue && state.FullMwh.HasValue) return state;
             }
             var designs = Capacities("BatteryStaticData", "DesignedCapacity");
             var fulls = Capacities("BatteryFullChargedCapacity", "FullChargedCapacity");

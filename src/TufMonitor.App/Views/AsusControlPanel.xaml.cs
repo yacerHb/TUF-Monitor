@@ -5,12 +5,14 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
 using TufMonitor.Monitoring;
+using TufMonitor.Services;
 
 namespace TufMonitor.Views
 {
     public partial class AsusControlPanel : UserControl
     {
-        private readonly AsusHardware _hardware = new AsusHardware(new AsusWmi());
+        private readonly AsusHardware _hardware = AppServices.Current.Asus;
+        private bool _legacyAccepted;
         private readonly DispatcherTimer _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(15) };
         private bool _busy;
         private AsusState _state;
@@ -59,7 +61,7 @@ namespace TufMonitor.Views
         private void SetButtons()
         {
             RefreshButton.IsEnabled = !_busy;
-            ProfileButtons.IsEnabled = !_busy && _state != null && _state.Profile.HasValue;
+            ProfileButtons.IsEnabled = !_busy && _state != null && _state.EffectiveProfile.HasValue;
             TurboButton.IsEnabled = _battery != null && _battery.OnAc == true;
             ChargeButtons.IsEnabled = !_busy && _state != null && _state.ChargeLimit.HasValue;
             KeyboardButtons.IsEnabled = !_busy && _state != null && _state.Keyboard.HasValue;
@@ -67,27 +69,43 @@ namespace TufMonitor.Views
 
         private void Render()
         {
-            ProfileText.Text = ProfileName(_state.Profile);
+            ProfileText.Text = ProfileName(_state.EffectiveProfile);
             ProfileNote.Text = _state.Profile.HasValue
-                ? "Mode lu via ASUS WMI. Turbo uniquement sur secteur. Le firmware reste responsable de la ventilation."
-                : "Profil complet non confirmé par ASUS WMI. " + (_state.FanMode.HasValue
-                    ? "Mode ventilation ancien : " + ProfileName(_state.FanMode) + " (lecture seule)."
-                    : "Aucune commande de profil ne sera envoyée.");
+                ? "Mode lu dans le firmware. Turbo uniquement sur secteur. Le BIOS reste responsable de la ventilation et des protections."
+                : _state.FanMode.HasValue
+                    ? "Seul l'ancien mode de ventilation ASUS est exposé (normal, boost, silencieux). Une confirmation est demandée avant la première commande."
+                    : "Aucun profil lisible : aucune commande ne sera envoyée.";
+            Highlight(ProfileButtons, _state.EffectiveProfile);
+            Highlight(ChargeButtons, _state.ChargeLimit);
+            Highlight(KeyboardButtons, _state.Keyboard);
             CpuFanText.Text = Rpm(_state.CpuRpm);
             GpuFanText.Text = Rpm(_state.GpuRpm);
-            ChargeText.Text = "Limite de charge : " + (_state.ChargeLimit.HasValue ? _state.ChargeLimit + " %" : "indisponible via WMI");
+            ChargeText.Text = "Limite de charge : " + (_state.ChargeLimit.HasValue ? _state.ChargeLimit + " %" : "non exposée par le firmware");
             KeyboardText.Text = _state.Keyboard.HasValue ? "Niveau actuel : " + _state.Keyboard + " / 3" : "Commande non confirmée par le firmware.";
             BatteryText.Text = _battery.Percent.HasValue ? _battery.Percent + " %" : "—";
             BatteryDetails.Text = _battery.OnAc == true ? "Sur secteur" : (_battery.OnAc == false ? "Sur batterie" : "Alimentation inconnue");
             if (_battery.Charging == true) BatteryDetails.Text += " · En charge";
             if (_battery.RemainingSeconds.HasValue)
                 BatteryDetails.Text += " · Autonomie estimée Windows : " + TimeSpan.FromSeconds(_battery.RemainingSeconds.Value).ToString(@"h\h\ mm\m");
+            if (_battery.RateMw.HasValue && _battery.RateMw != 0)
+                BatteryDetails.Text += string.Format(" · {0} : {1:F1} W", _battery.RateMw > 0 ? "Charge" : "Décharge", Math.Abs(_battery.RateMw.Value) / 1000.0);
+            if (_battery.CycleCount.HasValue) BatteryDetails.Text += " · " + _battery.CycleCount + " cycles";
             BatteryHealthText.Text = _battery.HealthPercent.HasValue
                 ? string.Format("Santé estimée : {0:F1} % · {1:F1} / {2:F1} Wh", _battery.HealthPercent.Value, _battery.FullMwh.Value / 1000.0, _battery.DesignMwh.Value / 1000.0)
                 : "Santé : indisponible (capacités non exposées ou batterie non identifiée)";
-            RawText.Text = "Profil : " + Raw(_state.ProfileRaw) + "  |  Ventilation : " + Raw(_state.FanModeRaw) +
+            RawText.Text = "Accès : " + AppServices.Current.Firmware.Transport + "\nProfil : " + Raw(_state.ProfileRaw) + "  |  Ventilation : " + Raw(_state.FanModeRaw) +
                 "\nCPU : " + Raw(_state.CpuFanRaw) + "  |  GPU : " + Raw(_state.GpuFanRaw) +
                 "\nCharge : " + Raw(_state.ChargeRaw) + "  |  Clavier : " + Raw(_state.KeyboardRaw);
+        }
+
+        private void Highlight(Panel panel, int? value)
+        {
+            foreach (Button button in panel.Children)
+            {
+                bool active = value.HasValue && int.Parse((string)button.Tag, CultureInfo.InvariantCulture) == value;
+                button.SetResourceReference(Control.BackgroundProperty, active ? "AccentSoftBrush" : "SurfaceAltBrush");
+                button.SetResourceReference(Control.BorderBrushProperty, active ? "AccentCyanBrush" : "BorderBrush");
+            }
         }
 
         private async Task RefreshAsync(Func<AsusChangeResult> action)
@@ -133,7 +151,15 @@ namespace TufMonitor.Views
         private async void Profile_Click(object sender, RoutedEventArgs e)
         {
             int value = TagValue(sender);
-            await RefreshAsync(() => _hardware.SetProfile(value, value != 1 || BatteryReader.Read().OnAc == true));
+            if (_state != null && _state.LegacyProfileOnly && !_legacyAccepted)
+            {
+                _legacyAccepted = MessageBox.Show(Window.GetWindow(this),
+                    "Ce firmware n'expose que l'ancien mode de ventilation ASUS.\n\nTUF Monitor peut demander l'un des trois modes prévus par ASUS puis relire l'état. Les protections thermiques ne sont pas modifiées.\n\nContinuer ?",
+                    "Contrôle ASUS", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes;
+                if (!_legacyAccepted) return;
+            }
+            bool legacy = _legacyAccepted;
+            await RefreshAsync(() => _hardware.SetProfile(value, value != 1 || BatteryReader.Read().OnAc == true, legacy));
         }
         private async void Charge_Click(object sender, RoutedEventArgs e)
         {

@@ -19,6 +19,7 @@ namespace TufMonitor.Views
         {
             InitializeComponent();
             DataContext = _viewModel;
+            VersionText.Text = "v" + typeof(MainWindow).Assembly.GetName().Version.ToString(3);
         }
 
         private void Window_SourceInitialized(object sender, EventArgs e)

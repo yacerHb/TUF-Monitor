@@ -10,6 +10,8 @@ namespace TufMonitor.Monitoring
         public double? DiskReadBytesPerSec { get; set; }
         public double? DiskWriteBytesPerSec { get; set; }
         public ThermalReading Thermal { get; set; }
+        /// <summary>Performance effective en % de la fréquence nominale (dépasse 100 en Turbo Boost).</summary>
+        public double? ProcessorPerformancePercent { get; set; }
 
         public PdhSample()
         {
@@ -26,6 +28,7 @@ namespace TufMonitor.Monitoring
         private readonly bool _hasDiskWrite;
         private readonly bool _hasThermalHighPrecision;
         private readonly bool _hasThermalKelvin;
+        private readonly bool _hasPerformance;
 
         public bool DiskCountersConfigured { get { return _hasDiskActive || _hasDiskRead || _hasDiskWrite; } }
         public bool ThermalCounterConfigured { get { return _hasThermalHighPrecision || _hasThermalKelvin; } }
@@ -40,6 +43,7 @@ namespace TufMonitor.Monitoring
             _hasDiskWrite = _query.TryAddCounter("disk.write", "\\PhysicalDisk(_Total)\\Disk Write Bytes/sec");
             _hasThermalHighPrecision = _query.TryAddCounter("thermal.hp", "\\Thermal Zone Information(*)\\High Precision Temperature");
             _hasThermalKelvin = _query.TryAddCounter("thermal.k", "\\Thermal Zone Information(*)\\Temperature");
+            _hasPerformance = _query.TryAddCounter("cpu.perf", "\\Processor Information(_Total)\\% Processor Performance");
             _query.Collect(); // première base pour les compteurs de débit
         }
 
@@ -65,6 +69,9 @@ namespace TufMonitor.Monitoring
                 double v = values[0].Value;
                 sample.DiskWriteBytesPerSec = v >= 0 ? (double?)v : null;
             }
+
+            if (_hasPerformance && _query.TryGetValues("cpu.perf", out values, true) && values[0].Value > 0 && values[0].Value < 1000)
+                sample.ProcessorPerformancePercent = values[0].Value;
 
             string zone;
             double? temperature;

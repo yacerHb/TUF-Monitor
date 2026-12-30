@@ -21,6 +21,7 @@
     <SolidColorBrush x:Key="RamDimBrush" Color="#22A78BFA"/>
     <SolidColorBrush x:Key="GpuDimBrush" Color="#2234D399"/>
     <SolidColorBrush x:Key="DiskDimBrush" Color="#22FBBF24"/>
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#123240"/>
     <SolidColorBrush x:Key="IconTileBrush" Color="#1A2230"/>
 
     <!-- ================= Cartes ================= -->

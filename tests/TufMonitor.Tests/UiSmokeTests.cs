@@ -1,25 +1,69 @@
+using System;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using TufMonitor.ViewModels;
 using TufMonitor.Views;
 
 namespace TufMonitor.Tests
 {
+    /// <summary>Une seule instance de Application est permise par processus : elle est partagée par les tests graphiques.</summary>
+    internal static class UiHost
+    {
+        private static TufMonitor.App _app;
+        public static readonly string ScreenshotDirectory = Environment.GetEnvironmentVariable("TUF_SCREENSHOTS");
+
+        public static void EnsureApp()
+        {
+            if (_app != null) return;
+            _app = new TufMonitor.App { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+            _app.InitializeComponent();
+        }
+
+        public static void Pump(int milliseconds)
+        {
+            var frame = new DispatcherFrame();
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(milliseconds) };
+            timer.Tick += (s, e) => { timer.Stop(); frame.Continue = false; };
+            timer.Start();
+            Dispatcher.PushFrame(frame);
+        }
+
+        public static void Capture(FrameworkElement element, string name)
+        {
+            if (string.IsNullOrEmpty(ScreenshotDirectory)) return;
+            element.UpdateLayout();
+            var bitmap = new RenderTargetBitmap(Math.Max(1, (int)element.ActualWidth), Math.Max(1, (int)element.ActualHeight), 96, 96, PixelFormats.Pbgra32);
+            var backdrop = new DrawingVisual();
+            using (DrawingContext dc = backdrop.RenderOpen())
+            {
+                var area = new Rect(0, 0, element.ActualWidth, element.ActualHeight);
+                dc.DrawRectangle((Brush)Application.Current.FindResource("AppBackgroundBrush"), null, area);
+                dc.DrawRectangle(new VisualBrush(element) { Stretch = Stretch.None, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top }, null, area);
+            }
+            bitmap.Render(backdrop);
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(bitmap));
+            Directory.CreateDirectory(ScreenshotDirectory);
+            using (FileStream file = File.Create(Path.Combine(ScreenshotDirectory, name + ".png"))) encoder.Save(file);
+        }
+    }
+
     public sealed class UiSmokeTests
     {
         [Test]
         public void MainWindowLoadsReadOnlyGaugeBindingsAndControlNavigation()
         {
-            // Le runner possède un point d'entrée STA. On construit l'interface sans afficher
-            // la fenêtre, sans activer le monitoring et sans déclencher de commande système.
-            var app = new TufMonitor.App();
-            app.InitializeComponent();
-            MainWindow window = null;
+            // Construit l'interface sans l'afficher, sans surveillance ni commande système.
+            UiHost.EnsureApp();
+            var window = new MainWindow();
             try
             {
-                window = new MainWindow();
                 window.Measure(new Size(1200, 760));
                 window.Arrange(new Rect(0, 0, 1200, 760));
                 window.UpdateLayout();
@@ -48,11 +92,28 @@ namespace TufMonitor.Tests
                 Assert.True(vm.IsDashboardVisible);
                 Assert.False(vm.IsControlsVisible);
             }
-            finally
+            finally { window.Close(); }
+        }
+
+        [Test]
+        public void EveryPageRendersWithLiveMonitoring()
+        {
+            UiHost.EnsureApp();
+            var window = new MainWindow { ShowActivated = false, Width = 1200, Height = 760 };
+            try
             {
-                if (window != null) window.Close();
-                app.Shutdown();
+                window.Show();
+                UiHost.Pump(3500);
+                var vm = (MainViewModel)window.DataContext;
+                Assert.True(vm.HasHistory, "La boucle de mesure n'a produit aucun échantillon.");
+                foreach (string page in new[] { "dashboard", "controls", "asus", "processes", "hardware", "history" })
+                {
+                    vm.Navigate(page);
+                    UiHost.Pump(page == "asus" ? 2500 : 1300);
+                    UiHost.Capture((FrameworkElement)window.Content, page);
+                }
             }
+            finally { window.Close(); }
         }
     }
 }

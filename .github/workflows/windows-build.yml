@@ -4,7 +4,6 @@ on:
   push:
     branches: [main, 'v[0-9]*']
   pull_request:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -38,6 +37,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path $testTemp | Out-Null
           $env:TEMP = $testTemp
           $env:TMP = $testTemp
+          $env:TUF_SCREENSHOTS = Join-Path $env:GITHUB_WORKSPACE 'screenshots'
           Push-Location tests/TufMonitor.Tests/bin/Release/net48
           try {
             & .\TUF-Monitor.Tests.exe
@@ -51,4 +51,12 @@ jobs:
           name: TUF-Monitor-windows-x64
           path: src/TufMonitor.App/bin/Release/net48/
           if-no-files-found: error
+          retention-days: 14
+      - name: Upload interface screenshots
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: interface-screenshots
+          path: screenshots/
+          if-no-files-found: warn
           retention-days: 14

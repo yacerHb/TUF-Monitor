@@ -146,5 +146,110 @@ namespace TufMonitor.Tests
             Assert.Null(missing.UsagePercent);
             Assert.Null(missing.UsageSource);
         }
+
+        [Test]
+        public void Fans_AcceptFirmwareWithoutPresenceBit()
+        {
+            Assert.Equal<int?>(2200, AsusHardware.FanRpm(22));
+            Assert.Null(AsusHardware.FanRpm(121));
+        }
+
+        [Test]
+        public void LegacyProfile_RequiresExplicitConsentAndReadback()
+        {
+            var fake = new FakeFirmware();
+            fake.Values[AsusHardware.FanModeDevice] = 0x10000;
+            var hw = new AsusHardware(fake);
+            Assert.True(hw.Read().LegacyProfileOnly);
+            Assert.Equal(AsusChangeResult.Unsupported, hw.SetProfile(2, true, false));
+            Assert.Equal(0, fake.Writes);
+            Assert.Equal(AsusChangeResult.Refused, hw.SetProfile(1, false, true));
+            Assert.Equal(AsusChangeResult.Confirmed, hw.SetProfile(2, true, true));
+            Assert.Equal(AsusHardware.FanModeDevice, fake.LastDevice);
+            // Le profil moderne reste prioritaire dès qu'il est lisible.
+            fake.Values[AsusHardware.ProfileDevice] = 0x10000;
+            Assert.Equal(AsusChangeResult.Confirmed, hw.SetProfile(2, true, true));
+            Assert.Equal(AsusHardware.ProfileDevice, fake.LastDevice);
+        }
+
+        [Test]
+        public void CpuTemperature_RejectsImplausibleValues()
+        {
+            Assert.Equal<int?>(47, AsusHardware.TemperatureValue(0x1002F));
+            Assert.Null(AsusHardware.TemperatureValue(0x10000));
+            Assert.Null(AsusHardware.TemperatureValue(0x100FF));
+            Assert.Null(AsusHardware.TemperatureValue(0xFFFFFFFE));
+        }
+
+        [Test]
+        public void AcpiRequest_HasDocumentedLayout()
+        {
+            Assert.SequenceEqual(new byte[] { 0x44, 0x53, 0x54, 0x53, 8, 0, 0, 0, 0x75, 0, 0x12, 0, 0, 0, 0, 0 },
+                AsusAcpi.BuildRequest(0x53545344, AsusHardware.ProfileDevice, 0));
+        }
+
+        [Test]
+        public void MissingAsusDriver_IsReportedWithoutThrowing()
+        {
+            using (var firmware = new AsusFirmware())
+            {
+                if (firmware.IsNative) throw new SkipException("Pilote ASUS présent sur cette machine.");
+                Assert.Contains("WMI (repli", firmware.Transport);
+                Assert.False(new AsusHardware(firmware).Read().AnyDetected);
+            }
+        }
+    }
+
+    public sealed class BatteryDeviceTests
+    {
+        private static byte[] Info(uint capabilities, uint design, uint full, uint cycles)
+        {
+            var data = new byte[36];
+            System.BitConverter.GetBytes(capabilities).CopyTo(data, 0);
+            System.Text.Encoding.ASCII.GetBytes("LION").CopyTo(data, 8);
+            System.BitConverter.GetBytes(design).CopyTo(data, 12);
+            System.BitConverter.GetBytes(full).CopyTo(data, 16);
+            System.BitConverter.GetBytes(cycles).CopyTo(data, 32);
+            return data;
+        }
+
+        [Test]
+        public void Information_DecodesCapacitiesAndRejectsRelativeUnits()
+        {
+            BatteryDetails d = BatteryDevice.DecodeInformation(Info(0x80000000, 48000, 41280, 312));
+            Assert.Equal<uint?>(48000, d.DesignMwh);
+            Assert.Equal<uint?>(41280, d.FullMwh);
+            Assert.Equal<uint?>(312, d.CycleCount);
+            Assert.Equal("LION", d.Chemistry);
+            BatteryDetails relative = BatteryDevice.DecodeInformation(Info(0x40000000, 100, 86, 0));
+            Assert.Null(relative.DesignMwh);
+            Assert.Null(relative.CycleCount);
+        }
+
+        [Test]
+        public void Status_KeepsSignAndRejectsUnknownRate()
+        {
+            var d = new BatteryDetails { FullMwh = 41280 };
+            var status = new byte[16];
+            System.BitConverter.GetBytes(30000u).CopyTo(status, 4);
+            System.BitConverter.GetBytes(11800u).CopyTo(status, 8);
+            System.BitConverter.GetBytes(-15500).CopyTo(status, 12);
+            BatteryDevice.DecodeStatus(d, status);
+            Assert.Equal<int?>(-15500, d.RateMw);
+            Assert.Equal<uint?>(30000, d.RemainingMwh);
+            var unknown = new BatteryDetails();
+            System.BitConverter.GetBytes(int.MinValue).CopyTo(status, 12);
+            BatteryDevice.DecodeStatus(unknown, status);
+            Assert.Null(unknown.RateMw);
+            Assert.Null(unknown.RemainingMwh);
+        }
+
+        [Test]
+        public void EffectiveFrequency_FollowsPerformanceAndNeverGuesses()
+        {
+            Assert.Close(4200, CpuSampler.EffectiveFrequencyMhz(2500, 168), 0.01);
+            Assert.Null(CpuSampler.EffectiveFrequencyMhz(null, 168));
+            Assert.Null(CpuSampler.EffectiveFrequencyMhz(2500, null));
+        }
     }
 }

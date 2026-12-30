@@ -10,9 +10,6 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <ApplicationIcon>Assets\tuf-monitor.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>1.2.0</Version>
-    <AssemblyVersion>1.2.0.0</AssemblyVersion>
-    <FileVersion>1.2.0.0</FileVersion>
     <Product>TUF Monitor</Product>
     <AssemblyTitle>TUF Monitor</AssemblyTitle>
     <Description>Surveillance légère et commandes Windows pour ASUS TUF Gaming F15.</Description>

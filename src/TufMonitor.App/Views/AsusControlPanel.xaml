@@ -106,7 +106,7 @@
                 <StackPanel>
                     <TextBlock Text="Compatibilité du firmware" Style="{StaticResource SectionTitle}"/>
                     <TextBlock Text="Courbes personnalisées : désactivées. Le FX506LH ne prend généralement pas en charge les courbes officielles. La ventilation automatique du firmware est conservée." Style="{StaticResource Detail}"/>
-                    <TextBlock x:Name="RawText" Text="État WMI : —" Style="{StaticResource Detail}" FontFamily="Consolas"/>
+                    <TextBlock x:Name="RawText" Text="État du firmware : —" Style="{StaticResource Detail}" FontFamily="Consolas"/>
                 </StackPanel>
             </Border>
         </StackPanel>

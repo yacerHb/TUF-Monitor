@@ -75,7 +75,8 @@ namespace TufMonitor.Views
 
         private static string Look(string french)
         {
-            if (!L.Knows(french) && System.Text.RegularExpressions.Regex.IsMatch(french ?? "", "[A-Za-zÀ-ÿ]{3}")) Missing.Add(french);
+            // Un texte déjà traduit par le code passe aussi par ici : seul un reste de français est signalé.
+            if (!L.Knows(french) && System.Text.RegularExpressions.Regex.IsMatch(french ?? "", @"[à-üÀ-Ü]|\b(le|la|les|de|des|du|et|sur|un|une|est|pour|dans)\b")) Missing.Add(french);
             return L.T(french);
         }
     }
